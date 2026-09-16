@@ -24,12 +24,13 @@ The [README](https://github.com/kubed-io/mcp-kb) is the tour. This is the manual
 ## The shape of it
 
 ```
-  git repo  ─┐                                      ┌──── MCP resources ───▶  agent
-  WebDAV    ─┼─▶  harvest  ─▶  ┌────────┐  ─▶  skill://       (the interface)
-  a folder  ─┘   into the      │ mcp-kb │              └──── four tools ──────▶  agent
-                 cache         └────────┘                    (the mirror)        with no
-                                  │                                              resources
-                                  └──▶  /health  /reindex  ─────────────────▶  you, with curl
+ git repo  ─┐
+ WebDAV    ─┼─▶  harvest  ─▶  ┌────────┐
+ a folder  ─┘   into the      │ mcp-kb ├─┬─▶  MCP resources    ─▶  agent (the interface)
+                cache         └────────┘ │
+                                         ├─▶  four tools       ─▶  agent with no resources
+                                         │                         (the mirror)
+                                         └─▶  /health /reindex ─▶  you, with curl
 ```
 
 Every source becomes a **directory on this machine** before anything reads it: a
