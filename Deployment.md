@@ -1,0 +1,149 @@
+# Deployment
+
+Running the server. For pointing a client at one, see [Installing](Installing).
+
+The image is the whole artifact. It bakes no skills: you give it a config file
+that names sources and a writable cache directory, and it serves whatever that
+config says. What goes in the config is [Sources](Sources) and
+[Configuration](Configuration).
+
+## Configuration
+
+Every flag has an environment fallback, because a container is configured with
+environment variables and a developer reaches for flags. These say **how** to
+run; the config file says **what** to serve, and the two never overlap.
+
+| Env | Flag | Default | Notes |
+|---|---|---|---|
+| `CONFIG` | `--config` | `/etc/mcp-kb/config.yaml` | The config file listing the sources to serve |
+| `CACHE_DIR` | `--cache-dir` | `/var/cache/mcp-kb` | Where a non-`file://` source materialises, and where `index.json` lives |
+| `TRANSPORT` | `--transport` | `http` | `http` or `stdio` |
+| `HOST` | `--host` | `0.0.0.0` | Bind address, http only |
+| `PORT` | `--port` | `8000` | Port, http only |
+
+A source's credentials are the other half of the environment: each is an
+`{env: NAME}` reference in the config file, resolved from the process
+environment at the moment of the call. Nothing else in the process reads the
+environment.
+
+`mcp-kb schema` prints the config JSON Schema and exits, which is what
+`config.schema.json` in the repository holds.
+
+A bad config file is fatal at boot, on purpose: exit code 2 and the reason on
+stderr. A config that parses but names a source that cannot be reached is not —
+that source is reported failed and everything else is served. See
+[Operations](Operations).
+
+## Docker
+
+```bash
+docker run -p 8000:8000 \
+  -v mcp-kb-cache:/var/cache/mcp-kb \
+  -v "$PWD/config.yaml:/etc/mcp-kb/config.yaml:ro" \
+  -e GITHUB_TOKEN \
+  kubed/mcp-kb:latest
+```
+
+Two mounts and that is the deployment. The config is read-only; the cache is not,
+and wants to be a **named volume** rather than a bind mount — a named volume
+inherits the image's ownership of `/var/cache/mcp-kb` and needs nothing further,
+where a host directory arrives owned by whoever made it.
+
+The container runs as uid **65534**. If the cache is not writable by it the
+server still serves — the catalogue is built in memory either way — but it logs
+that it cannot write `index.json` and re-harvests every source on every restart.
+
+`-e GITHUB_TOKEN` passes a variable through for an `{env: GITHUB_TOKEN}`
+reference in the config. Never put a credential in a source URL; the server
+refuses one that carries it.
+
+## Kubernetes
+
+There are no manifests in this repository — deployment is the installer's — but
+five details are worth copying rather than rediscovering.
+
+**The config, and prompts, come from ConfigMaps.** Mount the config at
+`/etc/mcp-kb/config.yaml` and, if you ship prompts or skills with the
+deployment rather than from a remote, mount them somewhere and name that
+directory as a `file://` source. A ConfigMap mount is **entirely symlinks** —
+every key is `key → ..data/key → ..<timestamp>/key` — and that is fine: a
+`file://` source follows a link that lands inside its own root, and the path a
+client sees is the one the config asked for, not the timestamped directory
+behind it.
+
+**The cache is an `emptyDir`, and the pod needs `fsGroup`.**
+
+```yaml
+spec:
+  securityContext:
+    fsGroup: 65534
+    runAsNonRoot: true
+  containers:
+  - name: mcp-kb
+    volumeMounts:
+    - name: cache
+      mountPath: /var/cache/mcp-kb
+  volumes:
+  - name: cache
+    emptyDir: {}
+```
+
+An `emptyDir` or a PVC mounts root-owned. The image runs as 65534, so without
+`fsGroup: 65534` the cache directory is unwritable, `index.json` is never
+written, and every restart re-clones every source instead of reading last boot's
+answer back in milliseconds.
+
+**Use a `startupProbe`, not a tight `readinessProbe`.** The first boot with an
+empty cache clones every git source and copies every WebDAV folder *before* the
+server binds its port. How long that takes is a property of your sources, not of
+this server, and a readiness probe sized for the steady state will restart the
+pod in the middle of it.
+
+```yaml
+startupProbe:
+  httpGet: { path: /health, port: 8000 }
+  periodSeconds: 5
+  failureThreshold: 60
+readinessProbe:
+  httpGet: { path: /health, port: 8000 }
+livenessProbe:
+  httpGet: { path: /health, port: 8000 }
+```
+
+**Do not tie liveness to source status.** `/health` answers 200 whenever the
+process is serving, *including* when a source failed to load — the failure is
+reported inside `sources`, keyed by source name, and everything that did load is
+still being served. That is the design: one unreachable remote must not take a
+working catalogue down. A probe that parses the body and fails on a failed source
+converts a partial outage into a restart loop, and a restart does not fix an
+unreachable remote. Alert on the body; probe on the status code.
+
+**Credentials are Secrets, referenced by name.** The config file holds
+`{env: NEXTCLOUD_PASSWORD}`, never a value, so it is safe to keep in a ConfigMap
+and in git:
+
+```yaml
+env:
+- name: NEXTCLOUD_PASSWORD
+  valueFrom:
+    secretKeyRef: { name: mcp-kb, key: nextcloud-password }
+```
+
+An `env`/`secretKeyRef` value is fixed when the pod starts, so rotating the
+Secret needs a `kubectl rollout restart`.
+
+## stdio
+
+```bash
+CONFIG=./config.yaml CACHE_DIR=./.cache TRANSPORT=stdio mcp-kb
+```
+
+One process, one client, over pipes — the client launches the server. There is no
+URL, so there are no query parameters and no headers: nothing is scoped and every
+MCP feature is assumed present, which is right for the clients that launch a
+server this way. `/health`, `/reindex` and `/openapi.yaml` are HTTP routes and do
+not exist in this mode.
+
+---
+
+[Home](Home) · [Installing](Installing) · [Sources](Sources) · [Operations](Operations)

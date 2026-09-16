@@ -1,0 +1,105 @@
+# Scoping
+
+One server can serve several clients, each a different slice of the catalogue.
+The slice is set **once, in the client's connection config**, and it is a ceiling
+the model cannot widen past.
+
+| On the MCP URL | Header | Sees |
+|---|---|---|
+| `?library=grafana` | `X-Skill-Library` (alias `X-Skill-Pack`) | that whole library, or one of its groups |
+| `?tags=ops,ui` | `X-Skill-Tags` | anything carrying **any** of those tags, across libraries |
+| `?library=grafana&tags=ops` | both | the tagged part of that one library |
+
+Neither is set by default, and a request that sets neither sees everything the
+server has.
+
+## Library: one, or one of its groups
+
+`library` takes a single name, and it matches **either** a library or one of its
+groups. An agent narrowing itself to `grafana-lgtm` should not first have to
+learn that the group lives inside the `grafana` library.
+
+```
+?library=grafana         the whole library
+?library=grafana-lgtm    one group of it
+```
+
+A group's own index URI is addressable either way — group indexes live in the
+library's namespace, not under it, which is what makes a group a valid selector
+here. See [Skills](Skills).
+
+For prompts, a group selector resolves to every library holding a group by that
+name, since group names are not unique across libraries. The selector also
+always counts as a library name in its own right, so a library of prompts and no
+skills stays selectable.
+
+## Tags: any-of, across libraries
+
+Tags cut sideways. `?tags=ops,ui` admits anything carrying `ops` **or** `ui`,
+whichever library it is in. Comma-separated, whitespace ignored.
+
+Every skill carries its library, its source name, the literal `skill`, and the
+tags declared on both the library and the source. Every prompt carries the same
+with `prompt` in place of `skill`. So tags are already useful before you declare
+any:
+
+```yaml
+libraries:
+- name: grafana
+  tags: [observability]
+- name: loki-notes
+  tags: [observability]
+
+sources:
+- name: grafana
+  url: github://grafana/skills
+  tags: [vendor]
+```
+
+`?tags=observability` now reaches both libraries; `?tags=vendor` reaches only
+what came from that source.
+
+## Both: narrowed within the library
+
+Given both, the tags narrow **inside** the library rather than adding to it.
+`?library=grafana&tags=ops` is the `ops`-tagged part of `grafana`, never
+`grafana` plus everything else tagged `ops`.
+
+## A header beats the URL
+
+Where both are present for the same setting, the header wins. That is the
+mechanism that makes a scope a ceiling rather than a suggestion:
+
+- **The URL is where a caller names itself.** Good when one credential is shared
+  and each consumer wants a different slice.
+- **The header is where an administrator pins a setting.** Good when one
+  credential should mean one slice no matter who holds it — in n8n, a Header
+  Auth credential on the MCP Client Tool node.
+
+Either way it is a **plumbed constant**, not something the model fills in. There
+is no tool argument that takes a library or a tag, and no way for a model to ask
+for material it was not given: a URI outside the scope resolves to nothing, and
+so does a name that never existed. A scoped client cannot confirm another
+library's contents from the shape of an error.
+
+## What it reaches
+
+Everything. Resources, prompts, and all four mirror tools go through the same
+scope on every listing and every read — there is no method in the catalogue that
+can be called without deciding about it, which is what keeps a second code path
+from quietly forgetting.
+
+`/health` is the deliberate exception: it reports the catalogue as loaded,
+ignoring any scope headers, because an operator asking what a pod serves wants
+the real answer rather than one client's view of it.
+
+## Serving less than you have
+
+A scope narrows what one client sees of a catalogue the server still holds and
+still refreshes. When a deployment should not hold something at all, the answer
+is not a scope — it is **a config that lists fewer sources**. A scope is about
+attention; the config is about reach.
+
+---
+
+[Home](Home) · [Installing](Installing) · [Skills](Skills) · [Prompts](Prompts)
