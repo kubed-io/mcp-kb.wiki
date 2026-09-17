@@ -91,8 +91,8 @@ connecting to what looks like a server with no skills. The names in that message
 are the operator's own config, and only a scope that selects nothing gets them;
 a working scope still learns nothing about what is outside it.
 
-A library whose sources are all down right now is not refused. It exists, it is
-only empty, and `/health` says why; a client pinned to it connects and sees
+A library whose sources are all down right now, or up with nothing in them yet,
+is not refused. It exists, it is only empty, and `/health` says why; a client pinned to it connects and sees
 nothing until it comes back.
 
 ## A header beats the URL
