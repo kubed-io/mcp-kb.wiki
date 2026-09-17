@@ -21,7 +21,8 @@ curl -s http://mcp-kb.flow.svc.cluster.local:8000/health | jq
   "skills": 90,
   "prompts": 4,
   "sources": {
-    "grafana": {"status": "ok", "library": "grafana", "skills": 42, "built": "…"},
+    "grafana": {"status": "ok", "library": "grafana", "skills": 42, "built": "…",
+                "skipped": [{"path": "skills/draft", "reason": "name 'Draft' breaks …"}]},
     "notes":   {"status": "stale", "error": "…", "built": "…"}
   }
 }
@@ -58,6 +59,14 @@ URI, or the same prompt name fail the later one in config order, with
 `error` naming the address and the source that already holds it — see
 [Sources](Sources)'s "Two sources, one address". Nothing is rebuilt to clear
 it; only editing the config so the two no longer collide does.
+
+**`skipped` lists what an `ok` source ships but does not serve,** each with a
+`path` in the source and a `reason`: a skill whose frontmatter `name` breaks
+the naming rule or differs from its directory, a second skill or prompt at a
+name the source already serves, a library file inside one of the source's own
+skills or named `_index.md`/`_files.md`. The rest of the source serves; the
+entry is absent when nothing was left out. It clears when the source is fixed
+upstream, or when its `include` globs stop selecting the thing.
 
 **Do not tie a liveness probe to any of this.** Probe the status code; alert on
 the body. A probe that fails on a failed source turns one unreachable remote into

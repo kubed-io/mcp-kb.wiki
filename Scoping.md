@@ -27,8 +27,8 @@ folder's own prefix and anything nested under it.
 
 **A bare folder name selects nothing.** `?library=grafana-lgtm` does not fall
 back to searching every library for a folder called that — folder names repeat
-across libraries and are not addresses on their own, so a selector that used to
-mean "the folder, wherever it is" would have to guess which library it meant.
+across libraries and are not addresses on their own, so a selector meaning "the
+folder, wherever it is" would have to guess which library it meant.
 Name the library first: `grafana/grafana-lgtm`. See [Skills](Skills) for how
 the same path names the folder's own `_index.md`.
 

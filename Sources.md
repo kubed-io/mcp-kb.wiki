@@ -237,8 +237,9 @@ its listing cache TTL. See [Operations](Operations).
 
 Two sources feeding one library can mint the same skill URI, the same
 library-level file URI, or the same prompt name — a `skills/x/SKILL.md` two
-sources both happen to ship, or one source's library file sitting at a path
-another source's skill already claims. Only one of the two could ever be read,
+sources both happen to ship, one source's library file sitting at a path
+another source's skill already claims, or one source's skill nested inside
+another's. Only one of the two could ever be read,
 so the later source in config order — the one that would shadow, not the one
 being shadowed — fails outright rather than serving half of itself:
 
@@ -250,9 +251,10 @@ being shadowed — fails outright rather than serving half of itself:
 ```
 
 The earlier source keeps serving unaffected, including anything that would
-otherwise have collided with the failed one. Within a single source, the first
-of two skills found at one address wins silently — a tree reached twice, by a
-symlinked `.claude/skills` alongside `skills/`, is not a conflict with itself.
+otherwise have collided with the failed one. Within a single source the same
+clash is not a conflict: the first of two skills or prompts at one name serves,
+a library file a skill of its own shadows is left out, and each one left out is
+listed under the source's `skipped` in [Operations](Operations)'s `/health`.
 
 ## When a source goes wrong
 

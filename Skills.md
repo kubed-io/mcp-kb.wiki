@@ -52,6 +52,12 @@ an index, or from a sibling reference inside another skill's file. A URI this
 server names — in an index, in an error, in another skill's own text — resolves
 exactly as written; it is never a shorthand for something shorter.
 
+The server resolves `.` and `..` in a skill URI itself, so a relative reference
+works whether or not the client normalises it:
+`skill://grafana/grafana-lgtm/loki/../tempo/SKILL.md` is tempo's instructions.
+A `..` past the library's root is dropped, as it is in any URI — the library is
+the first thing in the address, and no number of `..` reaches another one.
+
 ## Read down, not across
 
 The listing is **indexes, not skills** — one row per library, one per folder of
@@ -91,10 +97,16 @@ description: Query and troubleshoot logs in Grafana Loki.
 ```
 
 `name` is what appears in the URI's final segment, falling back to the
-directory name when the frontmatter has none — which is also why an upstream
-whose frontmatter `name` disagrees with its directory name will find that a
-`../<dir>/SKILL.md` reference in one of its files does not resolve; the extension
-requires the URI's last segment to equal the name for exactly this reason.
+directory name when the frontmatter has none. It has to keep the
+[Agent Skills](https://agentskills.io/specification) naming rule — 1–64
+lowercase letters, digits and hyphens, no hyphen first, last or doubled — and
+equal the name of the directory it sits in. A skill that breaks either is not
+served: it would mint an address that does not resolve, or a
+`../<dir>/SKILL.md` reference to it would not. Neither is two skills of one
+source at the same address, as a tree that reaches one skill through both
+`skills/` and a symlinked `.claude/skills/` has; the first found serves. Each
+one left out is listed, with the reason, under that source's `skipped` in
+[`/health`](Operations).
 `description` is the index row — it is the whole basis on which an agent
 decides whether to read the skill, so it is worth the sentence.
 
@@ -138,6 +150,7 @@ read skill://grafana/grafana-lgtm/loki/_manifest
 {
   "skill": "grafana/grafana-lgtm/loki",
   "files": [
+    {"path": "SKILL.md", "size": 2310, "hash": "sha256:…"},
     {"path": "references/logql.md", "size": 8142, "hash": "sha256:…"}
   ]
 }
@@ -156,8 +169,11 @@ nothing is prefetched; that is the whole point of the manifest being a separate
 read. Fetch a reference when you are about to use it.
 
 The manifest applies the same rules the harvest does, so what it advertises is
-what the skill actually ships — no dot files, no editor leftovers, nothing
-reached through a symlink pointing out of the directory.
+what the skill actually ships, and a read refuses what it leaves out: nothing
+whose path has a segment starting with a dot — a `.env`, a swap file, a `.git/`
+— except the three directories agent tooling conventionally lives in,
+`.github/`, `.claude/` and `.agents/`, which are kept at any depth. A symlink
+is never listed, and a read follows one only while it stays inside the skill.
 
 ## `_files.md` — what a library ships outside its skills
 
@@ -175,10 +191,14 @@ They are opt-in: a source serves them only where `include.files` names them,
 because `files` has no conventions. A library with none gets no `_files.md`
 row — the listing offers one exactly when reading it would return something.
 
-A file inside a skill directory is never a library-level file, and a
-library-level file can never sit inside another source's skill directory —
-that is a conflict a later source loses, see [Sources](Sources). The two
-spaces cannot overlap, so which one a URI means is never ambiguous.
+A file inside a skill directory is never a library-level file. Nor is one whose
+address would lie inside a skill's — `docs/**` served beside a skill named
+`docs` — or one named `_index.md` or `_files.md`, in any folder: the skill or
+the index answers that URI, so the file could be listed and never read. Such a
+file is not served, and its source lists it under `skipped` in
+[`/health`](Operations). When the skill belongs to another source in the
+library, it is a conflict the later source loses instead — see
+[Sources](Sources). Either way no URI means two things.
 
 ## Media types
 
