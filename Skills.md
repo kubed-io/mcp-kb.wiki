@@ -60,9 +60,9 @@ the first thing in the address, and no number of `..` reaches another one.
 
 ## Read down, not across
 
-The listing is **indexes, not skills** — one row per library, one per folder of
-skills within a library, and one `_files.md` row for a library that ships
-material outside its skills. A dozen rows, whether the catalogue holds nine
+The listing is **indexes, not skills** — one row per library, one per top-level
+folder of a library, and one `_files.md` row for a library that ships material
+outside its skills: the top of the tree the indexes themselves walk down. A dozen rows, whether the catalogue holds nine
 skills or ninety.
 
 ```
@@ -90,8 +90,9 @@ An index's lines are `<uri>: <description>` rather than `<name>: …`, so readin
 one teaches the grammar for the next call. A name would have to be turned back
 into an address anyway, and it is not even unique.
 
-Under a folder pin (`?library=grafana/grafana-lgtm`, see [Scoping](Scoping)) the
-listing leaves out the library's own index, which would list that one folder.
+Under a folder pin (`?library=grafana/grafana-plugins`, see [Scoping](Scoping))
+the top of the tree moves to that folder: its own index and the folders directly
+in it, and not the library's index, which would list only the pinned folder.
 
 `?skills=full` puts every skill's `SKILL.md` in the listing as well, at its
 real URI. It exists for clients that sync skills to disk by scanning a listing
