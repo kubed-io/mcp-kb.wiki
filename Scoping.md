@@ -6,7 +6,7 @@ the model cannot widen past.
 
 | On the MCP URL | Header | Sees |
 |---|---|---|
-| `?library=grafana` | `X-Skill-Library` (alias `X-Skill-Pack`) | that whole library, or one of its groups |
+| `?library=grafana` | `X-Skill-Library` | that whole library, or one of its groups |
 | `?tags=ops,ui` | `X-Skill-Tags` | anything carrying **any** of those tags, across libraries |
 | `?library=grafana&tags=ops` | both | the tagged part of that one library |
 

@@ -170,7 +170,7 @@ Three kinds are served today:
 |---|---|
 | `skills` | `skills/**/SKILL.md`, `.github/skills/*/SKILL.md`, `.claude/skills/*/SKILL.md`, `.agents/skills/*/SKILL.md` |
 | `prompts` | `prompts/**/*.md`, `.github/prompts/*.prompt.md`, `commands/*.md` |
-| `files` | none — pack-level files are opt-in |
+| `files` | none — library-level files are opt-in |
 
 `instructions` and `agents` are accepted keys with conventions of their own, but
 nothing is harvested from them yet.

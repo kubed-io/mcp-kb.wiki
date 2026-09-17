@@ -29,7 +29,7 @@ description of it behind. What that means operationally is in
 
 > Readiness, and the fastest way to see which sources loaded.
 
-Ignores X-Skill-Pack: an operator asking what this pod serves wants the real catalogue, not one client's scoped view of it.
+Ignores X-Skill-Library: an operator asking what this pod serves wants the real catalogue, not one client's scoped view of it.
 
 ```bash
 curl $MCP_KB/health
@@ -100,7 +100,7 @@ One configured source, keyed by its name under `sources`. `library`, `skills`, `
 | `library` | string | no | The library this source's skills join. |
 | `skills` | integer | no | Skills this source contributed. |
 | `prompts` | integer | no | Prompts this source contributed. |
-| `files` | integer | no | Pack-level files this source contributed. |
+| `files` | integer | no | Library-level files this source contributed. |
 | `built` | string | no | When the harvest served was built. Unchanged while `stale`: a failed refresh does not touch what is on disk. |
 | `fingerprint` | object | no | A cheap summary of the tree this harvest was built from, which a refresh re-takes and compares to decide whether to rebuild. Its keys are the backend's own and are not a contract: a `file://` source counts `files` and `bytes` and takes the `newest` mtime, git reports the exported `commit` with the `ref` it was resolved from and the `remote` tip that ref names now, WebDAV the `exported` and `remote` ETag digests with a file count for each. |
 | `live` | boolean | no | Present and true only for a `cache: live` source, whether or not a read has happened yet. |

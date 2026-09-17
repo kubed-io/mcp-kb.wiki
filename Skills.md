@@ -8,20 +8,20 @@ without reads them with `read_resource`. Same URIs, same answers — see
 ## The grammar
 
 ```
-skill://<selector>                 an index: a library, or one of its groups
-skill://<pack>/<skill>             that skill's instructions (SKILL.md)
-skill://<pack>/<skill>/SKILL.md    the same thing, said in full
-skill://<pack>/<skill>/_manifest   what else that skill ships
-skill://<pack>/<skill>/<path>      one of those files
-skill://<pack>/_files              what the library ships outside its skills
-skill://<pack>/<path>              one of those
+skill://<selector>                    an index: a library, or one of its groups
+skill://<library>/<skill>             that skill's instructions (SKILL.md)
+skill://<library>/<skill>/SKILL.md    the same thing, said in full
+skill://<library>/<skill>/_manifest   what else that skill ships
+skill://<library>/<skill>/<path>      one of those files
+skill://<library>/_files              what the library ships outside its skills
+skill://<library>/<path>              one of those
 ```
 
 **One segment is an index, two or more is content.** That is the only rule
 needed to tell them apart, and it is why a group's index lives in the library's
 own namespace — `skill://grafana-lgtm`, not under `skill://grafana/`.
 
-`<pack>` is the **library** name: the `library:` a source joins, or the source's
+`<library>` is the **library** name: the `library:` a source joins, or the source's
 own name when it declares none. Two sources feeding one library share its
 namespace. A skill is always addressed library-first, so two libraries shipping
 a `testing/` are two different skills rather than one silently winning.
@@ -125,7 +125,7 @@ They are opt-in: a source serves them only where `include.files` names them,
 because `files` has no conventions. A library with none gets no `_files` row —
 the listing offers one exactly when reading it would return something.
 
-A file inside a skill directory is never a pack-level file. The two spaces
+A file inside a skill directory is never a library-level file. The two spaces
 cannot overlap, so which one a URI means is never ambiguous.
 
 ## Media types

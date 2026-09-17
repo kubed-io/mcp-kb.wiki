@@ -10,5 +10,5 @@ is a line that validates, loads, and serves nothing.
 It is the one key on this page that is neither an error nor a value, which is
 worth knowing before spending an afternoon on why a file never appeared. If you
 were reaching for it to put a repository's `AGENTS.md` in front of a model, name
-it under `files` instead: pack-level files are served at
+it under `files` instead: library-level files are served at
 `skill://<library>/<path>`, which is an address a client can actually read.

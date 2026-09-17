@@ -20,7 +20,7 @@ cannot be overridden by whoever pastes the URL.
 |---|---|---|
 | `?resources=off` | `X-MCP-Resources` | Declares that you cannot read MCP resources, so `list_resources` and `read_resource` appear |
 | `?prompts=off` | `X-MCP-Prompts` | Declares that you cannot use MCP prompts, so `list_prompts` and `get_prompt` appear |
-| `?library=<name>` | `X-Skill-Library` (alias `X-Skill-Pack`) | Restricts this client to one library, or to one of its groups |
+| `?library=<name>` | `X-Skill-Library` | Restricts this client to one library, or to one of its groups |
 | `?tags=a,b` | `X-Skill-Tags` | Restricts it to anything carrying **any** of those tags |
 | `?skills=full` | `X-Skill-Listing` | Lists every skill rather than just the indexes |
 

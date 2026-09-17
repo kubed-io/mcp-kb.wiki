@@ -31,7 +31,7 @@ and [Skills](Skills) for the `skill://` grammar `read_resource` takes.
 
 List the skill resources available, as `uri`/`name`/`description`.
 
-Start here. The listing is indexes, not skills: one row per pack and per group within a pack, plus one for any files a pack ships outside its skills. Read an index URI to get the skills inside it, then read a skill URI for its instructions.
+Start here. The listing is indexes, not skills: one row per library and per folder within a library, plus one for any files a library ships outside its skills. Read an index URI to get the skills inside it, then read a skill URI for its instructions.
 
 This returns exactly what an MCP `resources/list` would, so a `uri` from here can be read with `read_resource` or with your own resource reader.
 
@@ -65,7 +65,7 @@ choice, not a refusal to run it.
 
 | Argument | Type | Required | Default | Notes |
 |---|---|---|---|---|
-| `uri` | string | **yes** | — | A URI from list_resources, or one built from this grammar: `skill://<pack>` or `skill://<group>` for an index, `skill://<pack>/<skill>` for that skill's instructions, `skill://<pack>/<skill>/_manifest` for what else it ships, `skill://<pack>/<skill>/<path>` for one of those files. |
+| `uri` | string | **yes** | — | A URI from list_resources, or one built from this grammar: `skill://<library>` or `skill://<folder>` for an index, `skill://<library>/<skill>` for that skill's instructions, `skill://<library>/<skill>/_manifest` for what else it ships, `skill://<library>/<skill>/<path>` for one of those files. |
 
 ### Annotations
 
