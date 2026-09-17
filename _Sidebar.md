@@ -7,6 +7,7 @@
 
 **Guides**
 - [Sources](Sources)
+- [Plugins](Plugins)
 - [Skills](Skills)
 - [Prompts](Prompts)
 - [Scoping](Scoping)

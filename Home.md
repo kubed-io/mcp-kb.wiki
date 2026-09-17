@@ -13,6 +13,7 @@ The [README](https://github.com/kubed-io/mcp-kb) is the tour. This is the manual
 | Connect a client — Claude Code, n8n, VS Code, curl | **[Installing](Installing)** |
 | Run the server — Docker, Kubernetes, stdio | **[Deployment](Deployment)** |
 | Declare where the material comes from | **[Sources](Sources)** |
+| Say which folders of it are served, and group them | **[Plugins](Plugins)** |
 | Look up a config key | **[Configuration](Configuration)** |
 | Address a skill, a manifest, a file inside one | **[Skills](Skills)** |
 | Ship a slash command with its arguments | **[Prompts](Prompts)** |
@@ -33,11 +34,11 @@ The [README](https://github.com/kubed-io/mcp-kb) is the tour. This is the manual
                                          └─▶  /health /reindex ─▶  you, with curl
 ```
 
-Every source becomes a **directory on this machine** before anything reads it: a
-`file://` source is served where it is, a git one is cloned bare and exported at
-a commit, a WebDAV folder is copied in. That is the whole reason the address
-space, the scoping and the traversal guard do not care which backend a skill
-came from — they only ever see a path.
+Everything named becomes a **directory on this machine** before anything reads
+it: a `file://` path is served where it is, a git repository is cloned bare and
+exported at a commit, a WebDAV folder is copied in. That is the whole reason the
+address space, the scoping and the traversal guard do not care which backend a
+skill came from — they only ever see a path.
 
 ## How it works
 
@@ -56,14 +57,20 @@ is the one that matters — says so on its URL and gets the same interface as fo
 tools with the same vocabulary. See [Tools](Tools).
 
 **A source is a dependency.** It is declared in a config file the way a package
-manifest declares one: a URL, an optional pinned revision, and a credential that
-is a *reference* to an environment variable rather than a value. Nothing is
-baked into the image; sources are read at container start into a cache volume.
-See [Sources](Sources).
+manifest declares one: a URL and a credential that is a *reference* to an
+environment variable rather than a value. Nothing is baked into the image; what
+the config names is read at container start into a cache volume. See
+[Sources](Sources).
 
-**A client can be given part of the catalogue and no more.** `?library=` and
-`?tags=` on the MCP URL, or the matching headers, are a ceiling the model cannot
-widen past — enforced on resources, prompts and every mirror tool alike. See
+**A plugin is a folder of skills and prompts, and a library is a query over
+plugins.** A plugin sits at a path under a source, pinned to a revision, and
+carries the metadata a catalogue entry carries. A library is the first segment
+of every URI served, and it is a marketplace published somewhere, a list of
+plugins, or a query over their categories and tags. See [Plugins](Plugins).
+
+**A client can be given part of the catalogue and no more.** `?library=`,
+`?categories=` and `?tags=` on the MCP URL, or the matching headers, are a
+ceiling the model cannot widen past — enforced on resources, prompts and every mirror tool alike. See
 [Scoping](Scoping).
 
 ## Ten seconds in
@@ -75,7 +82,8 @@ docker run -p 8000:8000 \
   kubed/mcp-kb:latest
 ```
 
-That serves the example config's four GitHub sources, pinned to commits. Then:
+That serves the example config's four GitHub marketplaces, pinned to commits.
+Then:
 
 ```bash
 curl -s localhost:8000/health

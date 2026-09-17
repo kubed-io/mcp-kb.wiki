@@ -14,101 +14,89 @@ repository is the same document, so an editor with
 `# yaml-language-server: $schema=…` at the top of the file completes and
 validates as you type.
 
-For what each source kind does with these fields, see [Sources](Sources).
+What a backend does with these fields is [Sources](Sources); what a plugin
+address and a library select is [Plugins](Plugins).
 
-## URL scheme → source kind
+## URL scheme → backend
 
-The `url` decides which model a source is validated against. There is no
-`kind:` field to set and no way to override it.
+A source's `url` decides which backend reads it. There is no `kind:` field to
+set and no way to override it.
 
-| URL scheme | Source kind |
+| URL scheme | Backend |
 |---|---|
-| `file://` | [FileSource](#filesource) |
-| `git+https://` | [GitSource](#gitsource) |
-| `git+http://` | [GitSource](#gitsource) |
-| `git+file://` | [GitSource](#gitsource) |
-| `github://` | [GitSource](#gitsource) |
-| `webdav+https://` | [WebdavSource](#webdavsource) |
-| `webdav+http://` | [WebdavSource](#webdavsource) |
+| `git+https://` | git |
+| `git+http://` | git |
+| `git+file://` | git |
+| `webdav+https://` | webdav |
+| `webdav+http://` | webdav |
+| `file://` | file |
 
 ## Config
 
-The whole config file: the libraries declared and the sources that join them.
+The whole config file: the sources, the plugins under them, the libraries.
 
 | Field | Type | Required | Default |
 |---|---|---|---|
-| `libraries` | list of [Library](#library) | no | — |
-| `sources` | list of [FileSource](#filesource) or [GitSource](#gitsource) or [WebdavSource](#webdavsource) | no | — |
+| `sources` | list of [SourceConfig](#sourceconfig) | no | — |
+| `plugins` | list of [PluginConfig](#pluginconfig) | no | — |
+| `libraries` | list of [LibraryConfig](#libraryconfig) | no | — |
 
-## Library
+## SourceConfig
 
-A named grouping several sources can join, carrying its own tags.
+A named backend: where bytes come from and how to log in, declared once.
+
+| Field | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `name` | string | **yes** | — | matches `^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$` |
+| `url` | string | **yes** | — |  |
+| `auth` | [BasicAuth](#basicauth) | no | — |  |
+| `cache` | string | no | `snapshot` | one of `snapshot`, `live` |
+| `refresh` | string | no | — | matches `^[1-9]\d*[smh]$` |
+
+## PluginConfig
+
+A folder of skills and prompts: a path under a source, plus its metadata.
+
+The metadata fields are Claude's marketplace-entry fields, so a plugin declared here and one read out of a `marketplace.json` carry the same shape and a selector cannot tell them apart. The glob lists are this server's own: omitted, a kind falls to the plugin's manifest and then to the conventions.
 
 | Field | Type | Required | Default | Notes |
 |---|---|---|---|---|
 | `name` | string | **yes** | — | matches `^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$` |
 | `description` | string | no | `""` |  |
+| `category` | string | no | — |  |
 | `tags` | list of string | no | — |  |
+| `keywords` | list of string | no | — |  |
+| `version` | string | no | — |  |
+| `source` | string | **yes** | — |  |
+| `skills` | list of string | no | — |  |
+| `prompts` | list of string | no | — |  |
+| `files` | list of string | no | — |  |
+| `dialect` | string | no | `auto` | one of `auto`, `mcp-kb`, `claude`, `copilot` |
 
-## Include
+## LibraryConfig
 
-Globs per kind, relative to the source root. None means the conventions.
+A library: a marketplace, plugins by name, or a query — and their union.
+
+A library carries no tags and no category of its own. Tagging is what a plugin does, so `?tags=` reaches a library only through what its plugins say, and the selector gets an unambiguous name of its own after Kubernetes' `selector`.
+
+| Field | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `name` | string | **yes** | — | matches `^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$` |
+| `description` | string | no | `""` |  |
+| `source` | string | no | — |  |
+| `plugins` | list of string | no | — |  |
+| `pluginSelector` | [Selector](#selector) | no | — |  |
+
+## Selector
+
+A query over plugins: categories narrow first, then tag groups.
+
+Across the two fields it is AND, as in every faceted search. Within `categories` it can only be OR — a plugin has exactly one category — and within `tags` a comma means *all of* while separate items mean *any of*, which is the same comma rule a request's `?tags=` carries.
 
 | Field | Type | Required | Default |
 |---|---|---|---|
-| `skills` | list of string | no | — |
-| `prompts` | list of string | no | — |
-| `instructions` | list of string | no | — |
-| `agents` | list of string | no | — |
-| `files` | list of string | no | — |
-
-## FileSource
-
-A directory on this machine, served in place.
-
-| Field | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `name` | string | **yes** | — | matches `^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$` |
-| `url` | string | **yes** | — |  |
-| `library` | string | no | — | matches `^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$` |
-| `tags` | list of string | no | — |  |
-| `include` | [Include](#include) | no | `{}` |  |
-| `refresh` | string | no | — | matches `^[1-9]\d*[smh]$` |
-
-## GitSource
-
-A git repository, cloned bare and shallow, exported at a ref.
-
-| Field | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `name` | string | **yes** | — | matches `^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$` |
-| `url` | string | **yes** | — |  |
-| `library` | string | no | — | matches `^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$` |
-| `tags` | list of string | no | — |  |
-| `include` | [Include](#include) | no | `{}` |  |
-| `refresh` | string | no | — | matches `^[1-9]\d*[smh]$` |
-| `ref` | string | no | — |  |
-| `subdirectory` | string | no | — |  |
-| `auth` | [BasicAuth](#basicauth) | no | — |  |
-
-## WebdavSource
-
-A WebDAV folder — Nextcloud above all — copied into the cache.
-
-The URL names the folder itself, so `base_url` is the client's root and every path under it is relative: a Nextcloud share is `webdav+https://cloud/remote.php/dav/files/<user>/<folder>`. `auth` is required, because WebDAV has no useful anonymous mode and an omitted credential is a typo rather than a choice — a Nextcloud *app password*, never the account's own.
-
-`cache` is the dial. `snapshot` is every other mirrored source: the folder is copied at index time and read from disk thereafter, so a request touches no network at all. `live` keeps that copy and revalidates a file against the server by ETag as it is read, so an edit made in Nextcloud is served on the next read — a file that did not exist at index time still needs a refresh, because a URI only exists for what was harvested.
-
-| Field | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `name` | string | **yes** | — | matches `^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$` |
-| `url` | string | **yes** | — |  |
-| `library` | string | no | — | matches `^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$` |
-| `tags` | list of string | no | — |  |
-| `include` | [Include](#include) | no | `{}` |  |
-| `refresh` | string | no | — | matches `^[1-9]\d*[smh]$` |
-| `auth` | [BasicAuth](#basicauth) | **yes** | — |  |
-| `cache` | string | no | `snapshot` | one of `snapshot`, `live` |
+| `categories` | list of string | no | — |
+| `tags` | list of string | no | — |
 
 ## BasicAuth
 
@@ -129,21 +117,34 @@ A secret named by the environment variable that holds it.
 |---|---|---|---|
 | `env` | string | **yes** | — |
 
-## `include.instructions` and `include.agents` are accepted and inert
+## Omitting `skills`, `prompts` or `files` is not the same as emptying it
 
-Both are real fields with conventions of their own — `AGENTS.md`, `CLAUDE.md`
-and `.github/copilot-instructions.md` for one, `agents/*.md` and
-`.github/agents/*.agent.md` for the other — and setting either is accepted
-without complaint. Nothing is harvested from them. A harvest asks for `skills`,
-`prompts` and `files`, and for no other kind, so `instructions: ["docs/*.md"]`
-is a line that validates, loads, and serves nothing.
+The three glob lists have three states, and the table can only show two of them.
+A list that is **there** is the whole answer for that kind. A list that is
+**absent** falls through: to what the plugin's own `plugin.json` declares, and
+then to the conventions in [Plugins](Plugins). An **empty** list is an answer
+too — serve none of that kind.
 
-It is the one key on this page that is neither an error nor a value, which is
-worth knowing before spending an afternoon on why a file never appeared. If you
-were reaching for it to put a repository's `AGENTS.md` in front of a model, name
-it under `files` instead: library-level files are served at
-`skill://<library>/<path>`, which is an address a client can actually read.
+So `prompts: []` is how a repository of skills stops offering the `prompts/`
+directory it keeps for its own development, and leaving `prompts` out entirely
+is how you say "whatever this plugin publishes". They read alike and mean
+opposite things, which is worth knowing before spending an afternoon on why a
+file appeared.
+
+## A library selects one way, and `source` is not one of the two
+
+`source` on a library makes it a **marketplace** library: the catalogue
+published there is its shape, and `plugins:` may add beside it. A
+`pluginSelector` is a query over every plugin the config knows. Asking for both
+at once is refused at load, naming the library, because a marketplace library's
+shape is the catalogue's and a query would have to run before the catalogue had
+been read.
+
+A library that selects nothing at all — no `source`, no `plugins`, no
+`pluginSelector` — is refused for the same reason: it is a name with nothing
+behind it, and a config that serves nothing should say so at boot rather than at
+the first read.
 
 ---
 
-[Home](Home) · [Installing](Installing) · [Deployment](Deployment) · [Sources](Sources)
+[Home](Home) · [Installing](Installing) · [Deployment](Deployment) · [Sources](Sources) · [Plugins](Plugins)

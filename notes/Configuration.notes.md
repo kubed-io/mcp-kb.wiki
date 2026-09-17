@@ -1,14 +1,27 @@
-## `include.instructions` and `include.agents` are accepted and inert
+## Omitting `skills`, `prompts` or `files` is not the same as emptying it
 
-Both are real fields with conventions of their own — `AGENTS.md`, `CLAUDE.md`
-and `.github/copilot-instructions.md` for one, `agents/*.md` and
-`.github/agents/*.agent.md` for the other — and setting either is accepted
-without complaint. Nothing is harvested from them. A harvest asks for `skills`,
-`prompts` and `files`, and for no other kind, so `instructions: ["docs/*.md"]`
-is a line that validates, loads, and serves nothing.
+The three glob lists have three states, and the table can only show two of them.
+A list that is **there** is the whole answer for that kind. A list that is
+**absent** falls through: to what the plugin's own `plugin.json` declares, and
+then to the conventions in [Plugins](Plugins). An **empty** list is an answer
+too — serve none of that kind.
 
-It is the one key on this page that is neither an error nor a value, which is
-worth knowing before spending an afternoon on why a file never appeared. If you
-were reaching for it to put a repository's `AGENTS.md` in front of a model, name
-it under `files` instead: library-level files are served at
-`skill://<library>/<path>`, which is an address a client can actually read.
+So `prompts: []` is how a repository of skills stops offering the `prompts/`
+directory it keeps for its own development, and leaving `prompts` out entirely
+is how you say "whatever this plugin publishes". They read alike and mean
+opposite things, which is worth knowing before spending an afternoon on why a
+file appeared.
+
+## A library selects one way, and `source` is not one of the two
+
+`source` on a library makes it a **marketplace** library: the catalogue
+published there is its shape, and `plugins:` may add beside it. A
+`pluginSelector` is a query over every plugin the config knows. Asking for both
+at once is refused at load, naming the library, because a marketplace library's
+shape is the catalogue's and a query would have to run before the catalogue had
+been read.
+
+A library that selects nothing at all — no `source`, no `plugins`, no
+`pluginSelector` — is refused for the same reason: it is a name with nothing
+behind it, and a config that serves nothing should say so at boot rather than at
+the first read.
