@@ -88,7 +88,7 @@ Always 200: a source that failed to load is reported inside `sources`, never rai
 | Field | Type | Always | Means |
 |---|---|---|---|
 | `status` | `error` | **yes** |  |
-| `error` | string | **yes** | str(exc) from a refresh that raised outside build_source's own per-source failure handling — the one case this manual recovery lever can still fail at. |
+| `error` | string | **yes** | A fixed message: a refresh raised outside build_source's own per-source failure handling — the one case this manual recovery lever can still fail at. The exception itself, with its traceback, goes to the server log, never this body. |
 
 ## SourceStatus
 

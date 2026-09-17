@@ -233,6 +233,27 @@ month does no work at all beyond the check.
 The shortest `refresh:` among all sources is also what the server advertises as
 its listing cache TTL. See [Operations](Operations).
 
+## Two sources, one address
+
+Two sources feeding one library can mint the same skill URI, the same
+library-level file URI, or the same prompt name — a `skills/x/SKILL.md` two
+sources both happen to ship, or one source's library file sitting at a path
+another source's skill already claims. Only one of the two could ever be read,
+so the later source in config order — the one that would shadow, not the one
+being shadowed — fails outright rather than serving half of itself:
+
+```json
+"second": {
+  "status": "failed",
+  "error": "conflict: skill://lib/folder/x/SKILL.md is already served by source 'first'"
+}
+```
+
+The earlier source keeps serving unaffected, including anything that would
+otherwise have collided with the failed one. Within a single source, the first
+of two skills found at one address wins silently — a tree reached twice, by a
+symlinked `.claude/skills` alongside `skills/`, is not a conflict with itself.
+
 ## When a source goes wrong
 
 A source that fails does not fail the server. It is reported in `/health` under

@@ -42,10 +42,12 @@ came from — they only ever see a path.
 ## How it works
 
 **One address space.** Everything the server serves is a `skill://` URI, and
-reading one is the only operation there is. One segment is an index, two or more
-is content; that is the entire grammar, and [Skills](Skills) has the rest of it.
-Progressive disclosure lives in those addresses rather than in a tool list, so a
-listing is a dozen index rows whether the catalogue holds nine skills or ninety.
+reading one is the only operation there is: a library, a folder or a skill's
+own root is a directory and serves nothing, `_index.md`/`_files.md` are the
+indexes, and `SKILL.md` is a skill's instructions. [Skills](Skills) has the
+grammar in full. Progressive disclosure lives in those addresses rather than in
+a tool list, so a listing is a dozen index rows whether the catalogue holds
+nine skills or ninety.
 
 **Resources are the interface; tools are a mirror.** MCP already has a primitive
 for material an agent reads, and it is the resource. A client that speaks

@@ -52,6 +52,13 @@ A `stale` source is a working source with a temporarily unreachable remote —
 went wrong. It clears itself on the next successful rebuild. A `failed` source
 names no library and contributes no skills.
 
+**A `failed` source may also be a conflict**, not an unreachable remote: two
+sources in one library minting the same skill URI, the same library-level file
+URI, or the same prompt name fail the later one in config order, with
+`error` naming the address and the source that already holds it — see
+[Sources](Sources)'s "Two sources, one address". Nothing is rebuilt to clear
+it; only editing the config so the two no longer collide does.
+
 **Do not tie a liveness probe to any of this.** Probe the status code; alert on
 the body. A probe that fails on a failed source turns one unreachable remote into
 a restart loop, and restarting does not make a remote reachable. There is more on
@@ -141,8 +148,12 @@ verification pass runs a moment later and rebuilds only what actually moved.
 
 Change the config and the file is ignored wholesale — that is one of its two
 guard questions, the other being whether the file's shape is one this version
-still knows how to read. Either mismatch means a rebuild from scratch, which is
-why the *first* boot after a config change is slow and the ones after it are not.
+still knows how to read: `index.json` carries an `INDEX_VERSION`, bumped
+whenever a server upgrade changes what a row records, and a file written by an
+older version is ignored the same as a config mismatch. Either mismatch means a
+rebuild from scratch, which is why the *first* boot after a config change, or
+after upgrading across an `INDEX_VERSION` bump, is slow and the ones after it
+are not.
 
 A cache directory that cannot be written is not fatal. The catalogue is already
 built and serving; it only means the next cold start re-harvests everything,

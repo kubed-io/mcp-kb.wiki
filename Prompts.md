@@ -90,11 +90,12 @@ as it applies to the prompts.
 
 ## Scope
 
-A prompt belongs to a **library**, not to a group. A `?library=` scope naming a
-group therefore selects every library holding that group, and always counts as a
-library name in its own right — otherwise a library of prompts and no skills
-would vanish whenever some other library happened to have a group by the same
-name. Tags work as they do everywhere else. See [Scoping](Scoping).
+A prompt belongs to a **library**, not to a folder. A bare `?library=grafana`
+selects every prompt of the library, whichever source it came from. A
+`?library=grafana/grafana-lgtm` scope narrows further: a prompt is included
+only when it comes from a source that also contributes a skill under that
+folder, so a prompts-only source sharing the library but not that folder is
+left out. Tags work as they do everywhere else. See [Scoping](Scoping).
 
 A prompt outside a client's scope is not merely unlisted: `prompts/get` does not
 know it either.

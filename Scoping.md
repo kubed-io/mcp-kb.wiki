@@ -6,32 +6,38 @@ the model cannot widen past.
 
 | On the MCP URL | Header | Sees |
 |---|---|---|
-| `?library=grafana` | `X-Skill-Library` | that whole library, or one of its groups |
+| `?library=grafana` | `X-Skill-Library` | that whole library |
+| `?library=grafana/grafana-lgtm` | `X-Skill-Library` | one folder of it |
 | `?tags=ops,ui` | `X-Skill-Tags` | anything carrying **any** of those tags, across libraries |
 | `?library=grafana&tags=ops` | both | the tagged part of that one library |
 
 Neither is set by default, and a request that sets neither sees everything the
 server has.
 
-## Library: one, or one of its groups
+## Library: a library, or a library and a folder
 
-`library` takes a single name, and it matches **either** a library or one of its
-groups. An agent narrowing itself to `grafana-lgtm` should not first have to
-learn that the group lives inside the `grafana` library.
+`library` is a path: `<library>` on its own is the whole library,
+`<library>/<folder>` is the skills below that folder path, matching the
+folder's own prefix and anything nested under it.
 
 ```
-?library=grafana         the whole library
-?library=grafana-lgtm    one group of it
+?library=grafana                    the whole library
+?library=grafana/grafana-lgtm       one folder of it
 ```
 
-A group's own index URI is addressable either way — group indexes live in the
-library's namespace, not under it, which is what makes a group a valid selector
-here. See [Skills](Skills).
+**A bare folder name selects nothing.** `?library=grafana-lgtm` does not fall
+back to searching every library for a folder called that — folder names repeat
+across libraries and are not addresses on their own, so a selector that used to
+mean "the folder, wherever it is" would have to guess which library it meant.
+Name the library first: `grafana/grafana-lgtm`. See [Skills](Skills) for how
+the same path names the folder's own `_index.md`.
 
-For prompts, a group selector resolves to every library holding a group by that
-name, since group names are not unique across libraries. The selector also
-always counts as a library name in its own right, so a library of prompts and no
-skills stays selectable.
+A folder selector narrows **skills** by that path directly. Prompts and
+library-level files have no folder of their own, so under a folder selector
+they come only from the **sources** that contribute a skill under it — a
+prompts-only source in the same library but no skill in that folder is left
+out. Under a bare library selector every source of the library counts, prompts
+and files included.
 
 ## Tags: any-of, across libraries
 
