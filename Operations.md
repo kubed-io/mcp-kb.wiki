@@ -64,7 +64,7 @@ it; only editing the config so the two no longer collide does.
 `path` in the source and a `reason`: a skill whose frontmatter `name` breaks
 the naming rule or differs from its directory, a second skill or prompt at a
 name the source already serves, a library file inside one of the source's own
-skills or named `_index.md`/`_files.md`. The rest of the source serves; the
+skills or named `_index.md`/`_files.md`, a prompt file that does not parse. The rest of the source serves; the
 entry is absent when nothing was left out. It clears when the source is fixed
 upstream, or when its `include` globs stop selecting the thing.
 
