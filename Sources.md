@@ -128,6 +128,11 @@ The URL **is the folder** — for Nextcloud, the path you see in the web UI unde
 anonymous mode, so an omitted credential is a typo rather than a choice. Use a
 Nextcloud **app password**, never the account's own.
 
+A failure says which: `the folder /remote.php/dav/files/mcp-kb/ai does not
+exist`, `HTTP 401: the credentials were refused`, or `HTTP 403: the account may
+not read this folder`. A refusal while the source is first built stops the
+server — see [Deployment](Deployment).
+
 The folder is priced with one recursive PROPFIND and the digest of its ETags
 names the copy, so a folder that has not changed resolves to the export already
 on disk and is not downloaded again.

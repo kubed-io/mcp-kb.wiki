@@ -25,11 +25,12 @@ folder's own prefix and anything nested under it.
 ?library=grafana/grafana-lgtm       one folder of it
 ```
 
-**A bare folder name selects nothing.** `?library=grafana-lgtm` does not fall
+**A bare folder name is not a library.** `?library=grafana-lgtm` does not fall
 back to searching every library for a folder called that — folder names repeat
 across libraries and are not addresses on their own, so a selector meaning "the
-folder, wherever it is" would have to guess which library it meant.
-Name the library first: `grafana/grafana-lgtm`. See [Skills](Skills) for how
+folder, wherever it is" would have to guess which library it meant. It is
+refused as a library that does not exist (see below). Name the library first:
+`grafana/grafana-lgtm`. See [Skills](Skills) for how
 the same path names the folder's own `_index.md`.
 
 A folder selector narrows **skills** by that path directly. Prompts and
@@ -70,6 +71,29 @@ what came from that source.
 Given both, the tags narrow **inside** the library rather than adding to it.
 `?library=grafana&tags=ops` is the `ops`-tagged part of `grafana`, never
 `grafana` plus everything else tagged `ops`.
+
+## A scope that names nothing is refused
+
+A scope is checked against what it names before anything is served. A library
+no source joins, a folder no skill of that library sits under, a skill's path
+given as a folder, a tag nothing carries, or a library and tags that share
+nothing: every request fails with invalid params (-32602), and the message says
+what there is instead:
+
+```
+?library=grafna    The scope names library 'grafna', and there is no such
+                   library. The libraries are: grafana, kubed, n8n, penpot,
+                   superpowers.
+```
+
+A client configured with a typo then fails to connect and says why, rather than
+connecting to what looks like a server with no skills. The names in that message
+are the operator's own config, and only a scope that selects nothing gets them;
+a working scope still learns nothing about what is outside it.
+
+A library whose sources are all down right now is not refused. It exists, it is
+only empty, and `/health` says why; a client pinned to it connects and sees
+nothing until it comes back.
 
 ## A header beats the URL
 

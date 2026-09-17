@@ -20,6 +20,7 @@ run; the config file says **what** to serve, and the two never overlap.
 | `TRANSPORT` | `--transport` | `http` | `http` or `stdio` |
 | `HOST` | `--host` | `0.0.0.0` | Bind address, http only |
 | `PORT` | `--port` | `8000` | Port, http only |
+| `LOG_LEVEL` | `--log-level` | `INFO` | The least severe line written, by every logger in the process. A source changing state is `INFO`, `WARNING` (stale, skipped) or `ERROR` (failed); a request line from uvicorn only at `DEBUG` |
 
 A source's credentials are the other half of the environment: each is an
 `{env: NAME}` reference in the config file, resolved from the process
@@ -30,8 +31,15 @@ environment.
 `config.schema.json` in the repository holds.
 
 A bad config file is fatal at boot, on purpose: exit code 2 and the reason on
-stderr. A config that parses but names a source that cannot be reached is not —
-that source is reported failed and everything else is served. See
+stderr. So is a source whose server **refuses its credentials** while it is
+first built — a 401 or a 403 from WebDAV, an authentication failure from git:
+exit code 3, naming the source and the status. That failure is the one a wait
+does not fix — a wrong app password, an account not yet let in — and a pod that
+exits is restarted where everyone can see it, until it is fixed.
+
+A config that parses but names a source that cannot be *reached* is not fatal —
+that source is reported failed and everything else is served — and nor is a
+refusal on a later refresh of a source already serving, which goes stale. See
 [Operations](Operations).
 
 ## Docker
@@ -116,7 +124,9 @@ reported inside `sources`, keyed by source name, and everything that did load is
 still being served. That is the design: one unreachable remote must not take a
 working catalogue down. A probe that parses the body and fails on a failed source
 converts a partial outage into a restart loop, and a restart does not fix an
-unreachable remote. Alert on the body; probe on the status code.
+unreachable remote. Alert on the body; probe on the status code. The one restart
+that is worth it — refused credentials on a first build — the process already
+does by exiting.
 
 **Credentials are Secrets, referenced by name.** The config file holds
 `{env: NEXTCLOUD_PASSWORD}`, never a value, so it is safe to keep in a ConfigMap

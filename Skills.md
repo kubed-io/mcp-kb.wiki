@@ -16,8 +16,8 @@ server-chosen prefix. This server's prefix is `<library>/<folder>`.
 skill://<library>/<folder>/<name>/SKILL.md    a skill's instructions
 skill://<library>/<folder>/<name>/_manifest   what else that skill ships
 skill://<library>/<folder>/<name>/<file>      one of those files
-skill://<library>/_index.md                   every skill in the library
-skill://<library>/<folder>/_index.md          the skills directly in a folder
+skill://<library>/_index.md                   the folders and skills in a library
+skill://<library>/<folder>/_index.md          the folders and skills in a folder
 skill://<library>/_files.md                   files outside every skill
 skill://<library>/<path>                      one of those
 ```
@@ -71,9 +71,27 @@ read skill://grafana/grafana-lgtm/_index.md   →  the skills in that folder, as
 read skill://grafana/grafana-lgtm/loki/SKILL.md → the instructions to follow
 ```
 
+An index lists only what is **directly** under it. The library's is one line per
+top-level folder — its `_index.md` and how many skills are below it — then the
+skills that sit in no folder, then `_files.md` when the library ships library
+files. A folder's index does the same one level down, so a folder that holds
+only folders still has one. Fifty skills in seven folders is seven lines, not
+fifty descriptions:
+
+```
+# grafana — 50 skills
+
+skill://grafana/grafana-app-sdk/_index.md: 4 skills
+skill://grafana/grafana-cloud/_index.md: 19 skills
+…
+```
+
 An index's lines are `<uri>: <description>` rather than `<name>: …`, so reading
 one teaches the grammar for the next call. A name would have to be turned back
 into an address anyway, and it is not even unique.
+
+Under a folder pin (`?library=grafana/grafana-lgtm`, see [Scoping](Scoping)) the
+listing leaves out the library's own index, which would list that one folder.
 
 `?skills=full` puts every skill's `SKILL.md` in the listing as well, at its
 real URI. It exists for clients that sync skills to disk by scanning a listing
@@ -117,7 +135,9 @@ is the `loki` skill in no folder at all, addressed
 `skill://grafana/loki/SKILL.md`.
 
 **A skill may sit inside another skill's directory**, as the extension allows.
-Both are served, each at its own URI, and both appear in the index. The nested
+Both are served, each at its own URI. The enclosing skill's directory is also
+the nested skill's folder, so the index lists that folder and the folder's index
+lists the nested skill. The nested
 skill's files are also the enclosing skill's supporting files — its `_manifest`
 lists them — and a URI under both names one file, so reaching it through either
 skill reads the same bytes. Nothing about nesting is a conflict.
@@ -190,6 +210,13 @@ library level, keeping their path from the source root:
 read skill://penpot/_files.md          →  the URIs
 read skill://penpot/shared/api.md      →  one of them
 ```
+
+Such a skill usually cites the file from its repository root —
+`shared/api.md`, not `../shared/api.md` — and resolved against the skill's own
+directory, as a relative reference is, that names an address with nothing at
+it. A read of `skill://penpot/penpot-router/shared/api.md` is not found, and
+the error names `skill://penpot/shared/api.md` as the file to read. The file is
+not also served at the address the skill spelled: one file, one URI.
 
 They are opt-in: a source serves them only where `include.files` names them,
 because `files` has no conventions. A library with none gets no `_files.md`
