@@ -114,9 +114,13 @@ decides whether to read the skill, so it is worth the sentence.
 `skills/grafana-lgtm/loki/SKILL.md` is the `loki` skill in the `grafana-lgtm`
 folder, addressed `skill://grafana/grafana-lgtm/loki/SKILL.md`; `skills/loki/`
 is the `loki` skill in no folder at all, addressed
-`skill://grafana/loki/SKILL.md`. A skill is found by the **longest** prefix of
-a URI's path that names one, so a skill nested inside another skill's directory
-wins over the skill that contains it.
+`skill://grafana/loki/SKILL.md`.
+
+**A skill may sit inside another skill's directory**, as the extension allows.
+Both are served, each at its own URI, and both appear in the index. The nested
+skill's files are also the enclosing skill's supporting files — its `_manifest`
+lists them — and a URI under both names one file, so reaching it through either
+skill reads the same bytes. Nothing about nesting is a conflict.
 
 ## Directories serve nothing
 
