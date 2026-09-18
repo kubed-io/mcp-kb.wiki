@@ -229,11 +229,16 @@ read skill://penpot/penpot-router/shared/api.md   →  the plugin's shared/api.m
 read skill://penpot/shared/api.md                 →  the same file
 ```
 
-Three rules keep that honest. **A file the skill has always wins** — the
+Four rules keep that honest. **A file the skill has always wins** — the
 fallback only runs when the skill's own directory has nothing at that path.
 **Nothing is rewritten**: both addresses read the same bytes, and neither
-becomes the other. And the ceiling is the plugin root, so a hidden file, and
-anything outside the root, is still not there.
+becomes the other. The ceiling is the plugin root, so a hidden file, and
+anything outside the root, is still not there. And **no skill directory of the
+library is reachable this way** — not the plugin's own, and not another
+plugin's on the same root: that path is the skill's address, answered under the
+skill's own scope. A library is often fed by two plugins over one repository
+(see [Plugins](Plugins)), and without that rule a client scoped to the one
+shipping the shared files could read the other's skills at the library base.
 
 What the fallback does not change is the *listing*. `_files.md` lists the
 `files:` globs and nothing else, so a plugin that publishes no library files

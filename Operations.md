@@ -16,7 +16,7 @@ curl -s http://mcp-kb.flow.svc.cluster.local:8000/health | jq
 {
   "status": "ok",
   "generation": 3,
-  "built": "2026-09-17T11:02:41.118392+00:00",
+  "built": "2026-09-17T11:02:41Z",
   "skills": 90,
   "prompts": 4,
   "libraries": {
@@ -27,13 +27,15 @@ curl -s http://mcp-kb.flow.svc.cluster.local:8000/health | jq
     "grafana-lgtm@grafana": {"status": "ok", "fetch": "github://grafana/skills?ref=51d33e71…",
                              "root": "", "category": "observability", "tags": ["lgtm"],
                              "keywords": [], "libraries": ["grafana"],
-                             "skills": 42, "prompts": 0, "files": 0, "built": "…"},
+                             "skills": 42, "prompts": 0, "files": 0,
+                             "built": "2026-09-17T11:02:41Z"},
     "drive": {"status": "failed", "fetch": "nextcloud://mcp-kb/ai", "root": "",
               "category": null, "tags": [], "keywords": [], "libraries": ["kubed"],
               "error": "HTTP 401: the credentials were refused"}
   },
   "fetches": {
-    "github://grafana/skills?ref=51d33e71…": {"status": "ok", "built": "…",
+    "github://grafana/skills?ref=51d33e71…": {"status": "ok",
+                                              "built": "2026-09-17T11:02:41Z",
                                               "fingerprint": {"commit": "51d33e71…"}},
     "nextcloud://mcp-kb/ai": {"status": "failed", "live": true, "error": "HTTP 401: …"}
   }

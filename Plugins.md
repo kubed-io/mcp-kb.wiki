@@ -94,8 +94,17 @@ A plugin that ships a `plugin.json` is telling you what it publishes, so it is
 read before the conventions are:
 
 It is looked for at `.claude-plugin/plugin.json` and then `plugin.json`, first
-found, and exactly two of its fields are read: **`skills`** and **`commands`**,
-the components. Everything else it carries is ignored here.
+found, and four of its fields are read. **`skills`** and **`commands`** are the
+components. **`keywords`** join the plugin's labels — the things a
+[`pluginSelector`](Scoping) and a request's `?tags=` match — which is how a kit
+that is tagged nowhere else becomes selectable by what its author called it.
+**`description`** and **`version`** fill in only what the marketplace entry or
+your config left empty: a declared value always wins, and a marketplace entry is
+completed, never overridden. Everything else it carries is ignored here.
+
+A plugin you declare against the same repository reads the same manifest, so it
+inherits those labels and that version too — which is worth knowing before you
+scope by tag, since the helper plugin will answer to the kit's keywords.
 
 `commands` becomes this server's `prompts`: a file is itself, a directory is
 every markdown file in it, which is what a command directory means to the client
@@ -233,14 +242,14 @@ plugin against the same repository** and pick what you want:
 plugins:
 - name: penpot-shared
   category: design
-  source: github://penpot/penpot-ai-kit?ref=c63d8e3717323fad859e794848e5a602b155a7ec
+  source: github://penpot/penpot-ai-kit?ref=efbefc935ee43804502976aa5ec9659a8bb7e207
   skills: []
   prompts: []
   files: ["shared/**/*", "workflows/**/*"]
 
 libraries:
 - name: penpot
-  source: github://penpot/penpot-ai-kit?ref=c63d8e3717323fad859e794848e5a602b155a7ec
+  source: github://penpot/penpot-ai-kit?ref=efbefc935ee43804502976aa5ec9659a8bb7e207
   plugins: [penpot-shared]
 ```
 
