@@ -3,8 +3,8 @@
 Running the server. For pointing a client at one, see [Installing](Installing).
 
 The image is the whole artifact. It bakes no skills: you give it a config file
-that names sources and a writable cache directory, and it serves whatever that
-config says. What goes in the config is [Sources](Sources) and
+and a writable cache directory, and it serves whatever that config says. What
+goes in the config is [Sources](Sources), [Plugins](Plugins) and
 [Configuration](Configuration).
 
 ## Configuration
@@ -20,26 +20,26 @@ run; the config file says **what** to serve, and the two never overlap.
 | `TRANSPORT` | `--transport` | `http` | `http` or `stdio` |
 | `HOST` | `--host` | `0.0.0.0` | Bind address, http only |
 | `PORT` | `--port` | `8000` | Port, http only |
-| `LOG_LEVEL` | `--log-level` | `INFO` | The least severe line written, by every logger in the process. A source changing state is `INFO`, `WARNING` (stale, skipped) or `ERROR` (failed); a request line from uvicorn only at `DEBUG` |
+| `LOG_LEVEL` | `--log-level` | `INFO` | The least severe line written, by every logger in the process. A fetch, plugin or library changing state is `INFO`, `WARNING` (stale, skipped) or `ERROR` (failed). Traffic is held back to `DEBUG`: a request line per MCP call from uvicorn, and a line per WebDAV request from httpx |
 
 A source's credentials are the other half of the environment: each is an
-`{env: NAME}` reference in the config file, resolved from the process
-environment at the moment of the call. Nothing else in the process reads the
-environment.
+`{env: NAME}` reference on the source, resolved from the process environment at
+the moment of the call. A plugin never carries one. Nothing else in the process
+reads the environment.
 
 `mcp-kb schema` prints the config JSON Schema and exits, which is what
 `config.schema.json` in the repository holds.
 
 A bad config file is fatal at boot, on purpose: exit code 2 and the reason on
-stderr. So is a source whose server **refuses its credentials** while it is
-first built — a 401 or a 403 from WebDAV, an authentication failure from git:
-exit code 3, naming the source and the status. That failure is the one a wait
-does not fix — a wrong app password, an account not yet let in — and a pod that
-exits is restarted where everyone can see it, until it is fixed.
+stderr. So is a server that **refuses its credentials** while a fetch is first
+built — a 401 or a 403 from WebDAV, an authentication failure from git: exit
+code 3, naming the fetch and the status. That failure is the one a wait does not
+fix — a wrong app password, an account not yet let in — and a pod that exits is
+restarted where everyone can see it, until it is fixed.
 
-A config that parses but names a source that cannot be *reached* is not fatal —
-that source is reported failed and everything else is served — and nor is a
-refusal on a later refresh of a source already serving, which goes stale. See
+A config that parses but names something that cannot be *reached* is not fatal —
+that fetch is reported failed and everything else is served — and nor is a
+refusal on a later refresh of a fetch already serving, which goes stale. See
 [Operations](Operations).
 
 ## Docker
@@ -59,7 +59,7 @@ where a host directory arrives owned by whoever made it.
 
 The container runs as uid **65534**. If the cache is not writable by it the
 server still serves — the catalogue is built in memory either way — but it logs
-that it cannot write `index.json` and re-harvests every source on every restart.
+that it cannot write `index.json` and re-harvests everything on every restart.
 
 `-e GITHUB_TOKEN` passes a variable through for an `{env: GITHUB_TOKEN}`
 reference in the config. Never put a credential in a source URL; the server
@@ -72,12 +72,18 @@ five details are worth copying rather than rediscovering.
 
 **The config, and prompts, come from ConfigMaps.** Mount the config at
 `/etc/mcp-kb/config.yaml` and, if you ship prompts or skills with the
-deployment rather than from a remote, mount them somewhere and name that
-directory as a `file://` source. A ConfigMap mount is **entirely symlinks** —
-every key is `key → ..data/key → ..<timestamp>/key` — and that is fine: a
-`file://` source follows a link that lands inside its own root, and the path a
-client sees is the one the config asked for, not the timestamped directory
-behind it.
+deployment rather than from a remote, mount them somewhere and declare a plugin
+at `file:///that/path`. A ConfigMap mount is **entirely symlinks** — every key
+is `key → ..data/key → ..<timestamp>/key` — and that is fine: a `file://` plugin
+follows a link that lands inside its own root, and the path a client sees is the
+one the config asked for, not the timestamped directory behind it.
+
+```yaml
+plugins:
+- name: grafana-prompts
+  source: file:///srv/prompts/grafana
+  prompts: ["*.md"]
+```
 
 **The cache is an `emptyDir`, and the pod needs `fsGroup`.**
 
@@ -98,14 +104,14 @@ spec:
 
 An `emptyDir` or a PVC mounts root-owned. The image runs as 65534, so without
 `fsGroup: 65534` the cache directory is unwritable, `index.json` is never
-written, and every restart re-clones every source instead of reading last boot's
+written, and every restart re-clones everything instead of reading last boot's
 answer back in milliseconds.
 
 **Use a `startupProbe`, not a tight `readinessProbe`.** The first boot with an
-empty cache clones every git source and copies every WebDAV folder *before* the
-server binds its port. How long that takes is a property of your sources, not of
-this server, and a readiness probe sized for the steady state will restart the
-pod in the middle of it.
+empty cache clones every git repository and copies every WebDAV folder *before*
+the server binds its port. How long that takes is a property of what you have
+named, not of this server, and a readiness probe sized for the steady state will
+restart the pod in the middle of it.
 
 ```yaml
 startupProbe:
@@ -118,15 +124,15 @@ livenessProbe:
   httpGet: { path: /health, port: 8000 }
 ```
 
-**Do not tie liveness to source status.** `/health` answers 200 whenever the
-process is serving, *including* when a source failed to load — the failure is
-reported inside `sources`, keyed by source name, and everything that did load is
-still being served. That is the design: one unreachable remote must not take a
-working catalogue down. A probe that parses the body and fails on a failed source
-converts a partial outage into a restart loop, and a restart does not fix an
-unreachable remote. Alert on the body; probe on the status code. The one restart
-that is worth it — refused credentials on a first build — the process already
-does by exiting.
+**Do not tie liveness to what loaded.** `/health` answers 200 whenever the
+process is serving, *including* when a fetch failed to load — the failure is
+reported inside `fetches` and on every plugin that reads it, and everything that
+did load is still being served. That is the design: one unreachable remote must
+not take a working catalogue down. A probe that parses the body and fails on a
+failed fetch converts a partial outage into a restart loop, and a restart does
+not fix an unreachable remote. Alert on the body; probe on the status code. The
+one restart that is worth it — refused credentials on a first build — the
+process already does by exiting.
 
 **Credentials are Secrets, referenced by name.** The config file holds
 `{env: NEXTCLOUD_PASSWORD}`, never a value, so it is safe to keep in a ConfigMap
@@ -156,4 +162,4 @@ not exist in this mode.
 
 ---
 
-[Home](Home) · [Installing](Installing) · [Sources](Sources) · [Operations](Operations)
+[Home](Home) · [Installing](Installing) · [Sources](Sources) · [Plugins](Plugins) · [Operations](Operations)

@@ -12,7 +12,7 @@ http://mcp-kb.flow.svc.cluster.local:8000/mcp
 
 ## The URL, and what you can put on it
 
-Five query parameters change what a client is shown. All are optional, and each
+Six query parameters change what a client is shown. All are optional, and each
 has a header form that **wins over it**, so a setting pinned inside a credential
 cannot be overridden by whoever pastes the URL.
 
@@ -20,13 +20,18 @@ cannot be overridden by whoever pastes the URL.
 |---|---|---|
 | `?resources=off` | `X-MCP-Resources` | Declares that you cannot read MCP resources, so `list_resources` and `read_resource` appear |
 | `?prompts=off` | `X-MCP-Prompts` | Declares that you cannot use MCP prompts, so `list_prompts` and `get_prompt` appear |
-| `?library=<name>` | `X-Skill-Library` | Restricts this client to one library, or `<library>/<folder>` to one folder of it |
-| `?tags=a,b` | `X-Skill-Tags` | Restricts it to anything carrying **any** of those tags |
+| `?library=<name>` | `X-Skill-Library` | Restricts this client to one library, by name |
+| `?categories=<name>` | `X-Skill-Categories` | Restricts it to the plugins declaring that category; repeat to mean any of them |
+| `?tags=a,b` | `X-Skill-Tags` | Restricts it to what carries **all** of those tags; repeat the parameter to mean any of the groups |
 | `?skills=full` | `X-Skill-Listing` | Lists every skill rather than just the indexes |
 
 `off` is what turns the first two on; `false`, `0`, `no` and `none` read the same
 way, and anything else — including omitting them — means the client has the
 native feature. `full` is the only value `skills` takes.
+
+One comma rule for the scope: a comma inside one value means **all of**, a
+repeated parameter means **any of**. A comma in a category is refused, because a
+plugin has exactly one.
 
 Off HTTP there is neither a URL nor a header, which is what stdio is: nothing is
 narrowed and every feature is assumed present.
@@ -34,8 +39,10 @@ narrowed and every feature is assumed present.
 Two of these deserve a word. `?skills=full` costs roughly 16k tokens on **every**
 listing, which is exactly the expense the index rows exist to avoid — turn it on
 only for a client that syncs skills to disk and finds them by scanning the
-listing for `/SKILL.md`. And `?library=`/`?tags=` are a ceiling, not a filter the
-model chooses; [Scoping](Scoping) is about what that means.
+listing for `/SKILL.md`. And the scope parameters are a ceiling, not a filter the
+model chooses; [Scoping](Scoping) is about what that means. A scope that names
+nothing this server has fails every request, saying what there is instead — so a
+typo in a URL shows up as a client that cannot connect.
 
 ## Claude Code
 
@@ -66,9 +73,9 @@ specifically:
   nothing else, so a bare URL makes this server look empty. Put `?resources=off`
   *and* `?prompts=off` on it and all four tools appear.
 - **The connection config is where a scope belongs.** Attach a **Header Auth**
-  credential to the node and set `X-Skill-Library` (or `X-Skill-Tags`) in it. A
-  header beats the URL, so a credential is the one place a scope cannot be
-  edited away by whoever copies the node.
+  credential to the node and set `X-Skill-Library` (or `X-Skill-Categories`,
+  `X-Skill-Tags`) in it. A header beats the URL, so a credential is the one
+  place a scope cannot be edited away by whoever copies the node.
 
 ```
 http://mcp-kb.flow.svc.cluster.local:8000/mcp?resources=off&prompts=off
@@ -111,7 +118,8 @@ curl -s http://mcp-kb.flow.svc.cluster.local:8000/health | jq
 ```
 
 `/health` needs no credentials and is the fastest way to tell whether the server
-is up, which sources loaded and how many skills and prompts are being served.
+is up, which libraries, plugins and fetches loaded, and how many skills and
+prompts are being served.
 `GET /openapi.yaml` on the same origin is the machine-readable contract for it.
 See [Endpoints](Endpoints) for every field, and [Operations](Operations) for what
 to do about the answers.

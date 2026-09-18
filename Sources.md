@@ -1,94 +1,99 @@
 # Sources
 
-A source is a dependency, declared like one. It says where material comes from,
-which library it joins, and which of its files count. Every field is in
-[Configuration](Configuration); this page is what the fields *do*.
+A source is a **backend, named once**: where bytes come from and how to log in.
+It is the only place a credential is written, however many plugins read through
+it. What is served out of one is [Plugins](Plugins); every field is in
+[Configuration](Configuration).
 
 ```yaml
 sources:
-- name: superpowers
-  url: github://obra/superpowers
-  ref: b36e0829c6d0140e93cfef2ca599b1b07d4a7797
-  include:
-    skills: ["skills/*/SKILL.md"]
-    prompts: []
+- name: github
+  url: git+https://github.com
+- name: nextcloud
+  url: webdav+http://cloud.example.com/remote.php/dav/files
+  auth:
+    username: {env: NEXTCLOUD_USER}
+    password: {env: NEXTCLOUD_PASSWORD}
+  cache: live
+  refresh: 5m
 ```
 
-Two names, and they are not the same thing. A **source** is provenance — where
-bytes come from. A **library** is subject — what they are about. A source joins
-the library named by `library:`, or one of its own name when that is omitted, so
-several sources can present as one grouping. The library's name is what appears
-in a `skill://` URI and in every scope; the source's name appears only in
-`/health`. Nothing about a backend — a cache path, a clone directory, a WebDAV
-address — reaches a URI, a listing row, a prompt name or a served body.
+## How an address joins a source
 
-Whatever the backend, a source becomes **a directory on this machine** before
-anything reads it. That is why everything downstream is identical across the
-three.
+A plugin's `source` — and a marketplace library's — is an address whose
+**scheme is a source's name**:
 
-## `file://` — a directory here
+```
+nextcloud://mcp-kb/ai          the ai folder of the mcp-kb account, over WebDAV
+github://grafana/skills?ref=…  that repository at that commit
+file:///srv/prompts/grafana    a directory on this machine
+```
+
+The source's `url` is the base and the address's path completes it, so
+`github://grafana/skills` is `https://github.com/grafana/skills` and
+`nextcloud://mcp-kb/ai` is that folder under
+`…/remote.php/dav/files`. `file://` is built in and needs no source entry: a
+local directory carries no credential and nothing to configure.
+
+Nothing about a backend reaches what is served. A cache path, a clone
+directory, a WebDAV URL and a source's name are config; a URI, a listing row, a
+prompt name and a served body are not.
+
+## A fetch is one URL at one ref
+
+Whatever the backend, what a source names becomes **a directory on this
+machine** before anything reads it, and that materialised tree is a *fetch*. Its
+identity is the address without its subdirectory — the path and the `?ref=` —
+so two plugins in one repository at one commit are one clone, one export and one
+entry in [`/health`](Operations).
+
+That is what makes declaring your own plugin beside somebody's marketplace free:
+same URL, same ref, same fetch.
+
+## `git+…` — a repository at a ref
 
 ```yaml
-- name: house
-  url: file:///etc/mcp-kb/skills
+- name: github
+  url: git+https://github.com
 ```
 
-Served in place; nothing is copied. The URL must be **absolute**:
-`file:///path`, three slashes. `file://relative/path` fills the host slot
-instead and is refused.
-
-A symlink is followed when it lands inside the source root and ignored when it
-escapes — which is what makes a Kubernetes ConfigMap mount, all symlinks,
-servable. The path a client sees is the one the config asked for, not the
-`..<timestamp>/` directory a mount resolves to.
-
-## `github://` and `git+…` — a repository at a ref
-
-```yaml
-- name: grafana
-  url: github://grafana/skills
-  ref: 51d33e71e191b409bbd25fc7be2684c610d18166
-```
-
-| URL | Means |
+| URL | Is |
 |---|---|
-| `github://org/repo` | shorthand for `git+https://github.com/org/repo.git` |
-| `git+https://host/path.git` | any git remote over HTTPS |
-| `git+http://host/path.git` | the same, unencrypted |
-| `git+file:///path/to/repo.git` | a repository on this machine |
+| `git+https://host` | any git remote over HTTPS |
+| `git+http://host` | the same, unencrypted |
+| `git+file:///path` | repositories on this machine |
 
 The repository is cloned **bare and shallow** into the cache — no working copy,
 nothing writable, and `git+file://` clones whole because libgit2's local
-transport refuses a shallow fetch. The ref is resolved to a commit and that
-commit's tree is exported to its own directory. A refresh therefore *adds* a
-tree rather than overwriting the one being served.
+transport refuses a shallow fetch. The ref on the address is resolved to a
+commit and that commit's tree is exported to its own directory, so a refresh
+*adds* a tree rather than overwriting the one being served.
+
+A symlink in a git repository is exported as a regular file holding the link's
+target as its text, because an export has no way to recreate links. The same
+tree behind `file://` resolves the link instead. Neither escapes its root.
 
 ### Pinned versus floating
 
-`ref` is a branch, a tag or a 40-character commit sha. Left unset, the source
-tracks the remote's default branch.
+`?ref=` on the address is a branch, a tag or a 40-character commit sha. Left
+off, the address tracks the remote's default branch.
 
 - **A pinned sha never touches the network to answer "has it moved?"** A commit
   cannot move, so there is nothing to ask. The example config pins all four of
-  its sources and sets no `refresh:` on any of them for exactly that reason: the
-  answer is already known.
+  its libraries and gives its source no `refresh:` for exactly that reason.
 - **A branch or a tag costs one ref listing per check.** That is the cheapest
-  question git has — no fetch, no objects — and only if the commit turns out to
-  have moved is anything downloaded.
+  question git has — no fetch, no objects — and only a commit that turned out to
+  have moved downloads anything.
 
 Pin a sha when you want an image that serves the same bytes in a year. Track a
-branch when you want the tip, and give it a `refresh:` so something goes and
-looks.
-
-`subdirectory:` narrows the harvest to a path within the clone. Include globs
-usually reach the same effect without it; reach for `subdirectory` when the
-material sits under a path you would otherwise repeat in every glob.
+branch when you want the tip, and give the source a `refresh:` so something goes
+and looks.
 
 ### A private remote
 
 ```yaml
-- name: house-skills
-  url: github://acme/internal-skills
+- name: github
+  url: git+https://github.com
   auth:
     username: x-access-token
     password: {env: GITHUB_TOKEN}
@@ -104,120 +109,79 @@ The credential is resolved at the moment of the call and nowhere else. It is
 because git writes a remote URL into the clone's config verbatim and that URL is
 quoted back in what `/health` reports.
 
-One backend difference worth knowing: a symlink in a git repository is exported
-as a regular file holding the link's target as its text, because the export has
-no way to recreate links. The same tree behind `file://` resolves the link
-instead. Neither escapes the root.
-
 ## `webdav+…` — a folder somebody edits
 
 ```yaml
-- name: notes
-  url: webdav+https://cloud.example.com/remote.php/dav/files/drk/Skills
+- name: nextcloud
+  url: webdav+http://cloud.example.com/remote.php/dav/files
   auth:
     username: {env: NEXTCLOUD_USER}
     password: {env: NEXTCLOUD_PASSWORD}
-  cache: live
-  refresh: 5m
-  include:
-    skills: ["*/SKILL.md"]
 ```
 
-The URL **is the folder** — for Nextcloud, the path you see in the web UI under
-`remote.php/dav/files/<user>/`. `auth` is required: WebDAV has no useful
-anonymous mode, so an omitted credential is a typo rather than a choice. Use a
-Nextcloud **app password**, never the account's own.
+The URL plus a plugin's path **is the folder** — for Nextcloud, what you see in
+the web UI under `remote.php/dav/files/<user>/`. `auth` is required: WebDAV has
+no useful anonymous mode, so an omitted credential is a typo rather than a
+choice, and it is refused at load. Use a Nextcloud **app password**, never the
+account's own.
 
 A failure says which: `the folder /remote.php/dav/files/mcp-kb/ai does not
 exist`, `HTTP 401: the credentials were refused`, or `HTTP 403: the account may
-not read this folder`. A refusal while the source is first built stops the
-server — see [Deployment](Deployment).
+not read this folder`. A refusal while a fetch is first built stops the server —
+see [Deployment](Deployment).
 
 The folder is priced with one recursive PROPFIND and the digest of its ETags
 names the copy, so a folder that has not changed resolves to the export already
 on disk and is not downloaded again.
 
-### `cache: snapshot` versus `cache: live`
+## `file://` — a directory here
 
-`snapshot` is the default and is how every other mirrored source behaves: the
-folder is copied at index time and read from disk thereafter, so a request
-touches no network at all.
+```yaml
+plugins:
+- name: house-prompts
+  source: file:///srv/prompts/grafana
+  prompts: ["*.md"]
+```
+
+Served in place; nothing is copied, and no source entry is needed. The path must
+be **absolute**: `file:///path`, three slashes. `file://relative/path` fills the
+host slot instead and is refused.
+
+A symlink is followed when it lands inside the root and ignored when it escapes
+— which is what makes a Kubernetes ConfigMap mount, all symlinks, servable. The
+path a client sees is the one the config asked for, not the `..<timestamp>/`
+directory a mount resolves to.
+
+Declaring a `file` source of your own is allowed and rarely worth it: a base
+path plus `refresh:`, for several plugins under one directory.
+
+## `cache: snapshot` versus `cache: live`
+
+`snapshot` is the default and is how every mirrored backend behaves: the tree is
+copied when it is built and read from disk thereafter, so a request touches no
+network at all.
 
 `cache: live` keeps that copy and revalidates a file **as it is read** — one
 PROPFIND for its ETag, and a download only if the ETag moved. A file edited in
-Nextcloud is served on the next read, with no refresh and no restart.
+Nextcloud is served on the next read, with no refresh and no restart. It needs a
+WebDAV source; on git or a local directory it would be a dial that does nothing,
+and it is refused at load.
 
 What live mode does not do:
 
-- **It cannot see a new file.** One that did not exist when the folder was
-  indexed has no URI, so nothing ever asks to read it — and the same goes for a
-  renamed or deleted one.
+- **It cannot see a new file.** One that did not exist when the tree was
+  harvested has no URI, so nothing ever asks to read it — and the same goes for
+  a renamed or deleted one.
 - **It does not refresh a description.** Listing rows come from the harvest, so
-  an edited `description:` appears when the source is rebuilt.
+  an edited `description:` appears when the fetch is rebuilt.
 
 Both of those are what `refresh:` is for, and `POST /reindex` forces one now.
 Live mode is for the *bodies* of the files that are already there.
 
 Revalidation is only as sharp as the server's ETag. Nextcloud derives one from
 the content; a server that derives it from mtime and size can miss an edit that
-changed neither, and one that sends no ETag at all falls back to exactly that
-pair. `cache: snapshot` plus a `refresh:` interval is the honest setting there.
-
-## `include` — what counts
-
-`include` is a set of globs per kind, relative to the source root. Setting a kind
-**replaces** its conventions rather than adding to them, which is the only way to
-stop serving one; an empty list turns the kind off entirely.
-
-Three kinds are served today:
-
-| Kind | Conventions when unset |
-|---|---|
-| `skills` | `skills/**/SKILL.md`, `.github/skills/*/SKILL.md`, `.claude/skills/*/SKILL.md`, `.agents/skills/*/SKILL.md` |
-| `prompts` | `prompts/**/*.md`, `.github/prompts/*.prompt.md`, `commands/*.md` |
-| `files` | none — library-level files are opt-in |
-
-`instructions` and `agents` are accepted keys with conventions of their own, but
-nothing is harvested from them yet.
-
-`prompts: []` is the one to remember. A repository of skills usually also holds
-`prompts/` for its own development, and those are not yours to serve — every
-source in the shipped example silences the kind that way. Prompts live with the
-installation.
-
-### Naming a directory instead of a file
-
-A skills glob may name either the `SKILL.md` or the **directory**, because both
-spellings mean the same thing to whoever writes the config:
-
-```yaml
-skills: ["skills/*/SKILL.md"]   # the file that makes it a skill
-skills: ["skills/*"]            # each of those folders IS a skill
-skills: ["skills"]              # everything under here is
-```
-
-A matched directory contributes every skill beneath it, so pointing at a leaf
-registers one and pointing at a folder of folders registers the set.
-
-### `dir/**` and `dir/**/*` are the same thing
-
-A pattern whose last component is `**` is normalised to `**/*`. Before Python
-3.13 a trailing `**` matches *directories only*, so `shared/**` would find the
-folders under `shared` and none of the files in them — silently, on one
-interpreter and not another. Whoever writes it means "everything underneath", so
-that is what it becomes, identically everywhere.
-
-Only a whole component counts: `logs**` is not a globstar and is left alone.
-
-### What is skipped regardless
-
-A path with a dot-prefixed component is ignored, except under `.github`,
-`.claude` and `.agents` — the three directories agent tooling conventionally
-lives in. An editor's swap file is never served, and never appears in a
-`_manifest`.
-
-A glob that escapes the root finds nothing: `..` is refused in the config before
-it reaches a glob, and again on every hit.
+changed neither. `cache: snapshot` plus a `refresh:` interval is the honest
+setting there.
 
 ## `refresh` — going back to look
 
@@ -225,58 +189,35 @@ it reaches a glob, and again on every hit.
 refresh: 30s    # or 5m, or 1h
 ```
 
-The interval on which a source is *examined*. A source with no `refresh:` is
-read once at boot and never revisited on its own; `POST /reindex` is the manual
-lever.
+The interval on which the fetches under this source are *examined*. A source
+with no `refresh:` is read once at boot and never revisited on its own;
+`POST /reindex` is the manual lever.
 
 Examining is cheap and rebuilding is not, so they are separate: the check takes
 a fingerprint — the exported commit for git, the ETag digest for WebDAV, a file
 count, byte total and newest mtime for `file://` — and only a fingerprint that
-moved triggers a harvest. A source checked every 30s that has not changed in a
+moved triggers a harvest. A fetch checked every 30s that has not changed in a
 month does no work at all beyond the check.
 
 The shortest `refresh:` among all sources is also what the server advertises as
 its listing cache TTL. See [Operations](Operations).
 
-## Two sources, one address
+## When a fetch goes wrong
 
-Two sources feeding one library can mint the same skill URI, the same
-library-level file URI, or the same prompt name — a `skills/x/SKILL.md` two
-sources both happen to ship, one source's library file sitting at a path
-another source's skill already claims, or one source's skill nested inside
-another's. Only one of the two could ever be read,
-so the later source in config order — the one that would shadow, not the one
-being shadowed — fails outright rather than serving half of itself:
+A fetch that fails does not fail the server. It is reported in `/health` under
+its own key, in one of two states, and the difference matters:
 
-```json
-"second": {
-  "status": "failed",
-  "error": "conflict: skill://lib/folder/x/SKILL.md is already served by source 'first'"
-}
-```
-
-The earlier source keeps serving unaffected, including anything that would
-otherwise have collided with the failed one. Within a single source the same
-clash is not a conflict: the first of two skills or prompts at one name serves,
-a library file a skill of its own shadows is left out, and each one left out is
-listed under the source's `skipped` in [Operations](Operations)'s `/health`.
-
-## When a source goes wrong
-
-A source that fails does not fail the server. It is reported in `/health` under
-its own name, in one of two states, and the difference matters:
-
-- **`stale`** — it harvested successfully at some point and a later refresh
+- **`stale`** — it materialised successfully at some point and a later refresh
   failed. The last good tree is still being served, `built` and `fingerprint`
   still describe it, and `error` says what went wrong. A momentarily unreachable
   git remote must not empty a catalogue that was complete a minute ago.
-- **`failed`** — nothing was ever harvested from it. There is no library, no
-  count and no tree; only the error.
+- **`failed`** — nothing was ever materialised. There is no tree; only the
+  error, on the fetch and on every plugin that reads it.
 
-A stale source clears itself the next time a rebuild succeeds. Neither state
+A stale fetch clears itself the next time a rebuild succeeds. Neither state
 changes the HTTP status code, which is 200 either way — see
 [Operations](Operations) for why a liveness probe must not read the body.
 
 ---
 
-[Home](Home) · [Configuration](Configuration) · [Skills](Skills) · [Operations](Operations)
+[Home](Home) · [Plugins](Plugins) · [Configuration](Configuration) · [Operations](Operations)

@@ -22,19 +22,19 @@ skill://<library>/_files.md                   files outside every skill
 skill://<library>/<path>                      one of those
 ```
 
-`<folder>` is the skill's directory below its source's conventional skill root
-(`skills/`, `.github/skills/`, `.claude/skills/`, `.agents/skills/`, or the
-source root itself) — empty when the skill sits directly in that root, several
-segments when it does not. It mirrors the disk layout exactly, which is what
-keeps a sibling reference inside a `SKILL.md` — `../other/SKILL.md` — resolving
-to the sibling's real address rather than to something this server invented.
+`<folder>` is the skill's directory below its **plugin root** — with
+`skills/`, `.github/skills/`, `.claude/skills/` or `.agents/skills/` stripped
+when the skill sits under one. It is empty when the skill sits directly in that
+root, and several segments when it does not. It mirrors the disk layout exactly,
+which is what keeps a sibling reference inside a `SKILL.md` —
+`../other/SKILL.md` — resolving to the sibling's real address rather than to
+something this server invented.
 
-`<library>` is the **library** name: the `library:` a source joins, or the
-source's own name when it declares none. Two sources feeding one library share
-its namespace. A skill is always addressed library-first, so two libraries
-shipping a `testing/` skill are two different skills rather than one silently
-winning, and a folder name is never enough on its own to pick one out — see
-[Scoping](Scoping).
+`<library>` is the **library** name, which the config declares; the plugins one
+library serves share its namespace. A skill is always addressed library-first,
+so two libraries shipping a `testing/` skill are two different skills rather
+than one silently winning, and a folder name is never enough on its own to pick
+one out — see [Scoping](Scoping).
 
 Anything a scope excludes resolves to nothing, exactly as an address that does
 not exist does. That conflation is deliberate: knowing a skill's exact URI must
@@ -90,10 +90,6 @@ An index's lines are `<uri>: <description>` rather than `<name>: …`, so readin
 one teaches the grammar for the next call. A name would have to be turned back
 into an address anyway, and it is not even unique.
 
-Under a folder pin (`?library=grafana/grafana-plugins`, see [Scoping](Scoping))
-the top of the tree moves to that folder: its own index and the folders directly
-in it, and not the library's index, which would list only the pinned folder.
-
 `?skills=full` puts every skill's `SKILL.md` in the listing as well, at its
 real URI. It exists for clients that sync skills to disk by scanning a listing
 for `/SKILL.md`; for anything else it is ~16k tokens per listing for rows the
@@ -101,8 +97,8 @@ model was going to narrow down anyway.
 
 ## What makes a skill
 
-A directory holding a `SKILL.md` that an `include.skills` glob selects — see
-[Sources](Sources). Its frontmatter names it:
+A directory holding a `SKILL.md` that a plugin's `skills` globs select — see
+[Plugins](Plugins). Its frontmatter names it:
 
 ```markdown
 ---
@@ -122,14 +118,14 @@ lowercase letters, digits and hyphens, no hyphen first, last or doubled — and
 equal the name of the directory it sits in. A skill that breaks either is not
 served: it would mint an address that does not resolve, or a
 `../<dir>/SKILL.md` reference to it would not. Neither is two skills of one
-source at the same address, as a tree that reaches one skill through both
+plugin at the same address, as a tree that reaches one skill through both
 `skills/` and a symlinked `.claude/skills/` has; the first found serves. Each
-one left out is listed, with the reason, under that source's `skipped` in
+one left out is listed, with the reason, under that plugin's `skipped` in
 [`/health`](Operations).
 `description` is the index row — it is the whole basis on which an agent
 decides whether to read the skill, so it is worth the sentence.
 
-**A folder is the directory a skill sits in, below its source's skill root.**
+**A folder is the directory a skill sits in, below its plugin's skill root.**
 `skills/grafana-lgtm/loki/SKILL.md` is the `loki` skill in the `grafana-lgtm`
 folder, addressed `skill://grafana/grafana-lgtm/loki/SKILL.md`; `skills/loki/`
 is the `loki` skill in no folder at all, addressed
@@ -205,32 +201,64 @@ is never listed, and a read follows one only while it stays inside the skill.
 Some libraries factor shared material up out of the individual skills: a
 `shared/` directory, a set of workflow documents, a schema several skills cite.
 Those are not skills and do not belong inside one, so they are addressed at the
-library level, keeping their path from the source root:
+library level, keeping their path from the plugin root:
 
 ```
 read skill://penpot/_files.md          →  the URIs
 read skill://penpot/shared/api.md      →  one of them
 ```
 
-Such a skill usually cites the file from its repository root —
-`shared/api.md`, not `../shared/api.md` — and resolved against the skill's own
-directory, as a relative reference is, that names an address with nothing at
-it. A read of `skill://penpot/penpot-router/shared/api.md` is not found, and
-the error names `skill://penpot/shared/api.md` as the file to read. The file is
-not also served at the address the skill spelled: one file, one URI.
+What `_files.md` lists is opt-in: a plugin's `files:` globs name them, because
+`files` has no conventions. A library whose plugins name none gets no
+`_files.md` row — the listing offers one exactly when reading it would return
+something.
 
-They are opt-in: a source serves them only where `include.files` names them,
-because `files` has no conventions. A library with none gets no `_files.md`
-row — the listing offers one exactly when reading it would return something.
+## A citation that misses is tried against the plugin root
+
+A skill usually cites shared material the way its repository is laid out —
+`shared/api.md`, not `../shared/api.md` — and resolved against the skill's own
+directory, as a relative reference is, that would name an address with nothing
+at it.
+
+So it is tried once more against the **plugin root**, which is the ceiling of
+everything the plugin publishes and exactly what `${CLAUDE_PLUGIN_ROOT}` reaches
+in Claude Code:
+
+```
+read skill://penpot/penpot-router/shared/api.md   →  the plugin's shared/api.md
+read skill://penpot/shared/api.md                 →  the same file
+```
+
+Three rules keep that honest. **A file the skill has always wins** — the
+fallback only runs when the skill's own directory has nothing at that path.
+**Nothing is rewritten**: both addresses read the same bytes, and neither
+becomes the other. And the ceiling is the plugin root, so a hidden file, and
+anything outside the root, is still not there.
+
+What the fallback does not change is the *listing*. `_files.md` lists the
+`files:` globs and nothing else, so a plugin that publishes no library files
+still advertises none — the fallback is for a citation that would otherwise
+dangle, not a way to publish a tree by accident.
+
+## `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_SKILL_DIR}` in a body
+
+A `SKILL.md` that writes either is served with them resolved into this address
+space: `${CLAUDE_PLUGIN_ROOT}` becomes `skill://<library>` and
+`${CLAUDE_SKILL_DIR}` becomes that skill's own base,
+`skill://<library>/<folder>/<name>`. They are the two placeholders this server
+is the authority on; every other `${…}` is the client's and is served as
+written. See [Prompts](Prompts), where the same rule applies to a prompt body.
+
+## What is never a library-level file
 
 A file inside a skill directory is never a library-level file. Nor is one whose
 address would lie inside a skill's — `docs/**` served beside a skill named
 `docs` — or one named `_index.md` or `_files.md`, in any folder: the skill or
 the index answers that URI, so the file could be listed and never read. Such a
-file is not served, and its source lists it under `skipped` in
-[`/health`](Operations). When the skill belongs to another source in the
-library, it is a conflict the later source loses instead — see
-[Sources](Sources). Either way no URI means two things.
+file is not served, and its plugin lists it under `skipped` in
+[`/health`](Operations). When the skill belongs to another plugin of the
+library, it is a conflict the later plugin loses instead — see
+[Plugins](Plugins). Either way no URI means two things.
 
 ## Media types
 
@@ -241,4 +269,4 @@ told "octets" may decline to show a file it could perfectly well read.
 
 ---
 
-[Home](Home) · [Sources](Sources) · [Scoping](Scoping) · [Tools](Tools)
+[Home](Home) · [Plugins](Plugins) · [Scoping](Scoping) · [Tools](Tools)

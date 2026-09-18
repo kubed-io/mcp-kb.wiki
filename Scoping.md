@@ -7,83 +7,78 @@ the model cannot widen past.
 | On the MCP URL | Header | Sees |
 |---|---|---|
 | `?library=grafana` | `X-Skill-Library` | that whole library |
-| `?library=grafana/grafana-lgtm` | `X-Skill-Library` | one folder of it |
-| `?tags=ops,ui` | `X-Skill-Tags` | anything carrying **any** of those tags, across libraries |
-| `?library=grafana&tags=ops` | both | the tagged part of that one library |
+| `?categories=observability` | `X-Skill-Categories` | every plugin declaring that category, across libraries |
+| `?tags=oncall,runbooks` | `X-Skill-Tags` | everything carrying **both** of those tags |
+| `?library=grafana&tags=oncall` | all three | the tagged part of that one library |
 
-Neither is set by default, and a request that sets neither sees everything the
+Nothing is set by default, and a request that sets nothing sees everything the
 server has.
 
-## Library: a library, or a library and a folder
+## Three selectors, and they narrow together
 
-`library` is a path: `<library>` on its own is the whole library,
-`<library>/<folder>` is the skills below that folder path, matching the
-folder's own prefix and anything nested under it.
+A **library** is the first segment of every URI, so a scope names one and only
+one — several would be a different request. It is matched exactly, by name.
+
+A **category** and a **tag** are the plugin's, and they reach whatever that
+plugin serves: its skills, its prompts and its library-level files alike. What
+counts as a tag is a plugin's `tags` and its `keywords` together.
+
+Given more than one, they AND: `?library=grafana&categories=observability` is
+the observability part of `grafana`, never `grafana` plus everything else
+observability.
+
+## A scope names a library, not a folder
+
+`?library=grafana/grafana-lgtm` is refused:
 
 ```
-?library=grafana                    the whole library
-?library=grafana/grafana-lgtm       one folder of it
+A scope names a library, not a folder: use ?categories= or ?tags= to narrow
+inside it.
 ```
 
-**A bare folder name is not a library.** `?library=grafana-lgtm` does not fall
-back to searching every library for a folder called that — folder names repeat
-across libraries and are not addresses on their own, so a selector meaning "the
-folder, wherever it is" would have to guess which library it meant. It is
-refused as a library that does not exist (see below). Name the library first:
-`grafana/grafana-lgtm`. See [Skills](Skills) for how
-the same path names the folder's own `_index.md`.
+Folders keep existing in URIs and in indexes — they are simply not a selector.
+A folder name repeats across libraries and is not an address on its own, so
+"the folder, wherever it is" would have to guess which library it meant. What a
+client wants inside a library is a subject, and a subject is a category or a
+tag.
 
-A folder selector narrows **skills** by that path directly. Prompts and
-library-level files have no folder of their own, so under a folder selector
-they come only from the **sources** that contribute a skill under it — a
-prompts-only source in the same library but no skill in that folder is left
-out. Under a bare library selector every source of the library counts, prompts
-and files included.
+## One comma rule
 
-## Tags: any-of, across libraries
+**A comma inside one value means *all of*. A repeated parameter means *any of*.**
+The same rule in the URL and in a library's `pluginSelector`:
 
-Tags cut sideways. `?tags=ops,ui` admits anything carrying `ops` **or** `ui`,
-whichever library it is in. Comma-separated, whitespace ignored.
-
-Every skill carries its library, its source name, the literal `skill`, and the
-tags declared on both the library and the source. Every prompt carries the same
-with `prompt` in place of `skill`. So tags are already useful before you declare
-any:
-
-```yaml
-libraries:
-- name: grafana
-  tags: [observability]
-- name: loki-notes
-  tags: [observability]
-
-sources:
-- name: grafana
-  url: github://grafana/skills
-  tags: [vendor]
+```
+?tags=oncall,runbooks&tags=lgtm      (oncall AND runbooks) OR lgtm
+?categories=design&categories=ops    design OR ops
 ```
 
-`?tags=observability` now reaches both libraries; `?tags=vendor` reaches only
-what came from that source.
+Categories are the exception that proves it. A plugin has exactly one, so a list
+can only mean any of them — and a comma in one can never match anything, so it
+is refused rather than quietly returning an empty catalogue:
 
-## Both: narrowed within the library
-
-Given both, the tags narrow **inside** the library rather than adding to it.
-`?library=grafana&tags=ops` is the `ops`-tagged part of `grafana`, never
-`grafana` plus everything else tagged `ops`.
+```
+A plugin has one category, so 'a,b' matches nothing; repeat ?categories= to
+mean any of them.
+```
 
 ## A scope that names nothing is refused
 
 A scope is checked against what it names before anything is served. A library
-no source joins, a folder no skill of that library sits under, a skill's path
-given as a folder, a tag nothing carries, or a library and tags that share
-nothing: every request fails with invalid params (-32602), and the message says
-what there is instead:
+the config does not declare, a category no plugin declares, a tag nothing
+carries, or a combination nothing satisfies: every request fails with invalid
+params (-32602), and the message says what there is instead.
 
 ```
-?library=grafna    The scope names library 'grafna', and there is no such
-                   library. The libraries are: grafana, kubed, n8n, penpot,
-                   superpowers.
+?library=grafna       The scope names library 'grafna', and there is no such
+                      library. The libraries are: grafana, kubed, n8n, penpot,
+                      superpowers.
+
+?categories=obs       The scope names category 'obs', which no plugin declares.
+                      The categories are: automation, design, observability.
+
+?library=penpot&tags=oncall
+                      The scope names things that exist, but nothing in library
+                      'penpot' carries the combination: tags oncall.
 ```
 
 A client configured with a typo then fails to connect and says why, rather than
@@ -91,9 +86,10 @@ connecting to what looks like a server with no skills. The names in that message
 are the operator's own config, and only a scope that selects nothing gets them;
 a working scope still learns nothing about what is outside it.
 
-A library whose sources are all down right now, or up with nothing in them yet,
-is not refused. It exists, it is only empty, and `/health` says why; a client pinned to it connects and sees
-nothing until it comes back.
+A scope is refused for what it **names**, never for what happens to be served
+this minute. A library whose plugins are all down right now, or up with nothing
+in them yet, is not refused: it exists, it is only empty, and `/health` says
+why.
 
 ## A header beats the URL
 
@@ -107,10 +103,10 @@ mechanism that makes a scope a ceiling rather than a suggestion:
   Auth credential on the MCP Client Tool node.
 
 Either way it is a **plumbed constant**, not something the model fills in. There
-is no tool argument that takes a library or a tag, and no way for a model to ask
-for material it was not given: a URI outside the scope resolves to nothing, and
-so does a name that never existed. A scoped client cannot confirm another
-library's contents from the shape of an error.
+is no tool argument that takes a library, a category or a tag, and no way for a
+model to ask for material it was not given: a URI outside the scope resolves to
+nothing, and so does a name that never existed. A scoped client cannot confirm
+another library's contents from the shape of an error.
 
 ## What it reaches
 
@@ -127,9 +123,13 @@ the real answer rather than one client's view of it.
 
 A scope narrows what one client sees of a catalogue the server still holds and
 still refreshes. When a deployment should not hold something at all, the answer
-is not a scope — it is **a config that lists fewer sources**. A scope is about
+is not a scope — it is **a config that lists fewer plugins**. A scope is about
 attention; the config is about reach.
+
+A third thing sits between them: a library of your own, assembled with a
+`pluginSelector`, is a saved query somebody can then pin a client to by name.
+See [Plugins](Plugins).
 
 ---
 
-[Home](Home) · [Installing](Installing) · [Skills](Skills) · [Prompts](Prompts)
+[Home](Home) · [Installing](Installing) · [Plugins](Plugins) · [Skills](Skills)
