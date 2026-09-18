@@ -93,10 +93,9 @@ a trailing `**` matches directories only and would silently serve nothing.
 A plugin that ships a `plugin.json` is telling you what it publishes, so it is
 read before the conventions are:
 
-| Looked for, first found | `.claude-plugin/plugin.json`, `plugin.json` |
-|---|---|
-| Read from it | `skills` and `commands` — the components |
-| Ignored | everything else it carries |
+It is looked for at `.claude-plugin/plugin.json` and then `plugin.json`, first
+found, and exactly two of its fields are read: **`skills`** and **`commands`**,
+the components. Everything else it carries is ignored here.
 
 `commands` becomes this server's `prompts`: a file is itself, a directory is
 every markdown file in it, which is what a command directory means to the client
@@ -118,15 +117,14 @@ the plugin's skills".
 
 So it is what that placeholder becomes here, on every render:
 
-| Placeholder | Becomes |
-|---|---|
-| `${CLAUDE_PLUGIN_ROOT}` | `skill://<library>` |
-| `${CLAUDE_SKILL_DIR}` | `skill://<library>/<folder>/<name>` |
+| Placeholder | Becomes | Where |
+|---|---|---|
+| `${CLAUDE_PLUGIN_ROOT}` | `skill://<library>` | a `SKILL.md` body, a prompt body |
+| `${CLAUDE_SKILL_DIR}` | `skill://<library>/<folder>/<name>` | a `SKILL.md` body — a command is not a skill |
 
 A body that writes `${CLAUDE_PLUGIN_ROOT}/shared/tokens.md` therefore renders as
-an address a reader can actually read. Substituted in `SKILL.md` bodies and in
-prompt bodies alike; every other `${…}` belongs to the client and is left
-exactly as written — see [Prompts](Prompts).
+an address a reader can actually read. Every other `${…}` belongs to the client
+and is left exactly as written — see [Prompts](Prompts).
 
 **A file under the plugin root is readable even when nothing listed it.** Any
 non-hidden file under the root can be read at `skill://<library>/<path>`, and at
@@ -180,8 +178,11 @@ searching.
 
 A library whose `source` is an address is read as somebody else's catalogue.
 
-| Looked for, first found | `.claude-plugin/marketplace.json`, `.github/plugin/marketplace.json`, `.agents/plugins/marketplace.json` |
-|---|---|
+It is looked for at `.claude-plugin/marketplace.json`,
+`.github/plugin/marketplace.json` and `.agents/plugins/marketplace.json`, first
+found. A library whose `source` holds none of them carries an `error` in
+[`/health`](Operations) naming what was looked for, and still serves whatever
+its `plugins:` list adds beside it.
 
 Every entry becomes a plugin with the entry's own name, description, category,
 tags and version, and an id of **`<entry>@<library>`** — so two catalogues may

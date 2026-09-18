@@ -48,7 +48,7 @@ prompt that reads perfectly well and asks the model for the wrong thing.
 ```markdown
 ---
 description: Open an incident for a workload.
-argument-hint: [app] [severity]
+argument-hint: "[app] [severity]"
 arguments: [app, severity]
 ---
 Open an incident for $app at severity $severity. Everything else: $ARGUMENTS
@@ -59,6 +59,11 @@ right. `arguments` is a list of **names** (or one whitespace-separated string)
 and says nothing more about them, so every argument is optional with no
 description: those clients tolerate an unfilled placeholder, and inventing a
 description from a name would publish a sentence the author never wrote.
+
+Note the quotes on the hint. Frontmatter is YAML, and a bare
+`[app] [severity]` is two flow sequences in a row, which no YAML parser accepts
+— a file written that way is skipped with the parser's complaint as its reason,
+so quote a hint that is not a single word or a proper YAML list.
 
 The body substitutes `$name`, `$ARGUMENTS`, `$ARGUMENTS[N]` and `$N` — `$0` is
 the first declared name, or the first word of the free text when nothing is

@@ -152,8 +152,10 @@ A symlink is followed when it lands inside the root and ignored when it escapes
 path a client sees is the one the config asked for, not the `..<timestamp>/`
 directory a mount resolves to.
 
-Declaring a `file` source of your own is allowed and rarely worth it: a base
-path plus `refresh:`, for several plugins under one directory.
+A source over a local base path — `url: file:///srv/skills`, under a name of its
+own — is allowed and occasionally worth it: it gives several plugins under one
+directory a shared base and a `refresh:`. The name `file` itself is refused,
+because that scheme is built in and nothing could ever address such a source.
 
 ## `cache: snapshot` versus `cache: live`
 
