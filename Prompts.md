@@ -91,8 +91,12 @@ prose:
 
 1. **What the config says.** `dialect: mcp-kb | claude | copilot` on a plugin,
    `auto` by default. An explicit answer always wins.
-2. **Where the file is and what it is called.** A file under `commands/` or
-   `.claude/commands/` is Claude's; a `*.prompt.md` is Copilot's.
+2. **How the file was found and what it is called.** A file under `commands/`
+   or `.claude/commands/` is Claude's, and so is one a manifest or a
+   marketplace entry declared under `commands`, wherever in the tree it sits —
+   penpot declares its under `prompts/`. A `*.prompt.md` is Copilot's either
+   way. Your own `prompts:` glob says which files to serve and nothing about
+   what dialect they are; `dialect:` is for that.
 3. **Which frontmatter keys it carries.** `applyTo` or `globs` means the file is
    *instructions*, not a prompt at all, and it is skipped — publishing one as a
    command would offer the model a rule to run. `agent` or `tools` is Copilot's;
