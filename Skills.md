@@ -265,6 +265,15 @@ file is not served, and its plugin lists it under `skipped` in
 library, it is a conflict the later plugin loses instead — see
 [Plugins](Plugins). Either way no URI means two things.
 
+The "inside a skill directory" here is the **library's** skills, not the
+plugin's. A plugin's `files:` globs are applied to its own root, and a helper
+plugin declared over a repository it shares with a kit — `files: ["**/*"]`,
+`skills: []` — therefore harvests the kit's skill files, since at that point
+nothing has met both plugins yet. The library drops them from `_files.md` and
+from the read alike, so the listing and the read agree and the skill's own
+address stays the only one. These carry no `skipped` entry: they were never
+that plugin's to skip.
+
 ## Media types
 
 A read returns `text/markdown` unless the path says otherwise — `_manifest` is
