@@ -201,6 +201,11 @@ count, byte total and newest mtime for `file://` — and only a fingerprint that
 moved triggers a harvest. A fetch checked every 30s that has not changed in a
 month does no work at all beyond the check.
 
+A `file://` fingerprint counts the catalogue and manifest files as well —
+`marketplace.json` and `plugin.json`, wherever the conventions put them — so a
+marketplace mounted from a volume is re-read on the same interval when you edit
+it, even though those files are never themselves served.
+
 The shortest `refresh:` among all sources is also what the server advertises as
 its listing cache TTL. See [Operations](Operations).
 
