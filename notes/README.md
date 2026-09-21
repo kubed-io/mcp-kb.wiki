@@ -17,8 +17,9 @@ Use it for the things worth saying that a field table cannot: why one setting is
 usually the wrong one, what a failure normally means, the trap that cost somebody
 an afternoon. Not for restating a field's type.
 
-The other pages — Home, Installing, Deployment, Sources, Skills, Prompts,
-Scoping, Operations — are hand-written in full. Edit those directly; the
+The other pages — Home, Quick-Start, Installing, Deployment, Operations,
+Config-File, Sources, Plugins, Libraries, Skills, Prompts, Scoping — are
+hand-written in full. Edit those directly; the
 generator never touches them.
 
 ## Why `.notes.md` and not `<page>.md`

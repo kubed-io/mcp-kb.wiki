@@ -3,12 +3,12 @@
 Running the server. For pointing a client at one, see [Installing](Installing);
 for a first run on your own machine, [Quick start](Quick-Start).
 
-The image is the whole artifact. It bakes no skills: you give it a config file
-and a writable cache directory, and it serves whatever that config says. What
-goes in the config is [Sources](Sources), [Plugins](Plugins) and
-[Configuration](Configuration).
+The image is the whole artifact. It bakes no skills: give it a config file and
+a writable cache directory and it serves whatever that config names. It ships
+the example config, so it runs with no config at all; what goes in your own is
+[The config file](Config-File).
 
-## Configuration
+## Flags and environment
 
 Every flag has an environment fallback, because a container is configured with
 environment variables and a developer reaches for flags. These say **how** to
@@ -46,17 +46,25 @@ refusal on a later refresh of a fetch already serving, which goes stale. See
 ## Docker
 
 ```bash
-docker run -p 8000:8000 \
-  -v mcp-kb-cache:/var/cache/mcp-kb \
-  -v "$PWD/config.yaml:/etc/mcp-kb/config.yaml:ro" \
+docker run --name mcp-kb -d -p 127.0.0.1:8000:8000 \
+  --mount type=volume,source=mcp-kb-cache,target=/var/cache/mcp-kb \
+  --mount "type=bind,source=$PWD/config.yaml,target=/etc/mcp-kb/config.yaml,readonly" \
   -e GITHUB_TOKEN \
   kubed/mcp-kb:latest
 ```
 
-Two mounts and that is the deployment. The config is read-only; the cache is not,
-and wants to be a **named volume** rather than a bind mount — a named volume
+A cache volume and your config, and that is the deployment. Leave the config
+mount off and the image serves its built-in example.
+
+Use `--mount`, not `-v`, for the config: `-v` creates a missing source as a
+**directory**, and the container then fails with "not a directory". `--mount`
+refuses a missing file up front. The config is read-only; the cache is not, and
+wants to be a **named volume** rather than a bind mount — a named volume
 inherits the image's ownership of `/var/cache/mcp-kb` and needs nothing further,
 where a host directory arrives owned by whoever made it.
+
+`127.0.0.1` keeps the port on this machine. The server has no auth, so publish
+it wider only behind something that has.
 
 The container runs as uid **65534**. If the cache is not writable by it the
 server still serves — the catalogue is built in memory either way — but it logs

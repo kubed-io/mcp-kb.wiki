@@ -1,21 +1,25 @@
 ### mcp-kb
 
-**Start here**
+**Getting started**
 - [Home](Home)
 - [Quick start](Quick-Start)
-- [Installing](Installing)
+- [Connecting a client](Installing)
 - [Deployment](Deployment)
+- [Operations](Operations)
 
-**Guides**
+**The config file**
+- [Overview](Config-File)
 - [Sources](Sources)
 - [Plugins](Plugins)
+- [Libraries](Libraries)
+- [Field reference](Configuration)
+
+**What clients get**
 - [Skills](Skills)
 - [Prompts](Prompts)
 - [Scoping](Scoping)
-- [Operations](Operations)
 
 **Reference**
-- [Configuration](Configuration)
 - [Tools](Tools)
 - [Endpoints](Endpoints)
 

@@ -128,8 +128,8 @@ attention; the config is about reach.
 
 A third thing sits between them: a library of your own, assembled with a
 `pluginSelector`, is a saved query somebody can then pin a client to by name.
-See [Plugins](Plugins).
+See [Libraries](Libraries).
 
 ---
 
-[Home](Home) · [Installing](Installing) · [Plugins](Plugins) · [Skills](Skills)
+[Home](Home) · [Installing](Installing) · [Libraries](Libraries) · [Skills](Skills)

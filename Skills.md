@@ -237,7 +237,7 @@ anything outside the root, is still not there. And **no skill directory of the
 library is reachable this way** — not the plugin's own, and not another
 plugin's on the same root: that path is the skill's address, answered under the
 skill's own scope. A library is often fed by two plugins over one repository
-(see [Plugins](Plugins)), and without that rule a client scoped to the one
+(see [Libraries](Libraries#a-remote-plugin-is-never-edited-here)), and without that rule a client scoped to the one
 shipping the shared files could read the other's skills at the library base.
 
 What the fallback does not change is the *listing*. `_files.md` lists the
@@ -263,7 +263,7 @@ the index answers that URI, so the file could be listed and never read. Such a
 file is not served, and its plugin lists it under `skipped` in
 [`/health`](Operations). When the skill belongs to another plugin of the
 library, it is a conflict the later plugin loses instead — see
-[Plugins](Plugins). Either way no URI means two things.
+[Libraries](Libraries#when-two-plugins-want-one-address). Either way no URI means two things.
 
 The "inside a skill directory" here is the **library's** skills, not the
 plugin's. A plugin's `files:` globs are applied to its own root, and a helper

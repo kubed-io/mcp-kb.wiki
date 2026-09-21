@@ -2,7 +2,8 @@
 
 A source is a **backend, named once**: where bytes come from and how to log in.
 It is the only place a credential is written, however many plugins read through
-it. What is served out of one is [Plugins](Plugins); every field is in
+it. What is served out of one is [Plugins](Plugins), grouped into
+[Libraries](Libraries); every field is in
 [Configuration](Configuration).
 
 ```yaml
@@ -227,4 +228,4 @@ changes the HTTP status code, which is 200 either way — see
 
 ---
 
-[Home](Home) · [Plugins](Plugins) · [Configuration](Configuration) · [Operations](Operations)
+[Home](Home) · [Config file](Config-File) · [Plugins](Plugins) · [Configuration](Configuration) · [Operations](Operations)

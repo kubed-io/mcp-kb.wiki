@@ -7,8 +7,11 @@ auth at all, because every skill it serves is public markdown and the config fil
 that says which is not reachable through it.
 
 ```
-http://mcp-kb.flow.svc.cluster.local:8000/mcp
+http://localhost:8000/mcp
 ```
+
+That is the [Quick start](Quick-Start)'s address, and the one used on this page;
+use wherever yours runs — in Kubernetes, the Service's name.
 
 ## The URL, and what you can put on it
 
@@ -53,7 +56,7 @@ typo in a URL shows up as a client that cannot connect.
   "mcpServers": {
     "mcp-kb": {
       "type": "http",
-      "url": "http://mcp-kb.flow.svc.cluster.local:8000/mcp"
+      "url": "http://localhost:8000/mcp"
     }
   }
 }
@@ -78,7 +81,7 @@ specifically:
   place a scope cannot be edited away by whoever copies the node.
 
 ```
-http://mcp-kb.flow.svc.cluster.local:8000/mcp?resources=off&prompts=off
+http://localhost:8000/mcp?resources=off&prompts=off
 ```
 
 Put a scope in the **credential, not the URL**, when that credential is shared —
@@ -94,7 +97,7 @@ a different slice.
   "servers": {
     "mcp-kb": {
       "type": "http",
-      "url": "http://mcp-kb.flow.svc.cluster.local:8000/mcp"
+      "url": "http://localhost:8000/mcp"
     }
   }
 }
@@ -114,7 +117,7 @@ no tools at all; one that sees four has told the server it has neither.
 ## No MCP at all
 
 ```bash
-curl -s http://mcp-kb.flow.svc.cluster.local:8000/health | jq
+curl -s http://localhost:8000/health | jq
 ```
 
 `/health` needs no credentials and is the fastest way to tell whether the server
