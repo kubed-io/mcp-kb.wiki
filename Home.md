@@ -10,6 +10,7 @@ The [README](https://github.com/kubed-io/mcp-kb) is the tour. This is the manual
 
 | You want to | Read |
 |---|---|
+| Run it on your own machine — Docker or Python | **[Quick start](Quick-Start)** |
 | Connect a client — Claude Code, n8n, VS Code, curl | **[Installing](Installing)** |
 | Run the server — Docker, Kubernetes, stdio | **[Deployment](Deployment)** |
 | Declare where the material comes from | **[Sources](Sources)** |
@@ -89,4 +90,5 @@ Then:
 curl -s localhost:8000/health
 ```
 
-and point an MCP client at `http://localhost:8000/mcp`.
+and point an MCP client at `http://localhost:8000/mcp`. Windows, your own
+config, or no Docker at all: [Quick start](Quick-Start).

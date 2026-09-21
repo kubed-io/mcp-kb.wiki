@@ -1,6 +1,7 @@
 # Deployment
 
-Running the server. For pointing a client at one, see [Installing](Installing).
+Running the server. For pointing a client at one, see [Installing](Installing);
+for a first run on your own machine, [Quick start](Quick-Start).
 
 The image is the whole artifact. It bakes no skills: you give it a config file
 and a writable cache directory, and it serves whatever that config says. What

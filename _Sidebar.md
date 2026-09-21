@@ -2,6 +2,7 @@
 
 **Start here**
 - [Home](Home)
+- [Quick start](Quick-Start)
 - [Installing](Installing)
 - [Deployment](Deployment)
 
