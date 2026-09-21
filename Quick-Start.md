@@ -5,8 +5,7 @@ the production shape — Kubernetes, probes, credentials — see
 [Deployment](Deployment); for pointing a client at it, see
 [Installing](Installing).
 
-*Contributed by [@flujo-app](https://github.com/flujo-app) in
-[#22](https://github.com/kubed-io/mcp-kb/pull/22).*
+<!-- Contributed by @flujo-app in https://github.com/kubed-io/mcp-kb/pull/22 -->
 
 ## Docker
 
