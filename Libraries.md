@@ -18,6 +18,40 @@ libraries:
     tags: ["oncall,runbooks", lgtm]
 ```
 
+## What a library tells a client
+
+A client's instructions are built from the libraries its [scope](Scoping#what-a-client-sees-when-it-connects)
+selects. Three keys shape a library's part:
+
+```yaml
+libraries:
+- name: penpot
+  description: Penpot design tooling.
+  notes: |
+    Start at penpot-router. Call high_level_overview before any Penpot write.
+  source: github://penpot/penpot-ai-kit?ref=fe4f99e51c7149512d50cd75f0d55204c2458664
+- name: grafana
+  source: github://grafana/skills?ref=cc33318b60a7fbc2c69a25122164baf00e805f79
+  listSkills: false
+```
+
+| Key | Default | Meaning |
+|---|---|---|
+| `description` | `""` | Replaces upstream's text |
+| `notes` | `""` | Added after the description, configured or upstream |
+| `listSkills` | `true` | Whether skill names may be listed in the instructions |
+
+The text is the first non-empty of:
+
+1. the configured `description`;
+2. the marketplace's own description (top-level `description`, else `metadata.description`);
+3. its plugins' descriptions, one per line in the library's plugin order;
+4. nothing, and the section starts at its notes or its pointer.
+
+A library's `_index.md` opens with the same description and notes, and
+[`/health`](Operations) reports the resolved description, so an operator sees
+the text clients get.
+
 ## Three ways to pick plugins
 
 A library has a name, an optional description, and any of three ways to pick

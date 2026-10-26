@@ -5,6 +5,7 @@
 - [Quick start](Quick-Start)
 - [Connecting a client](Installing)
 - [Deployment](Deployment)
+- [Behind agentgateway](Agentgateway)
 - [Operations](Operations)
 
 **The config file**

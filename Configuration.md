@@ -83,6 +83,8 @@ A library carries no tags and no category of its own. Tagging is what a plugin d
 |---|---|---|---|---|
 | `name` | string | **yes** | — | matches `^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$` |
 | `description` | string | no | `""` |  |
+| `notes` | string | no | `""` |  |
+| `listSkills` | boolean | no | `true` |  |
 | `source` | string | no | — |  |
 | `plugins` | list of string | no | — |  |
 | `pluginSelector` | [Selector](#selector) | no | — |  |

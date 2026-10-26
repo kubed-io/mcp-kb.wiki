@@ -91,6 +91,62 @@ this minute. A library whose plugins are all down right now, or up with nothing
 in them yet, is not refused: it exists, it is only empty, and `/health` says
 why.
 
+## What a client sees when it connects
+
+The `instructions` a client receives on connecting are built for that
+connection from the libraries its scope selects. A library is selected when at
+least one of its skills is in scope, however the scope got there. A library
+with nothing in scope is left out.
+
+Each library's section is its [description and notes](Libraries#what-a-library-tells-a-client),
+then a pointer to its index:
+
+```
+Penpot design tooling.
+Start at penpot-router. Call high_level_overview before any Penpot write.
+Skills: skill://penpot/_index.md
+```
+
+**One library selected.** The section has no heading. When the library has
+`listSkills` true (the default) and the client has not declared the
+`io.modelcontextprotocol/skills` extension, the pointer also lists every skill
+in scope by path, sorted:
+
+```
+Skills (skill://penpot/_index.md): penpot-anti-slop, penpot-router, …
+```
+
+A scope narrowed by tag lists only the skills it admits. A client that declares
+the extension builds its own list from `skills/list`, so it gets no names.
+
+**Several libraries selected.** Each section sits under a `[library]` heading,
+in config order, and no names are listed:
+
+```
+[grafana]
+Grafana, Loki and the rest of the LGTM stack.
+Skills: skill://grafana/_index.md
+
+[penpot]
+Penpot design tooling.
+Skills: skill://penpot/_index.md
+```
+
+**None selected.** The footer alone.
+
+The footer comes last and follows the client's mode. It is not configurable;
+put anything a library needs to add in its `notes`.
+
+| Mode | Footer |
+|---|---|
+| Resources (default) | `Read a listed skill at skill://<library>/<path>/SKILL.md; read its _manifest in place of SKILL.md for the other files it ships.` |
+| Tools (`?resources=off`, `X-MCP-Resources: off`) | `Read these with read_resource.` |
+
+A session keeps the text it was given; a reconnect picks up a new one. Claude
+Code cuts server instructions at 4,096 characters
+(`CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH` changes it), which is why a long
+library is better with `listSkills: false`.
+
 ## A header beats the URL
 
 Where both are present for the same setting, the header wins. That is the
@@ -132,4 +188,4 @@ See [Libraries](Libraries).
 
 ---
 
-[Home](Home) · [Installing](Installing) · [Libraries](Libraries) · [Skills](Skills)
+[Home](Home) · [Installing](Installing) · [Libraries](Libraries) · [Skills](Skills) · [Behind agentgateway](Agentgateway)
