@@ -43,21 +43,25 @@ filters:
     set:
     - name: X-Skill-Library
       value: penpot
-    - name: X-MCP-Resources
-      value: "off"
+    - name: X-MCP-Resource-Prefix
+      value: kb+
 ```
 
-kb reads `X-Skill-Library`, `X-Skill-Categories`, `X-Skill-Tags` or the matching
-query parameters; a header beats the parameter.
+kb reads `X-Skill-Library`, `X-Skill-Categories`, `X-Skill-Tags`,
+`X-MCP-Resource-Prefix` or the matching query parameters; a header beats the
+parameter. The prefix must equal `<target>+` for the kb target's name (`kb+`
+here).
 
-## Why kb runs in tools mode
+## Why the links resolve
 
 With more than one target the gateway rewrites every resource URI to
 `<target>+<uri>` (`skill://penpot/x` becomes `kb+skill://penpot/x`) and refuses
 a read of a URI without a known `<target>+` prefix ("invalid resource URI"),
-whatever `prefixMode` is. kb's indexes and skills cite bare `skill://` URIs, so
-behind a multiplexed backend kb must run in tools mode (`X-MCP-Resources: off`).
-Tool arguments are not rewritten, so `read_resource(uri="skill://…")` works.
+whatever `prefixMode` is. It does not touch text, so with `X-MCP-Resource-Prefix`
+kb writes `kb+skill://…` in its instructions, indexes and hints, and the gateway
+strips `kb+` before it forwards a read. The pin drops the library from each
+address, so the client sees `kb+skill://penpot-router/SKILL.md`. Skills stay
+resources; tools mode (`X-MCP-Resources: off`) is no longer needed.
 
 ## Tool names
 
@@ -85,9 +89,9 @@ This server is a gateway to a set of mcp servers. It is responsible for routing 
 [kb]
 Penpot design tooling.
 Start at penpot-router. Call high_level_overview before any Penpot write.
-Skills (skill://penpot/_index.md): penpot-anti-slop, penpot-audit-accessibility, …, penpot-router
+Skills (kb+skill://_index.md): penpot-anti-slop, penpot-audit-accessibility, …, penpot-router
 
-Read these with read_resource.
+Read a listed skill at kb+skill://<path>/SKILL.md; read its _manifest in place of SKILL.md for the other files it ships.
 ```
 
 The merged text shares Claude Code's 4,096-character budget for server
