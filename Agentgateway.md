@@ -41,15 +41,16 @@ filters:
 - type: RequestHeaderModifier
   requestHeaderModifier:
     set:
-    - name: X-Skill-Library
+    - name: Kb-Library
       value: penpot
-    - name: X-MCP-Resource-Prefix
+    - name: Kb-Resource-Prefix
       value: kb+
 ```
 
-kb reads `X-Skill-Library`, `X-Skill-Categories`, `X-Skill-Tags`,
-`X-MCP-Resource-Prefix` or the matching query parameters; a header beats the
-parameter. The prefix must equal `<target>+` for the kb target's name (`kb+`
+kb reads `Kb-Library`, `Kb-Category`, `Kb-Tag`, `Kb-Resource-Prefix` or the
+matching query parameters; a header beats the parameter. The old names
+(`X-Skill-Library`, `X-Skill-Categories`, `X-Skill-Tags`, `X-MCP-Resource-Prefix`)
+still work. The prefix must equal `<target>+` for the kb target's name (`kb+`
 here).
 
 ## Why the links resolve
@@ -57,7 +58,7 @@ here).
 With more than one target the gateway rewrites every resource URI to
 `<target>+<uri>` (`skill://penpot/x` becomes `kb+skill://penpot/x`) and refuses
 a read of a URI without a known `<target>+` prefix ("invalid resource URI"),
-whatever `prefixMode` is. It does not touch text, so with `X-MCP-Resource-Prefix`
+whatever `prefixMode` is. It does not touch text, so with `Kb-Resource-Prefix`
 kb writes `kb+skill://…` in its instructions, indexes and hints, and the gateway
 strips `kb+` before it forwards a read. The client sees
 `kb+skill://penpot/penpot-router/SKILL.md`, the library kept. Skills stay

@@ -6,33 +6,48 @@ the model cannot widen past.
 
 | On the MCP URL | Header | Sees |
 |---|---|---|
-| `?library=grafana` | `X-Skill-Library` | that whole library |
-| `?categories=observability` | `X-Skill-Categories` | every plugin declaring that category, across libraries |
-| `?tags=oncall,runbooks` | `X-Skill-Tags` | everything carrying **both** of those tags |
-| `?library=grafana&tags=oncall` | all three | the tagged part of that one library |
+| `?library=grafana` | `Kb-Library` | that whole library |
+| `?category=observability` | `Kb-Category` | every library listing that category, and every plugin declaring it |
+| `?tag=oncall,runbooks` | `Kb-Tag` | everything carrying **both** of those tags |
+| `?library=grafana&tag=oncall` | all three | the tagged part of that one library |
 
 Nothing is set by default, and a request that sets nothing sees everything the
 server has.
 
-## Three selectors, and they narrow together
+## Two ways in, and a tag to narrow
+
+There are two ways to say what a client is for: **one library**, or **one
+category**. A tag then narrows whichever you chose.
 
 A **library** is the first segment of every URI, so a scope names one and only
 one — several would be a different request. It is matched exactly, by name.
 
-A **category** and a **tag** are the plugin's, and they reach whatever that
-plugin serves: its skills, its prompts and its library-level files alike. What
-counts as a tag is a plugin's `tags` and its `keywords` together.
+A **category** reaches a thing when either is true:
 
-Given more than one, they AND: `?library=grafana&categories=observability` is
-the observability part of `grafana`, never `grafana` plus everything else
-observability.
+- the library it is served from lists the category in its
+  [`categories`](Libraries#categories), or
+- the plugin's own `category` is that one.
+
+So `Kb-Category: dev` selects every library listing `dev`, and still selects a
+plugin that declares `dev` itself. The check is per library: a plugin served by
+two libraries is in scope through the one that lists the category and out of
+scope through the one that does not. Several categories, repeated, mean any of
+them.
+
+A **tag** is the plugin's. What counts as a tag is a plugin's `tags` and its
+`keywords` together. A library has none of its own.
+
+A category or tag reaches whatever the plugin serves: its skills, its prompts
+and its library-level files alike. Given more than one selector, they AND:
+`?library=grafana&category=observability` is the observability part of
+`grafana`, never `grafana` plus everything else observability.
 
 ## A scope names a library, not a folder
 
 `?library=grafana/grafana-lgtm` is refused:
 
 ```
-A scope names a library, not a folder: use ?categories= or ?tags= to narrow
+A scope names a library, not a folder: use ?category= or ?tag= to narrow
 inside it.
 ```
 
@@ -48,23 +63,23 @@ tag.
 The same rule in the URL and in a library's `pluginSelector`:
 
 ```
-?tags=oncall,runbooks&tags=lgtm      (oncall AND runbooks) OR lgtm
-?categories=design&categories=ops    design OR ops
+?tag=oncall,runbooks&tag=lgtm        (oncall AND runbooks) OR lgtm
+?category=design&category=ops        design OR ops
 ```
 
-Categories are the exception that proves it. A plugin has exactly one, so a list
-can only mean any of them — and a comma in one can never match anything, so it
+Categories are the exception that proves it. A plugin has exactly one, and a
+library's are a list of single names, so a list can only mean any of them — and a comma in one can never match anything, so it
 is refused rather than quietly returning an empty catalogue:
 
 ```
-A plugin has one category, so 'a,b' matches nothing; repeat ?categories= to
+A plugin has one category, so 'a,b' matches nothing; repeat ?category= to
 mean any of them.
 ```
 
 ## A scope that names nothing is refused
 
 A scope is checked against what it names before anything is served. A library
-the config does not declare, a category no plugin declares, a tag nothing
+the config does not declare, a category no library lists and no plugin declares, a tag nothing
 carries, or a combination nothing satisfies: every request fails with invalid
 params (-32602), and the message says what there is instead.
 
@@ -73,10 +88,10 @@ params (-32602), and the message says what there is instead.
                       library. The libraries are: grafana, kubed, n8n, penpot,
                       superpowers.
 
-?categories=obs       The scope names category 'obs', which no plugin declares.
+?category=obs         The scope names category 'obs', which no plugin declares.
                       The categories are: automation, design, observability.
 
-?library=penpot&tags=oncall
+?library=penpot&tag=oncall
                       The scope names things that exist, but nothing in library
                       'penpot' carries the combination: tags oncall.
 ```
@@ -98,14 +113,14 @@ parameter, and the header wins.
 
 | On the MCP URL | Header | Effect |
 |---|---|---|
-| `?prefix=kb+` | `X-MCP-Resource-Prefix` | written in front of every resource address in text: `kb+skill://penpot/…` |
+| `?prefix=kb+` | `Kb-Resource-Prefix` | written in front of every resource address in text: `kb+skill://penpot/…` |
 
 A prefix is a letter, then letters, digits, `+`, `-` or `.`, ending in `+`
 (`kb+`). Anything else is ignored, as if it were not set. Behind a gateway it
 must equal `<target>+`; see [Behind agentgateway](Agentgateway).
 
 Addresses always keep the library segment, `skill://<library>/…`. A scope, a
-`X-Skill-Library` pin included, narrows what is listed and never changes an address.
+`Kb-Library` pin included, narrows what is listed and never changes an address.
 
 An address comes in three kinds:
 
@@ -171,6 +186,24 @@ A session keeps the text it was given; a reconnect picks up a new one. Claude
 Code cuts server instructions at 4,096 characters
 (`CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH` changes it), which is why a long
 library is better with `listSkills: false`.
+
+## Header names, and the old ones
+
+Every setting has a `Kb-` header, a query parameter, and the older names, which
+are still accepted as aliases:
+
+| Setting | Header | Parameter | Old header | Old parameter |
+|---|---|---|---|---|
+| Library | `Kb-Library` | `library` | `X-Skill-Library` | — |
+| Category | `Kb-Category` | `category` | `X-Skill-Categories` | `categories` |
+| Tag | `Kb-Tag` | `tag` | `X-Skill-Tags` | `tags` |
+| Listing | `Kb-Listing` | `listing` | `X-Skill-Listing` | `skills` |
+| Resource prefix | `Kb-Resource-Prefix` | `prefix` | `X-MCP-Resource-Prefix` | — |
+
+`X-MCP-Resources` and `X-MCP-Prompts` are unchanged. When a setting is sent more
+than one way, the order is: the `Kb-` header, then the old header, then the new
+parameter, then the old parameter. A client that sends both a new and an old
+header gets the new one.
 
 ## A header beats the URL
 

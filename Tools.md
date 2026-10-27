@@ -31,7 +31,7 @@ and [Skills](Skills) for the `skill://` grammar `read_resource` takes.
 
 List the skill resources available, as `uri`/`name`/`description`.
 
-Start here. The listing is indexes, not skills: a `skill://<library>/_index.md` per library, a `skill://<library>/<folder>/_index.md` per top-level folder, and a `skill://<library>/_files.md` for a library that ships files outside its skills. Read an index for the URIs inside it, then read a skill's `SKILL.md` URI for its instructions. What is listed is what this connection's scope admits: `?library=`, `?categories=` and `?tags=` on the MCP URL narrow it, and that ceiling is not yours to widen.
+Start here. The listing is indexes, not skills: a `skill://<library>/_index.md` per library, a `skill://<library>/<folder>/_index.md` per top-level folder, and a `skill://<library>/_files.md` for a library that ships files outside its skills. Read an index for the URIs inside it, then read a skill's `SKILL.md` URI for its instructions. What is listed is what this connection's scope admits: `?library=`, `?category=` and `?tag=` on the MCP URL (or the `Kb-Library`, `Kb-Category` and `Kb-Tag` headers) narrow it, and that ceiling is not yours to widen.
 
 This returns exactly what an MCP `resources/list` would, so a `uri` from here can be read with `read_resource` or with your own resource reader.
 

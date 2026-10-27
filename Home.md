@@ -67,7 +67,7 @@ plugins, or a query over their categories and tags. See [Plugins](Plugins) and
 [Libraries](Libraries).
 
 **A client can be given part of the catalogue and no more.** `?library=`,
-`?categories=` and `?tags=` on the MCP URL, or the matching headers, are a
+`?category=` and `?tag=` on the MCP URL, or the matching headers, are a
 ceiling the model cannot widen past — enforced on resources, prompts and every mirror tool alike. See
 [Scoping](Scoping).
 

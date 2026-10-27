@@ -23,14 +23,18 @@ cannot be overridden by whoever pastes the URL.
 |---|---|---|
 | `?resources=off` | `X-MCP-Resources` | Declares that you cannot read MCP resources, so `list_resources` and `read_resource` appear |
 | `?prompts=off` | `X-MCP-Prompts` | Declares that you cannot use MCP prompts, so `list_prompts` and `get_prompt` appear |
-| `?library=<name>` | `X-Skill-Library` | Restricts this client to one library, by name |
-| `?categories=<name>` | `X-Skill-Categories` | Restricts it to the plugins declaring that category; repeat to mean any of them |
-| `?tags=a,b` | `X-Skill-Tags` | Restricts it to what carries **all** of those tags; repeat the parameter to mean any of the groups |
-| `?skills=full` | `X-Skill-Listing` | Lists every skill rather than just the indexes |
+| `?library=<name>` | `Kb-Library` | Restricts this client to one library, by name |
+| `?category=<name>` | `Kb-Category` | Restricts it to the libraries listing that category and the plugins declaring it; repeat to mean any of them |
+| `?tag=a,b` | `Kb-Tag` | Restricts it to what carries **all** of those tags; repeat the parameter to mean any of the groups |
+| `?listing=full` | `Kb-Listing` | Lists every skill rather than just the indexes |
 
 `off` is what turns the first two on; `false`, `0`, `no` and `none` read the same
 way, and anything else — including omitting them — means the client has the
-native feature. `full` is the only value `skills` takes.
+native feature. `full` is the only value `listing` takes.
+
+The older names (`X-Skill-Library`, `X-Skill-Categories`, `X-Skill-Tags`,
+`X-Skill-Listing`, `?categories=`, `?tags=`, `?skills=`) still work; the `Kb-`
+header wins, then the old header, then the new parameter, then the old one.
 
 One comma rule for the scope: a comma inside one value means **all of**, a
 repeated parameter means **any of**. A comma in a category is refused, because a
@@ -39,7 +43,7 @@ plugin has exactly one.
 Off HTTP there is neither a URL nor a header, which is what stdio is: nothing is
 narrowed and every feature is assumed present.
 
-Two of these deserve a word. `?skills=full` costs roughly 16k tokens on **every**
+Two of these deserve a word. `?listing=full` costs roughly 16k tokens on **every**
 listing, which is exactly the expense the index rows exist to avoid — turn it on
 only for a client that syncs skills to disk and finds them by scanning the
 listing for `/SKILL.md`. And the scope parameters are a ceiling, not a filter the
@@ -76,8 +80,8 @@ specifically:
   nothing else, so a bare URL makes this server look empty. Put `?resources=off`
   *and* `?prompts=off` on it and all four tools appear.
 - **The connection config is where a scope belongs.** Attach a **Header Auth**
-  credential to the node and set `X-Skill-Library` (or `X-Skill-Categories`,
-  `X-Skill-Tags`) in it. A header beats the URL, so a credential is the one
+  credential to the node and set `Kb-Library` (or `Kb-Category`,
+  `Kb-Tag`) in it. A header beats the URL, so a credential is the one
   place a scope cannot be edited away by whoever copies the node.
 
 ```

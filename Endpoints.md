@@ -29,7 +29,7 @@ description of it behind. What that means operationally is in
 
 > Readiness, and the fastest way to see which fetches loaded.
 
-Ignores X-Skill-Library: an operator asking what this pod serves wants the real catalogue, not one client's scoped view of it.
+Ignores Kb-Library: an operator asking what this pod serves wants the real catalogue, not one client's scoped view of it.
 
 ```bash
 curl $MCP_KB/health
@@ -100,6 +100,7 @@ One configured library, keyed under `libraries` by its name. The counts are what
 |---|---|---|---|
 | `description` | string | **yes** | The library's description, from the config. |
 | `plugins` | list of string | **yes** | The plugin ids this library resolved to: its marketplace's entries, then its `plugins:`, then its selector's matches. |
+| `categories` | list of string | **yes** | The categories this library lists in its config: a category scope selects the library by any of them. |
 | `skills` | integer | **yes** | Skills served in this library. |
 | `prompts` | integer | **yes** | Prompts served in this library. |
 | `files` | integer | **yes** | Library-level files served in this library. |

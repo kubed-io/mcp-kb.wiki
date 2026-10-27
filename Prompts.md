@@ -212,7 +212,7 @@ and one of them would simply not be there.
 
 A prompt belongs to a **library**, and carries its plugin's category and tags.
 `?library=grafana` selects every prompt of that library, whichever plugin it
-came from; `?categories=` and `?tags=` narrow to the plugins that declare them.
+came from; `?category=` and `?tag=` narrow to the plugins that declare them.
 See [Scoping](Scoping).
 
 A prompt outside a client's scope is not merely unlisted: `prompts/get` does not

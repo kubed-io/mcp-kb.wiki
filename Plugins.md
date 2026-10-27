@@ -81,7 +81,7 @@ read before the conventions are:
 It is looked for at `.claude-plugin/plugin.json` and then `plugin.json`, first
 found, and four of its fields are read. **`skills`** and **`commands`** are the
 components. **`keywords`** join the plugin's labels — the things a
-[`pluginSelector`](Scoping) and a request's `?tags=` match — which is how a kit
+[`pluginSelector`](Scoping) and a request's `?tag=` match — which is how a kit
 that is tagged nowhere else becomes selectable by what its author called it.
 **`description`** and **`version`** fill in only what the marketplace entry or
 your config left empty: a declared value always wins, and a marketplace entry is

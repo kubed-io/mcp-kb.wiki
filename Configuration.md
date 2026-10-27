@@ -77,7 +77,7 @@ The metadata fields are Claude's marketplace-entry fields, so a plugin declared 
 
 A library: a marketplace, plugins by name, or a query — and their union.
 
-A library carries no tags and no category of its own. Tagging is what a plugin does, so `?tags=` reaches a library only through what its plugins say, and the selector gets an unambiguous name of its own after Kubernetes' `selector`.
+A library carries no tags. Tagging is what a plugin does, so `?tag=` reaches a library only through what its plugins say, and the selector gets an unambiguous name of its own after Kubernetes' `selector`. Its `categories` label it for a category scope alone: they are not any plugin's category, so a `pluginSelector` never reads them.
 
 | Field | Type | Required | Default | Notes |
 |---|---|---|---|---|
@@ -88,12 +88,13 @@ A library carries no tags and no category of its own. Tagging is what a plugin d
 | `source` | string | no | — |  |
 | `plugins` | list of string | no | — |  |
 | `pluginSelector` | [Selector](#selector) | no | — |  |
+| `categories` | list of string | no | — |  |
 
 ## Selector
 
 A query over plugins: categories narrow first, then tag groups.
 
-Across the two fields it is AND, as in every faceted search. Within `categories` it can only be OR — a plugin has exactly one category — and within `tags` a comma means *all of* while separate items mean *any of*, which is the same comma rule a request's `?tags=` carries.
+Across the two fields it is AND, as in every faceted search. Within `categories` it can only be OR — a plugin has exactly one category — and within `tags` a comma means *all of* while separate items mean *any of*, which is the same comma rule a request's `?tag=` carries.
 
 | Field | Type | Required | Default |
 |---|---|---|---|

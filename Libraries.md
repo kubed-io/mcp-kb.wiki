@@ -68,10 +68,27 @@ library's shape is the catalogue's, and a query would have to run before the
 catalogue had been read. `source` plus a named `plugins:` list is fine — that
 adds beside the catalogue without reshaping it.
 
-A library carries **no tags and no category of its own**. Tagging is what a
-plugin does, so `?tags=observability` reaches a library only through what its
-plugins say, and `?library=grafana` is how a client asks for Grafana. See
-[Scoping](Scoping).
+A library carries **no tags of its own**. Tagging is what a plugin does, so
+`?tag=observability` reaches a library only through what its plugins say, and
+`?library=grafana` is how a client asks for Grafana. See [Scoping](Scoping).
+
+### Categories
+
+A library may list the categories it answers to, so a client can ask for a kind
+of library rather than naming one:
+
+```yaml
+libraries:
+- name: n8n
+  source: github://n8n-io/skills?ref=180b8415e3b73f78828cfa01e908e67f89f2a139
+  categories: [dev, automation]
+```
+
+`?category=dev` (or `Kb-Category: dev`) then selects every library listing `dev`,
+as well as any plugin whose own category is `dev`. The list labels the library
+for that scope and nothing else: it does not change a plugin's category, and a
+`pluginSelector` never reads it. A category has no comma — list several instead.
+`/health` shows a library's `categories`.
 
 ### The selector
 
