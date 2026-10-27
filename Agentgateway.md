@@ -66,12 +66,13 @@ resources; tools mode (`X-MCP-Resources: off`) is no longer needed.
 ## Tool names
 
 Under the default `prefixMode: Conditional`, tool and prompt names get a
-`<target>_` prefix once there is more than one target, and kb's footer names
-`read_resource`, which would be `kb_read_resource`. `Never` keeps plain names and
-routes by looking the name up, so names must be unique across targets (the
-gateway refuses to start on a clash). kb's tools (`list_resources`,
-`read_resource`) and Penpot's (`high_level_overview`, `penpot_api_info`,
-`execute_code`, `export_shape`) do not clash.
+`<target>_` prefix once there is more than one target. `Never` keeps plain names
+and routes by looking the name up, so names must be unique across targets (the
+gateway refuses to start on a clash). Penpot's tools (`high_level_overview`,
+`penpot_api_info`, `execute_code`, `export_shape`) and kb's prompts and mirror
+tools (`list_resources`, `read_resource`) do not clash. In resources mode kb's
+footer names no tool; a client that opts into tools mode (`X-MCP-Resources: off`)
+is told to use `read_resource`, which `Conditional` would rename `kb_read_resource`.
 
 ## How the instructions arrive
 
