@@ -88,7 +88,7 @@ A library carries no tags. Tagging is what a plugin does, so `?tag=` reaches a l
 | `source` | string | no | — |  |
 | `plugins` | list of string | no | — |  |
 | `pluginSelector` | [Selector](#selector) | no | — |  |
-| `categories` | list of string | no | — |  |
+| `categories` | list of string | no | — | The library's categories: a category scope selects every library that lists one. |
 
 ## Selector
 
