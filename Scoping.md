@@ -93,39 +93,28 @@ why.
 
 ## Addresses follow where kb is served
 
-Two settings shape the addresses kb writes. Like the scope, each is a header or a
-URL parameter, and the header wins.
+One setting shapes the addresses kb writes. Like the scope, it is a header or a URL
+parameter, and the header wins.
 
 | On the MCP URL | Header | Effect |
 |---|---|---|
-| `?prefix=kb+` | `X-MCP-Resource-Prefix` | written in front of every resource address in text: `kb+skill://…` |
-| `?library=penpot` | `X-Skill-Library` | drops the `<library>/` segment: `skill://penpot-router/SKILL.md`, and the library index is `skill://_index.md` |
+| `?prefix=kb+` | `X-MCP-Resource-Prefix` | written in front of every resource address in text: `kb+skill://penpot/…` |
 
 A prefix is a letter, then letters, digits, `+`, `-` or `.`, ending in `+`
 (`kb+`). Anything else is ignored, as if it were not set. Behind a gateway it
 must equal `<target>+`; see [Behind agentgateway](Agentgateway).
 
+Addresses always keep the library segment, `skill://<library>/…`. A scope, a
+`X-Skill-Library` pin included, narrows what is listed and never changes an address.
+
 An address comes in three kinds:
 
-- **Structured.** The `uri` of a listing row or a `skills/list` entry. A pin
-  shortens it; the prefix never appears, because a gateway adds its own.
+- **Structured.** The `uri` of a listing row or a `skills/list` entry. Unchanged;
+  the prefix never appears, because a gateway adds its own.
 - **Text.** Anything a client reads: instructions, index bodies, hints, tool
-  results, rendered prompts and skill bodies. A pin shortens it and the prefix
-  leads it.
+  results, rendered prompts and skill bodies. The prefix leads it.
 - **Incoming.** An address a client sends. `skill://…` and the request's own
-  `<prefix>skill://…` are both accepted. With a pin the short form is tried
-  first, then the long one, so an old link still reads.
-
-Only an explicit pin shortens. A `categories` or `tags` scope that happens to
-select one library does not, so addresses never change shape when a tag starts
-matching a second library. A pinned client now sees short addresses; the long
-forms still read.
-
-Under a pin the first path segment of a short address sits where a URI host
-goes, so a client that normalises URIs (the Python MCP SDK, for one) collapses
-`../` links that climb out of a skill before kb sees them. The long form,
-`skill://<library>/…`, always resolves them; clients that pass addresses
-through unchanged (Claude Code, tools mode) are unaffected.
+  `<prefix>skill://…` are both accepted.
 
 ## What a client sees when it connects
 
@@ -175,7 +164,7 @@ put anything a library needs to add in its `notes`.
 
 | Mode | Footer |
 |---|---|
-| Resources (default) | `Read a listed skill at skill://<library>/<path>/SKILL.md; read its _manifest in place of SKILL.md for the other files it ships.` (pinned: `skill://<path>/SKILL.md`; with a prefix, `kb+skill://…`) |
+| Resources (default) | `Read a listed skill at skill://<library>/<path>/SKILL.md; read its _manifest in place of SKILL.md for the other files it ships.` (with a prefix, `kb+skill://<library>/<path>/SKILL.md`) |
 | Tools (`?resources=off`, `X-MCP-Resources: off`) | `Read these with read_resource.` |
 
 A session keeps the text it was given; a reconnect picks up a new one. Claude

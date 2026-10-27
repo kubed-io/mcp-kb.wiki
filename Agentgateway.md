@@ -59,8 +59,8 @@ With more than one target the gateway rewrites every resource URI to
 a read of a URI without a known `<target>+` prefix ("invalid resource URI"),
 whatever `prefixMode` is. It does not touch text, so with `X-MCP-Resource-Prefix`
 kb writes `kb+skill://…` in its instructions, indexes and hints, and the gateway
-strips `kb+` before it forwards a read. The pin drops the library from each
-address, so the client sees `kb+skill://penpot-router/SKILL.md`. Skills stay
+strips `kb+` before it forwards a read. The client sees
+`kb+skill://penpot/penpot-router/SKILL.md`, the library kept. Skills stay
 resources; tools mode (`X-MCP-Resources: off`) is no longer needed.
 
 ## Tool names
@@ -90,9 +90,9 @@ This server is a gateway to a set of mcp servers. It is responsible for routing 
 [kb]
 Penpot design tooling.
 Start at penpot-router. Call high_level_overview before any Penpot write.
-Skills (kb+skill://_index.md): penpot-anti-slop, penpot-audit-accessibility, …, penpot-router
+Skills (kb+skill://penpot/_index.md): penpot-anti-slop, penpot-audit-accessibility, …, penpot-router
 
-Read a listed skill at kb+skill://<path>/SKILL.md; read its _manifest in place of SKILL.md for the other files it ships.
+Read a listed skill at kb+skill://<library>/<path>/SKILL.md; read its _manifest in place of SKILL.md for the other files it ships.
 ```
 
 The merged text shares Claude Code's 4,096-character budget for server
