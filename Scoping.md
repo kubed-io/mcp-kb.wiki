@@ -68,8 +68,9 @@ The same rule in the URL and in a library's `pluginSelector`:
 ```
 
 Categories are the exception that proves it. A plugin has exactly one, and a
-library's are a list of single names, so a list can only mean any of them — and a comma in one can never match anything, so it
-is refused rather than quietly returning an empty catalogue:
+library's are a list of single names, so a list can only mean any of them — and
+a comma in one can never match anything, so it is refused rather than quietly
+returning an empty catalogue:
 
 ```
 A plugin has one category, so 'a,b' matches nothing; repeat ?category= to
@@ -79,17 +80,19 @@ mean any of them.
 ## A scope that names nothing is refused
 
 A scope is checked against what it names before anything is served. A library
-the config does not declare, a category no library lists and no plugin declares, a tag nothing
-carries, or a combination nothing satisfies: every request fails with invalid
-params (-32602), and the message says what there is instead.
+the config does not declare, a category no library lists and no plugin
+declares, a tag nothing carries, or a combination nothing satisfies: every
+request fails with invalid params (-32602), and the message says what there is
+instead.
 
 ```
 ?library=grafna       The scope names library 'grafna', and there is no such
                       library. The libraries are: grafana, kubed, n8n, penpot,
                       superpowers.
 
-?category=obs         The scope names category 'obs', which no plugin declares.
-                      The categories are: automation, design, observability.
+?category=obs         The scope names category 'obs', which no library lists
+                      and no plugin declares. The categories are:
+                      automation, design, observability.
 
 ?library=penpot&tag=oncall
                       The scope names things that exist, but nothing in library
@@ -203,7 +206,11 @@ are still accepted as aliases:
 `X-MCP-Resources` and `X-MCP-Prompts` are unchanged. When a setting is sent more
 than one way, the order is: the `Kb-` header, then the old header, then the new
 parameter, then the old parameter. A client that sends both a new and an old
-header gets the new one.
+header gets the new one. An empty value counts as not sent, so `Kb-Category: ""`
+with `X-Skill-Categories: ops` scopes to `ops`.
+
+A pin set under an old name does not hold against a client that sends the `Kb-`
+name, so set pins (gateway route headers, credentials) under the `Kb-` names.
 
 ## A header beats the URL
 

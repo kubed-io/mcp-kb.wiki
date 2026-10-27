@@ -50,7 +50,8 @@ filters:
 kb reads `Kb-Library`, `Kb-Category`, `Kb-Tag`, `Kb-Resource-Prefix` or the
 matching query parameters; a header beats the parameter. The old names
 (`X-Skill-Library`, `X-Skill-Categories`, `X-Skill-Tags`, `X-MCP-Resource-Prefix`)
-still work. The prefix must equal `<target>+` for the kb target's name (`kb+`
+still work, but a pin set under an old name does not hold against a client that
+sends the `Kb-` name, so set route pins under the `Kb-` names. The prefix must equal `<target>+` for the kb target's name (`kb+`
 here).
 
 ## Why the links resolve
