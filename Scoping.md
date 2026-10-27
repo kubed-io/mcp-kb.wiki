@@ -121,6 +121,12 @@ select one library does not, so addresses never change shape when a tag starts
 matching a second library. A pinned client now sees short addresses; the long
 forms still read.
 
+Under a pin the first path segment of a short address sits where a URI host
+goes, so a client that normalises URIs (the Python MCP SDK, for one) collapses
+`../` links that climb out of a skill before kb sees them. The long form,
+`skill://<library>/…`, always resolves them; clients that pass addresses
+through unchanged (Claude Code, tools mode) are unaffected.
+
 ## What a client sees when it connects
 
 The `instructions` a client receives on connecting are built for that

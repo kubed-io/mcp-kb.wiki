@@ -50,7 +50,8 @@ address, because a name alone does not say which folder or which library.
 Reach a skill only by its full URI, whether that URI came from a listing, from
 an index, or from a sibling reference inside another skill's file. A URI this
 server names — in an index, in an error, in another skill's own text — resolves
-exactly as written; it is never a shorthand for something shorter.
+exactly as written; it is never a shorthand for something shorter. (Under an
+`X-Skill-Library` pin addresses drop the library segment; see [Scoping](Scoping).)
 
 The server resolves `.` and `..` in a skill URI itself, so a relative reference
 works whether or not the client normalises it:
