@@ -115,10 +115,13 @@ So it is what that placeholder becomes here, on every render:
 |---|---|---|
 | `${CLAUDE_PLUGIN_ROOT}` | `skill://<library>` | a `SKILL.md` body, a prompt body |
 | `${CLAUDE_SKILL_DIR}` | `skill://<library>/<folder>/<name>` | a `SKILL.md` body — a command is not a skill |
+| `${CLAUDE_PLUGIN_ROOT}/<skill dir>/…` | `skill://<library>/<folder>/<name>/…` | a `SKILL.md` body, a prompt body — a skill of the same plugin only |
 
-A body that writes `${CLAUDE_PLUGIN_ROOT}/shared/tokens.md` therefore renders as
-an address a reader can actually read. Every other `${…}` belongs to the client
-and is left exactly as written — see [Prompts](Prompts).
+A body that writes `${CLAUDE_PLUGIN_ROOT}/shared/tokens.md` therefore renders
+as an address a reader can actually read, and one that writes
+`${CLAUDE_PLUGIN_ROOT}/skills/drawio/references/xml.md` for a skill of its own
+plugin renders as `skill://drawio/drawio/references/xml.md`. Every other `${…}`
+belongs to the client and is left exactly as written — see [Prompts](Prompts).
 
 **A file under the plugin root is readable even when nothing listed it.** Any
 non-hidden file under the root can be read at `skill://<library>/<path>`, and at

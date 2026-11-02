@@ -254,6 +254,13 @@ space: `${CLAUDE_PLUGIN_ROOT}` becomes `skill://<library>` and
 is the authority on; every other `${…}` is the client's and is served as
 written. See [Prompts](Prompts), where the same rule applies to a prompt body.
 
+A body that cites one of its own plugin's skills through the root gets that
+skill's address instead: `${CLAUDE_PLUGIN_ROOT}/skills/drawio/references/xml.md`
+renders as `skill://drawio/drawio/references/xml.md`. The deepest skill wins, so
+a skill nested inside another is cited by its own address. It applies only to
+skills of the same plugin in the same library, and a skipped skill has no
+address, so a citation of one stays as it was.
+
 ## What is never a library-level file
 
 A file inside a skill directory is never a library-level file. Nor is one whose

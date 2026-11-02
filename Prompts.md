@@ -157,10 +157,13 @@ server's* material — so they are resolved on every render, in every dialect:
 | In a body | Becomes |
 |---|---|
 | `${CLAUDE_PLUGIN_ROOT}` | `skill://<library>`, the plugin's address base |
+| `${CLAUDE_PLUGIN_ROOT}/<skill dir>/…` | `skill://<library>/<folder>/<name>/…`, for a skill of the prompt's own plugin |
 | `${CLAUDE_SKILL_DIR}` | `skill://<library>/<folder>/<name>`, in a `SKILL.md` |
 
 So a prompt citing `${CLAUDE_PLUGIN_ROOT}/shared/tokens.md` renders as an
-address its reader can actually read. `${CLAUDE_SKILL_DIR}` has no answer in a
+address its reader can actually read, and one citing
+`${CLAUDE_PLUGIN_ROOT}/skills/drawio/SKILL.md` renders as
+`skill://drawio/drawio/SKILL.md`. `${CLAUDE_SKILL_DIR}` has no answer in a
 prompt — a command is not a skill and has no directory of its own — so there it
 stays as written, like everything below.
 
