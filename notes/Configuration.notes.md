@@ -2,9 +2,9 @@
 
 The three glob lists have three states, and the table can only show two of them.
 A list that is **there** is the whole answer for that kind. A list that is
-**absent** falls through: to what the plugin's own `plugin.json` declares, and
-then to the conventions in [Plugins](Plugins). An **empty** list is an answer
-too — serve none of that kind.
+**absent** falls through: to the conventions and the plugin's own
+`plugin.json`, merged as [Plugins](Plugins#how-they-merge) says. An **empty**
+list is an answer too — serve none of that kind.
 
 So `prompts: []` is how a repository of skills stops offering the `prompts/`
 directory it keeps for its own development, and leaving `prompts` out entirely

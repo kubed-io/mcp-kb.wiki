@@ -51,14 +51,18 @@ Find it in `/health` and read what sits beside it.
 
 - **A plugin is `failed`.** Its `error` says why. Usually its fetch failed —
   wrong credentials, a remote that is down — or its folder is not in the
-  repository at that ref, or its `plugin.json` is not valid JSON.
+  repository at that ref, or its `plugin.json` is not valid JSON, or a
+  `strict: false` entry conflicts with it.
 - **A library has an `error`.** Its marketplace could not be read, or it names a
   plugin nothing declares. The rest of the library still serves.
 - **A plugin has `skipped` entries.** Each has a `path` and a `reason`: usually
   a skill whose `name` does not match its folder, or two skills or prompts with
   one name.
+- **A plugin has `notes`.** Something its `plugin.json` or its entry got wrong
+  that did not cost it, such as a path that leaves the plugin.
+  See [Plugins](Plugins#notes).
 - **A library has `skipped` entries.** Marketplace entries this server does not
-  install — `npm`, `archive`, `command` and `strict: false` entries.
+  install — `npm`, `archive` and `command` entries.
 - **A library has `conflicts`.** Two of its plugins serve the same address, and
   the later one is left out of that library. Only a config change clears it.
   See [Libraries](Libraries#when-two-plugins-want-one-address).

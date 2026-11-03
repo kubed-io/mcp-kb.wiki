@@ -121,9 +121,13 @@ its `plugins:` list adds beside it.
 
 Every entry becomes a plugin with the entry's own name, description, category,
 tags and version, and an id of **`<entry>@<library>`** — so two catalogues may
-publish a `testing` and both are reachable. An entry's own `skills` list is what
-that plugin serves, which is how Grafana's seven plugins arrive already split
-and how its repository's `template` skill stays out without a glob written here.
+publish a `testing` and both are reachable. An entry's `skills`, `commands`
+and `agents` append to what the plugin's own `plugin.json` lists, if it has one,
+with one exception: an entry at the marketplace's own root that lists `skills`
+serves those skills and the manifest's, not the conventions. That is how
+Grafana's seven plugins arrive already split and how its repository's `template`
+skill stays out without a glob written here — see
+[Plugins](Plugins#how-they-merge).
 
 Where an entry's `source` may point:
 
@@ -138,9 +142,9 @@ A catalogue does not get to introduce a host: an entry naming a repository under
 no declared source is skipped, because a host is where a credential and a
 refresh interval are configured. `npm` and `archive` entries are skipped —
 nothing here unpacks a package — and a `command` entry always is, because
-**nothing fetched is ever executed**. `strict: false` entries, where the entry
-would replace the plugin's own manifest, are skipped until something we pull
-publishes one.
+**nothing fetched is ever executed**. A `strict: false` entry loads, unless it
+lists components beside the plugin's own `plugin.json` — see
+[Plugins](Plugins#strict).
 
 Every skip carries its reason under the library's `skipped` in
 [`/health`](Operations), so a plugin an operator expected and cannot find says

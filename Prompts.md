@@ -90,7 +90,8 @@ Strongest signal first, because a duck check on the body alone would misread
 prose:
 
 1. **What the config says.** `dialect: mcp-kb | claude | copilot` on a plugin,
-   `auto` by default. An explicit answer always wins.
+   `auto` by default. An explicit answer always wins, except over an item of a
+   `commands` map, which is always a Claude Code command.
 2. **How the file was found and what it is called.** A file under `commands/`
    or `.claude/commands/` is Claude's, and so is one a manifest or a
    marketplace entry declared under `commands`, wherever in the tree it sits —
@@ -189,7 +190,7 @@ would be a supply-chain hole.
 ## Where prompts come from
 
 A plugin's `prompts:` globs, or its manifest's `commands`, or the conventions —
-`prompts/**/*.md`, `.github/prompts/*.prompt.md`, `commands/*.md`. See
+`prompts/**/*.md`, `.github/prompts/*.prompt.md`, `commands/**/*.md`. See
 [Plugins](Plugins).
 
 Prompts usually live with the *installation* rather than with an upstream skill
@@ -198,11 +199,52 @@ worth trusting and a plugin of your own usually says `prompts: []`: a repository
 of skills also holds `prompts/` for its own development, and those are not yours
 to serve.
 
+### The `commands` map
+
+A `plugin.json` may write `commands` as an object map instead of a list, which
+is how a publisher names a command, or ships one with no file at all:
+
+```json
+{
+  "commands": {
+    "about": {"content": "Say what this plugin is for.", "description": "What it does"},
+    "brief": {"source": "./docs/brief.md", "argumentHint": "[topic]"}
+  }
+}
+```
+
+Each key is the prompt's name. `source` points at a file in the plugin and
+`content` is the body itself, and an item has exactly one of the two.
+`description` and `argumentHint` win over whatever the body's own frontmatter
+says, and `model` and `allowedTools` are dropped like every other client-only
+key. A map command is always read as a Claude Code command.
+
+A map replaces the conventions just as a list does. An item that cannot be used
+— not an object, both or neither of `source` and `content`, a `source` outside
+the plugin, a `content` that is not text — is dropped with a note under its
+plugin in [`/health`](Operations), and the rest of the map serves. A `source`
+that names no file is a `skipped` row instead.
+
 ## Naming
 
-The exposed name is **`<library>_<file stem>`**: `prompts/debug.md` in a plugin
-the `grafana` library serves is `grafana_debug`. `investigate.prompt.md` is
-`investigate` — the `.prompt` marks the file, it is not part of the name.
+The exposed name is **`<library>_<name>`**, and the name is decided by where the
+prompt was found:
+
+| Found | Name | In the `lib` library |
+|---|---|---|
+| under `commands/` or `.claude/commands/`, or a directory a `commands` declaration names | its folders below that directory, then its file stem | `commands/db/migrate.md` is `lib_db_migrate` |
+| as a key of a `commands` map | the key | `brief` is `lib_brief` |
+| anywhere else | its file stem | `prompts/sub/debug.md` is `lib_debug` |
+
+So `commands/a/x.md` and `commands/b/x.md` are two prompts, `lib_a_x` and
+`lib_b_x`. Under `prompts/` a folder is only for tidiness, so two files with one
+stem there are one name: the first by path serves, and the second is skipped
+with its reason under its plugin's `skipped`. The same goes for a map key that a
+file already has.
+
+`prompts/debug.md` in a plugin the `grafana` library serves is `grafana_debug`.
+`investigate.prompt.md` is `investigate` — the `.prompt` marks the file, it is
+not part of the name.
 
 Prompt names are one flat namespace per MCP *server*, and every client
 namespaces by the server rather than by anything inside it: Claude Code shows
