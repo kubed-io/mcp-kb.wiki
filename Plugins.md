@@ -85,10 +85,10 @@ found. **`keywords`** join the plugin's labels — the things a
 that is tagged nowhere else becomes selectable by what its author called it.
 **`description`** and **`version`** fill in only what the marketplace entry or
 your config left empty: a declared value always wins, and a marketplace entry is
-completed, never overridden. **`skills`** and **`commands`** are the components
-it serves, **`agents`** is read but not yet served, and **`mcpServers`** is read
-for the names of the servers it declares and nothing more: none is ever started
-or connected to. Everything else it carries is ignored here.
+completed, never overridden. **`skills`**, **`commands`** and **`agents`** are
+the components it serves — agents [through their own extension](#agents-experimental)
+— and **`mcpServers`** is read for the names of the servers it declares and
+nothing more: none is ever started or connected to. Everything else it carries is ignored here.
 
 A plugin you declare against the same repository reads the same manifest, so it
 inherits those labels and that version too — which is worth knowing before you
@@ -127,7 +127,10 @@ would hand every entry every skill.
 manifest's, then the entry's, and nothing from `prompts/` or `commands/` that
 they do not name. A `commands/` folder left unread that way is noted.
 
-**Agents** follow the commands rule. They are read, but not yet served.
+**Agents** follow the commands rule: an `agents` in the manifest or the entry
+replaces the `agents/` folder, the manifest's then the entry's, and an `agents/`
+folder left unread that way is noted. A plugin you declare bare, with no
+`plugin.json`, has no agents at all. See [Agents](#agents-experimental).
 
 Your own `skills:` or `prompts:` wins over the manifest, per kind. Declaring
 `skills:` and leaving `prompts` out is a plugin whose skills you chose and whose
@@ -150,8 +153,9 @@ plugin's `notes` in [`/health`](Operations), and logged once, when it first
 appears:
 
 - a component path without `./`, or one that leaves the plugin root;
-- a `commands` map item that cannot be used, or an `agents` item that is not a
-  `.md` file;
+- a `commands` map item that cannot be used, an `agents` item that is not a
+  `.md` file, or one that is not in the plugin —
+  `agents entry 'agents/gone.md' is not in the plugin`;
 - a default `commands/` or `agents/` folder that a `commands` or `agents` key
   leaves unread — `Default commands/ folder is ignored because the manifest sets
   "commands"`;
@@ -173,9 +177,9 @@ So it is what that placeholder becomes here, on every render:
 
 | Placeholder | Becomes | Where |
 |---|---|---|
-| `${CLAUDE_PLUGIN_ROOT}` | `skill://<library>` | a `SKILL.md` body, a prompt body |
+| `${CLAUDE_PLUGIN_ROOT}` | `skill://<library>` | a `SKILL.md` body, a prompt body, an agent body |
 | `${CLAUDE_SKILL_DIR}` | `skill://<library>/<folder>/<name>` | a `SKILL.md` body — a command is not a skill |
-| `${CLAUDE_PLUGIN_ROOT}/<skill dir>/…` | `skill://<library>/<folder>/<name>/…` | a `SKILL.md` body, a prompt body — a skill of the same plugin only |
+| `${CLAUDE_PLUGIN_ROOT}/<skill dir>/…` | `skill://<library>/<folder>/<name>/…` | a `SKILL.md` body, a prompt body, an agent body — a skill of the same plugin only |
 
 A body that writes `${CLAUDE_PLUGIN_ROOT}/shared/tokens.md` therefore renders
 as an address a reader can actually read, and one that writes
@@ -184,12 +188,121 @@ plugin renders as `skill://drawio/drawio/references/xml.md`. Every other `${…}
 belongs to the client and is left exactly as written — see [Prompts](Prompts).
 
 **A file under the plugin root is readable even when nothing listed it.** Any
-non-hidden file under the root can be read at `skill://<library>/<path>`, and at
+non-hidden file under the root, except an [agent's](#agents-experimental) file,
+can be read at `skill://<library>/<path>`, and at
 `skill://<library>/<folder>/<skill>/<path>` when the skill itself has no file at
 that path. That is what makes a skill citing `shared/api.md` from its
 repository's root resolve rather than dangle. The `files:` globs are still what
 `_files.md` *lists*: the fallback is for a citation that would otherwise miss,
 not a way to publish a tree by accident.
+
+## Agents (experimental)
+
+A Claude Code plugin can ship subagents: markdown files whose frontmatter names
+one and says when to use it, with the agent's system prompt as the body. kb
+serves them through the draft MCP Agent Discovery extension
+(`io.modelcontextprotocol/agents`, agents-wg proposal 0000 at `137d88b`), as
+`agents/list` and `agents/get`. **The extension is experimental**, and kb
+follows that draft as written. It serves definitions only: the host builds and
+runs the agent.
+
+A client that never calls either method sees exactly the server it saw before.
+Agents add no resource row, no tool, no prompt and no line of the server
+instructions.
+
+### Which files are agents
+
+Only a Claude-format plugin has agents: one with a `plugin.json`, or one out of
+a marketplace. Its agents are every `*.md` under `agents/`, subfolders included,
+unless its manifest or its entry lists `agents` — then the list is all of them,
+as [above](#how-they-merge). A plugin you declare yourself, with no
+`plugin.json`, has none, whatever its tree holds.
+
+```markdown
+---
+name: diagrammer
+description: Draws and edits draw.io diagrams.
+model: sonnet
+---
+Read ${CLAUDE_PLUGIN_ROOT}/skills/drawio/SKILL.md before the first drawio call.
+```
+
+The frontmatter needs a `name` and a `description`, and it has to be something
+JSON can carry. A file that breaks that, does not parse, is not UTF-8 or cannot
+be read is a `skipped` row under its plugin in [`/health`](Operations), with the
+reason; it never costs the plugin anything else.
+
+### Names
+
+An agent is named by its library, as a prompt is:
+
+| In library `kit` | Served as |
+|---|---|
+| `agents/diagrammer.md`, `name: diagrammer` | `kit_diagrammer` |
+| `agents/db/migrate.md`, `name: migrator` | `kit_db_migrator` — one segment per folder below `agents/` |
+| the same file, listed in `agents: ["./agents/db/migrate.md"]` | `kit_migrator` — a listed file adds no folders |
+| a later plugin `extra`'s `agents/diagrammer.md` | `kit_diagrammer@extra` |
+| `agents/x.md` in a plugin declared bare | nothing |
+
+A clash keeps both. The first plugin in the library's order keeps the short
+name, a later one's agent is served as `<name>@<plugin name>`, and the
+library's `renamed` in `/health` says who holds the short one. If that name is
+taken too, only that agent is left out, and the library's `unserved` says why.
+Two files of one plugin with one name are a `skipped` row for every one after
+the first, in path order.
+
+kb stores no owner, so the one promise is about order: **a plugin appended to a
+library never renames an agent.** One put ahead of the others, a reordered
+library, or the first claimant's agent going away can.
+
+A name is the library's, not the caller's. A client scoped to `extra` alone
+still sees `kit_diagrammer@extra`.
+
+### What `agents/list` and `agents/get` return
+
+`agents/list` is one card per agent in the caller's [scope](Scoping#agents), in
+name order: its `name`, its `description` with the whitespace collapsed, and its
+`capabilities` when the frontmatter's are a list of strings, else `[]`. It is
+one page, and a `cursor` is refused.
+
+`agents/get {name}` is the definition:
+
+| Field | Is |
+|---|---|
+| `agent` | the name |
+| `instructions` | the body, with `${CLAUDE_PLUGIN_ROOT}` rendered as a [prompt's](#the-plugin-root) is and every other `${…}` left as written; left out when the body is blank |
+| `modelRoutingHint` | from `model`, by family, alias or full id: `opus` is `{"role": "large", "vision": false}`, `sonnet` `medium`, `haiku` `small`; left out for `inherit`, no `model`, or anything else |
+| `tools` | `[]`, always |
+| `_meta["io.kubed.mcp-kb/agent"]` | its `plugin` id, `library`, `path` below the plugin root, `frontmatter` verbatim, and `servers` |
+
+Both answers carry `resultType: "complete"`, `ttlMs: 0` and
+`cacheScope: "private"`. A name that does not exist and one outside the
+caller's scope fail alike: `-32602`, `Agent not found`,
+`data: {"reason": "agent_not_found"}`.
+
+On a `cache: live` source, `agents/get` revalidates and re-reads the file. When
+that read fails or the edit does not parse, it serves the copy the last build
+parsed, not the last re-read that worked: a re-read is never kept. The name
+stays the one the last build gave it until the next refresh, and `agents/list`
+answers from that build.
+
+### kb never runs a plugin's MCP servers
+
+An agent's tools mostly belong to the MCP servers its plugin declares, in a
+`.mcp.json` or under `mcpServers`. kb reads their names and nothing else, into
+`servers`, so a host or a gateway can find them. It never starts, connects to
+or forwards one. That is why `tools` is empty: the extension allows only tools
+from kb's own `tools/list`, and these belong to other servers.
+
+### Agent files are not resources
+
+An agent is served by the extension alone. The plugin-root fallback
+[above](#the-plugin-root) never reads a Claude-format plugin's `agents/` folder
+or a file its `agents` lists, so `skill://kit/agents/diagrammer.md` is not
+found. A `files:` glob you write that names one still serves it, as a library
+file: the config is your word.
+
+`/health` counts `agents` at the top, under each plugin and under each library.
 
 ---
 

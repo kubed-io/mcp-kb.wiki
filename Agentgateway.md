@@ -107,6 +107,7 @@ instructions.
 | The gateway forwards the caller's `Host` (`mcp.example.com`), not the Service name | A server with a DNS-rebinding Host allowlist answers 403; allow the public host |
 | MCP calls time out at 10 s | Set `backend.http.requestTimeout` (for example `2m`) on the route or backend policy |
 | `skills/list` and `skills/get` are refused with `unsupported method` ([agentgateway#3579](https://github.com/agentgateway/agentgateway/issues/3579)) | Skills still work through resources or tools |
+| `agents/list` and `agents/get` are refused the same way, as an unknown method; [agentgateway#3579](https://github.com/agentgateway/agentgateway/issues/3579) tracks the Skills case | Connect an agents client to kb directly; agents have no resource or tool form |
 | `failureMode: FailClosed` (the default) fails the whole session when any target fails to initialize | `FailOpen` serves the healthy targets |
 
 ---

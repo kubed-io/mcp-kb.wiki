@@ -37,10 +37,11 @@ them.
 A **tag** is the plugin's. What counts as a tag is a plugin's `tags` and its
 `keywords` together. A library has none of its own.
 
-A category or tag reaches whatever the plugin serves: its skills, its prompts
-and its library-level files alike. Given more than one selector, they AND:
-`?library=grafana&category=observability` is the observability part of
-`grafana`, never `grafana` plus everything else observability.
+A category or tag reaches whatever the plugin serves: its skills, its prompts,
+its [agents](#agents) and its library-level files alike. Given more than one
+selector, they AND: `?library=grafana&category=observability` is the
+observability part of `grafana`, never `grafana` plus everything else
+observability.
 
 ## A scope names a library, not a folder
 
@@ -231,14 +232,43 @@ another library's contents from the shape of an error.
 
 ## What it reaches
 
-Everything. Resources, prompts, and all four mirror tools go through the same
-scope on every listing and every read — there is no method in the catalogue that
-can be called without deciding about it, which is what keeps a second code path
-from quietly forgetting.
+Everything. Resources, prompts, `skills/*`, `agents/*` and all four mirror
+tools go through the same scope on every listing and every read — there is no
+method in the catalogue that can be called without deciding about it, which is
+what keeps a second code path from quietly forgetting.
 
 `/health` is the deliberate exception: it reports the catalogue as loaded,
 ignoring any scope headers, because an operator asking what a pod serves wants
 the real answer rather than one client's view of it.
+
+## Agents
+
+[`agents/list` and `agents/get`](Plugins#agents-experimental) take no library,
+category or tag either: the connection's scope is the only filter. An agent is
+in scope when its plugin is, in its library, so a client meant for drawing is
+configured exactly as one meant for drawing skills would be. Here `diagrams`
+selects the `drawio` library's drawio plugin, whose category is `diagrams` and
+which carries the tag `diagrams` among its keywords:
+
+| On the MCP URL | Header | `agents/list` returns |
+|---|---|---|
+| `?category=diagrams` | `Kb-Category: diagrams` | `drawio_diagrammer` |
+| `?tag=diagrams` | `Kb-Tag: diagrams` | `drawio_diagrammer` |
+
+```
+https://kb.example.com/mcp?category=diagrams
+```
+
+An agent outside the scope is `Agent not found`, exactly as a name that never
+existed. Its frontmatter `capabilities` are not tags, and narrow nothing.
+
+A scope that reaches a plugin of nothing but agents is served, not refused. A
+refused scope fails both methods with the same message as every other request.
+
+A scope never changes a name. A client that sees only the later of two plugins
+shipping a `diagrammer` sees `drawio_diagrammer@extra`, and can tell that a
+`drawio_diagrammer` exists somewhere in the library — see
+[Names](Plugins#names).
 
 ## Serving less than you have
 
