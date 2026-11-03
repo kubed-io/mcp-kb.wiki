@@ -158,7 +158,8 @@ appears:
   `agents entry 'agents/gone.md' is not in the plugin`;
 - a default `commands/` or `agents/` folder that a `commands` or `agents` key
   leaves unread — `Default commands/ folder is ignored because the manifest sets
-  "commands"`;
+  "commands"`. A key that names a path in the folder, such as
+  `"agents": ["./agents/reviewer.md"]`, reads it and earns no note;
 - an `mcpServers` that is neither an object nor a path, a server file it names
   that is not in the plugin, or a `.mcp.json` that is not a JSON object.
 
