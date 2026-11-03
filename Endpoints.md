@@ -104,9 +104,12 @@ One configured library, keyed under `libraries` by its name. The counts are what
 | `skills` | integer | **yes** | Skills served in this library. |
 | `prompts` | integer | **yes** | Prompts served in this library. |
 | `files` | integer | **yes** | Library-level files served in this library. |
+| `agents` | integer | no | Agents served in this library. |
 | `error` | string | no | Present when part of the library could not be resolved — its marketplace could not be read, or a named plugin does not exist. The rest of the library serves. |
 | `skipped` | list of object | no | Present when the library's marketplace lists entries this server does not install: `npm`, `archive` and `command` sources, and entries that are malformed. |
 | `conflicts` | object of string | no | Present when a plugin of this library would serve an address or a prompt name an earlier plugin of it already serves. Keyed by plugin id; that plugin is not served in this library, and serves normally in any other. |
+| `renamed` | object of string | no | Present when not empty: agents served under `<name>@<plugin name>` because an earlier plugin of this library serves `<name>`, each mapped to why. |
+| `unserved` | list of object | no | Present when not empty: agents this library does not serve, because their renamed name is taken too. |
 
 ## PluginStatus
 
@@ -125,6 +128,7 @@ One plugin, keyed under `plugins` by its id: its config name, or `<entry>@<libra
 | `skills` | integer | no | Skills this plugin yields. |
 | `prompts` | integer | no | Prompts this plugin yields. |
 | `files` | integer | no | Library-level files this plugin yields. |
+| `agents` | integer | no | Agents this plugin yields. |
 | `built` | string | no | When this plugin was last harvested. |
 | `error` | string | no | Present when `failed`: its fetch failed, its directory is not in the tree, or its manifest does not parse. |
 | `skipped` | list of object | no | Present when this plugin ships something the address space has no room for. Each entry is left out while the rest of the plugin serves: a library file whose address lies inside one of the plugin's own skills or is named `_index.md` or `_files.md`; a skill whose frontmatter `name` breaks the Agent Skills naming rule or differs from its directory, or that a skill before it already serves at that address; a prompt whose name a prompt before it already has, or whose file does not parse or cannot be read. A clash with another plugin is not listed here: it fails the later plugin in that library instead, under the library's `conflicts`. |
