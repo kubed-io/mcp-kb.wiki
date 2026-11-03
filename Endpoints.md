@@ -67,6 +67,7 @@ Always 200: a fetch or a plugin that failed to load is reported inside `fetches`
 | `built` | string | **yes** | When the current snapshot was assembled. |
 | `skills` | integer | **yes** | Skills in the current index. |
 | `prompts` | integer | **yes** | Prompts currently served. |
+| `agents` | integer | **yes** | Agents currently served, across libraries. |
 | `libraries` | object of [LibraryStatus](#librarystatus) | **yes** | One entry per configured library, keyed by name. |
 | `plugins` | object of [PluginStatus](#pluginstatus) | **yes** | One entry per plugin, declared or read out of a marketplace, keyed by id. |
 | `fetches` | object of [FetchStatus](#fetchstatus) | **yes** | One entry per materialised tree, keyed by fetch key. |
@@ -80,6 +81,7 @@ Always 200: a fetch or a plugin that failed to load is reported inside `fetches`
 | `built` | string | **yes** | When the current snapshot was assembled. |
 | `skills` | integer | **yes** | Skills in the current index. |
 | `prompts` | integer | **yes** | Prompts currently served. |
+| `agents` | integer | **yes** | Agents currently served, across libraries. |
 | `libraries` | object of [LibraryStatus](#librarystatus) | **yes** | One entry per configured library, keyed by name. |
 | `plugins` | object of [PluginStatus](#pluginstatus) | **yes** | One entry per plugin, declared or read out of a marketplace, keyed by id. |
 | `fetches` | object of [FetchStatus](#fetchstatus) | **yes** | One entry per materialised tree, keyed by fetch key. |
@@ -104,16 +106,16 @@ One configured library, keyed under `libraries` by its name. The counts are what
 | `skills` | integer | **yes** | Skills served in this library. |
 | `prompts` | integer | **yes** | Prompts served in this library. |
 | `files` | integer | **yes** | Library-level files served in this library. |
-| `agents` | integer | no | Agents served in this library. |
+| `agents` | integer | **yes** | Agents served in this library. |
 | `error` | string | no | Present when part of the library could not be resolved — its marketplace could not be read, or a named plugin does not exist. The rest of the library serves. |
 | `skipped` | list of object | no | Present when the library's marketplace lists entries this server does not install: `npm`, `archive` and `command` sources, and entries that are malformed. |
 | `conflicts` | object of string | no | Present when a plugin of this library would serve an address or a prompt name an earlier plugin of it already serves. Keyed by plugin id; that plugin is not served in this library, and serves normally in any other. |
-| `renamed` | object of string | no | Present when not empty: agents served under `<name>@<plugin name>` because an earlier plugin of this library serves `<name>`, each mapped to why. |
+| `renamed` | object of string | no | Present when a later plugin's agent took `<name>@<plugin>`: keyed by the served name, the value says who has the short one |
 | `unserved` | list of object | no | Present when not empty: agents this library does not serve, because their renamed name is taken too. |
 
 ## PluginStatus
 
-One plugin, keyed under `plugins` by its id: its config name, or `<entry>@<library>` for a marketplace entry. `skills`, `prompts`, `files` and `built` are the plugin's own harvest, independent of which libraries serve it, and are absent when `status` is `failed`.
+One plugin, keyed under `plugins` by its id: its config name, or `<entry>@<library>` for a marketplace entry. `skills`, `prompts`, `agents`, `files` and `built` are the plugin's own harvest, independent of which libraries serve it, and are absent when `status` is `failed`.
 
 | Field | Type | Always | Means |
 |---|---|---|---|
@@ -131,7 +133,7 @@ One plugin, keyed under `plugins` by its id: its config name, or `<entry>@<libra
 | `agents` | integer | no | Agents this plugin yields. |
 | `built` | string | no | When this plugin was last harvested. |
 | `error` | string | no | Present when `failed`: its fetch failed, its directory is not in the tree, or its manifest does not parse. |
-| `skipped` | list of object | no | Present when this plugin ships something the address space has no room for. Each entry is left out while the rest of the plugin serves: a library file whose address lies inside one of the plugin's own skills or is named `_index.md` or `_files.md`; a skill whose frontmatter `name` breaks the Agent Skills naming rule or differs from its directory, or that a skill before it already serves at that address; a prompt whose name a prompt before it already has, or whose file does not parse or cannot be read. A clash with another plugin is not listed here: it fails the later plugin in that library instead, under the library's `conflicts`. |
+| `skipped` | list of object | no | Present when this plugin ships something the address space has no room for. Each entry is left out while the rest of the plugin serves: a library file whose address lies inside one of the plugin's own skills or is named `_index.md` or `_files.md`; a skill whose frontmatter `name` breaks the Agent Skills naming rule or differs from its directory, or that a skill before it already serves at that address; a prompt whose name a prompt before it already has, or whose file does not parse or cannot be read; an agent file with no usable name or description, or whose name this plugin already serves. A clash with another plugin is not listed here: it fails the later plugin in that library instead, under the library's `conflicts`. |
 | `notes` | list of string | no | Present when not empty: what the server noticed in the plugin's own files without failing it — its manifest's or marketplace entry's defects, such as a path without its `./` or a `commands` item that names no file, a default folder a replacing key leaves unread, and an `.mcp.json` or `mcpServers` file that does not parse. |
 
 ## FetchStatus
