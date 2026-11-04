@@ -161,6 +161,12 @@ implements `resources/directory/read` these become real directory listings;
 until then they are addresses with nothing behind them, and the hint is the
 only way a caller learns what to read next.
 
+`resources/templates/list` answers one template, `skill://{library}/{+path}`, so
+a client connected to several servers can tell which one serves `skill://`
+addresses. The template reads nothing itself: start at a library's `_index.md`.
+Behind a gateway, the gateway prefixes the template and kb prefixes its
+description.
+
 ## `_manifest` — what else a skill ships
 
 ```
