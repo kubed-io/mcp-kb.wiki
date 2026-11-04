@@ -193,7 +193,8 @@ A plugin-qualified skill name, `<plugin>:<skill>` or `/<plugin>:<skill>`, in a
 `drawio:drawio` reads as `skill://drawio/drawio/SKILL.md`. It is looked up in
 the same library, the body's own plugin first, and among skills in scope only. A
 name that matches nothing, or matches two skills, stays as written, and so do a
-command such as `/kit:deploy` and a bare skill name.
+command such as `/kit:deploy` and a bare skill name. A skill and a command of one
+name read as the skill, as they do in Claude Code.
 
 **A file under the plugin root is readable even when nothing listed it.** Any
 non-hidden file under the root, except an [agent's](#agents-experimental) file,
