@@ -168,6 +168,11 @@ address its reader can actually read, and one citing
 prompt — a command is not a skill and has no directory of its own — so there it
 stays as written, like everything below.
 
+A plugin-qualified skill name is not a placeholder, but it is resolved on every
+render too: `drawio:drawio` in a prompt body becomes
+`skill://drawio/drawio/SKILL.md`. Names are rewritten in the body as written,
+before arguments are filled in, so an argument's value is never rewritten.
+
 ## Placeholders no server can fill
 
 These name things only the client has, and they are served **exactly as

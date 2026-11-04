@@ -188,6 +188,13 @@ as an address a reader can actually read, and one that writes
 plugin renders as `skill://drawio/drawio/references/xml.md`. Every other `${…}`
 belongs to the client and is left exactly as written — see [Prompts](Prompts).
 
+A plugin-qualified skill name, `<plugin>:<skill>` or `/<plugin>:<skill>`, in a
+`SKILL.md` body, a prompt body or an agent body becomes that skill's address:
+`drawio:drawio` reads as `skill://drawio/drawio/SKILL.md`. It is looked up in
+the same library, the body's own plugin first, and among skills in scope only. A
+name that matches nothing, or matches two skills, stays as written, and so do a
+command such as `/kit:deploy` and a bare skill name.
+
 **A file under the plugin root is readable even when nothing listed it.** Any
 non-hidden file under the root, except an [agent's](#agents-experimental) file,
 can be read at `skill://<library>/<path>`, and at
@@ -271,10 +278,10 @@ one page, and a `cursor` is refused.
 | Field | Is |
 |---|---|
 | `agent` | the name |
-| `instructions` | the body, with `${CLAUDE_PLUGIN_ROOT}` rendered as a [prompt's](#the-plugin-root) is and every other `${…}` left as written; left out when the body is blank |
+| `instructions` | the body, with `<plugin>:<skill>` names and `${CLAUDE_PLUGIN_ROOT}` rendered as a [prompt's](#the-plugin-root) is and every other `${…}` left as written; left out when the body is blank |
 | `modelRoutingHint` | from `model`, by family, alias or full id: `opus` is `{"role": "large", "vision": false}`, `sonnet` `medium`, `haiku` `small`; left out for `inherit`, no `model`, or anything else |
 | `tools` | `[]`, always |
-| `_meta["io.kubed.mcp-kb/agent"]` | its `plugin` id, `library`, `path` below the plugin root, `frontmatter` verbatim, and `servers` |
+| `_meta["io.kubed.mcp-kb/agent"]` | its `plugin` id, `library`, `path` below the plugin root, `frontmatter` verbatim, `servers`, and `skills`: the frontmatter's `skills` resolved to addresses |
 
 Both answers carry `resultType: "complete"`, `ttlMs: 0` and
 `cacheScope: "private"`. A name that does not exist and one outside the
