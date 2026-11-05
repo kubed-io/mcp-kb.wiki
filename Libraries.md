@@ -121,7 +121,8 @@ its `plugins:` list adds beside it.
 
 Every entry becomes a plugin with the entry's own name, description, category,
 tags and version, and an id of **`<entry>@<library>`** — so two catalogues may
-publish a `testing` and both are reachable. An entry's `skills`, `commands`
+publish a `testing` and both are reachable. A `version` in the plugin's own
+`plugin.json` beats the entry's, as in Claude Code. An entry's `skills`, `commands`
 and `agents` append to what the plugin's own `plugin.json` lists, if it has one,
 with one exception: an entry at the marketplace's own root that lists `skills`
 serves those skills and the manifest's, not the conventions. That is how

@@ -83,10 +83,10 @@ It is looked for at `.claude-plugin/plugin.json` and then `plugin.json`, first
 found. **`keywords`** join the plugin's labels — the things a
 [`pluginSelector`](Scoping) and a request's `?tag=` match — which is how a kit
 that is tagged nowhere else becomes selectable by what its author called it.
-**`description`** and **`version`** fill in only what the marketplace entry or
-your config left empty: a declared value always wins, and a marketplace entry is
-completed, never overridden. **`skills`**, **`commands`** and **`agents`** are
-the components it serves — agents [through their own extension](#agents-experimental)
+**`description`** fills in only what the marketplace entry or your config left
+empty. **`version`** beats a marketplace entry's, as it does in Claude Code, but
+a `version:` you declare on your own plugin beats it. **`skills`**,
+**`commands`** and **`agents`** are the components it serves — agents [through their own extension](#agents-experimental)
 — and **`mcpServers`** is read for the names of the servers it declares and
 nothing more: none is ever started or connected to. Everything else it carries is ignored here.
 
