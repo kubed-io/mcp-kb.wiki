@@ -286,7 +286,8 @@ one page, and a `cursor` is refused.
 | `instructions` | the body, with `<plugin>:<skill>` names and `${CLAUDE_PLUGIN_ROOT}` rendered as a [prompt's](#the-plugin-root) is and every other `${…}` left as written; left out when the body is blank |
 | `modelRoutingHint` | from `model`, by family, alias or full id: `opus` is `{"role": "large", "vision": false}`, `sonnet` `medium`, `haiku` `small`; left out for `inherit`, no `model`, or anything else |
 | `tools` | `[]`, always |
-| `_meta["io.kubed.mcp-kb/agent"]` | its `plugin` id, `library`, `path` below the plugin root, `frontmatter` verbatim, `servers`, and `skills`: the frontmatter's `skills` resolved to addresses |
+| `_meta["io.kubed/agent"]` | the shape every kubed server shares: `frontmatter` verbatim, and `skills`: the frontmatter's `skills` resolved to addresses |
+| `_meta["io.kubed.mcp-kb/agent"]` | kb's own extras: its `plugin` id, `library`, `path` below the plugin root, and `servers` |
 
 Both answers carry `resultType: "complete"`, `ttlMs: 0` and
 `cacheScope: "private"`. A name that does not exist and one outside the
