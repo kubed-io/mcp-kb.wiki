@@ -127,7 +127,10 @@ A served skill also passes the [Agent Skills](https://agentskills.io/specificati
 checks FastMCP applies: frontmatter that is strict YAML (no aliases or
 duplicate keys) with a `name` and a `description` of 1–1024 characters, at most
 512 files and 16 MiB. One that fails is not served at all — no file of it
-reads, and nothing lists it — and the server log says why.
+reads, and nothing lists it — and the server log says why. The same goes for a
+skill that fails only under one gateway prefix, or a live skill edited upstream
+into one that fails: under that scope and prefix it is gone from every listing,
+index and rewritten name until it builds again.
 
 `description` is the index row — it is the whole basis on which an agent
 decides whether to read the skill, so it is worth the sentence.

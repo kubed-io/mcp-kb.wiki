@@ -146,7 +146,9 @@ plugins:
 
 Served in place; nothing is copied, and no source entry is needed. The path must
 be **absolute**: `file:///path`, three slashes. `file://relative/path` fills the
-host slot instead and is refused.
+host slot instead and is refused. A skill's files are read once per refresh, so
+an edit to one shows after the next refresh or `POST /reindex`; a prompt or a
+library file is read off disk on every request.
 
 A symlink is followed when it lands inside the root and ignored when it escapes
 — which is what makes a Kubernetes ConfigMap mount, all symlinks, servable. The
