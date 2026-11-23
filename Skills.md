@@ -122,6 +122,13 @@ plugin at the same address, as a tree that reaches one skill through both
 `skills/` and a symlinked `.claude/skills/` has; the first found serves. Each
 one left out is listed, with the reason, under that plugin's `skipped` in
 [`/health`](Operations).
+
+A served skill also passes the [Agent Skills](https://agentskills.io/specification)
+checks FastMCP applies: frontmatter that is strict YAML (no aliases or
+duplicate keys) with a `name` and a `description` of 1–1024 characters, at most
+512 files and 16 MiB. One that fails is not served at all — no file of it
+reads, and nothing lists it — and the server log says why.
+
 `description` is the index row — it is the whole basis on which an agent
 decides whether to read the skill, so it is worth the sentence.
 
@@ -131,13 +138,12 @@ folder, addressed `skill://grafana/grafana-lgtm/loki/SKILL.md`; `skills/loki/`
 is the `loki` skill in no folder at all, addressed
 `skill://grafana/loki/SKILL.md`.
 
-**A skill may sit inside another skill's directory**, as the extension allows.
-Both are served, each at its own URI. The enclosing skill's directory is also
-the nested skill's folder, so the index lists that folder and the folder's index
-lists the nested skill. The nested
-skill's files are also the enclosing skill's supporting files — its `_manifest`
-lists them — and a URI under both names one file, so reaching it through either
-skill reads the same bytes. Nothing about nesting is a conflict.
+**A skill inside another skill's directory is the enclosing skill's files.**
+The enclosing skill is served, and the nested one's `SKILL.md` and files are
+among its supporting files, read at their address under it — its `_manifest`
+lists them. The nested skill is not served as a skill of its own: no index line,
+no listing row, no `skills/list` entry. A skill server built on FastMCP has no
+room for one skill inside another, and the log says which one was left out.
 
 ## Directories serve nothing
 
@@ -156,10 +162,15 @@ read skill://grafana/grafana-lgtm/loki        →  not found: it is a skill's
 ```
 
 The hint is answered from what the caller's scope can see, so it never confirms
-a directory the caller could not otherwise list. When a client's host
-implements `resources/directory/read` these become real directory listings;
-until then they are addresses with nothing behind them, and the hint is the
-only way a caller learns what to read next.
+a directory the caller could not otherwise list. A folder inside a skill
+(`…/loki/references`) names its own `_index.md`.
+
+Each of these is also a real directory, for a client that lists one:
+`resources/directory/read` returns its direct children — folders as
+`inode/directory`, then skills and files — and an `_index.json` beside it holds
+the same array, for a client that can only read. Inside a skill, an `_index.md`
+beside each folder lists its children one line each. All of it is answered
+under the caller's scope, so a listed child always reads.
 
 `resources/templates/list` answers one template, `skill://{library}/{+path}`, so
 a client connected to several servers can tell which one serves `skill://`
@@ -183,9 +194,11 @@ read skill://grafana/grafana-lgtm/loki/_manifest
 }
 ```
 
-Path, size and hash for every regular file in the skill directory, which is the
+Path, size and hash for every file a read of the skill serves, which is the
 shape the ecosystem already reads — a client syncing a skill to disk needs all
-three. Then read one by its path under the same skill URI:
+three. Size and hash describe the bytes a read returns, placeholders and names
+already resolved, so they match the skill's `skills/get` entry and a client can
+verify every file. Then read one by its path under the same skill URI:
 
 ```
 read skill://grafana/grafana-lgtm/loki/references/logql.md
@@ -289,8 +302,9 @@ that plugin's to skip.
 
 ## Media types
 
-A read returns `text/markdown` unless the path says otherwise — `_manifest` is
-`application/json`, and anything with a known extension gets its own type.
+A read returns `text/markdown` unless the path says otherwise — `_manifest` and
+`_index.json` are `application/json`, and anything with a known extension gets
+its own type. Every file comes back as text.
 Defaulting to markdown rather than `application/octet-stream` matters: a client
 told "octets" may decline to show a file it could perfectly well read.
 
