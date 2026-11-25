@@ -29,11 +29,7 @@ and [Skills](Skills) for the `skill://` grammar `read_resource` takes.
 
 ## `list_resources`
 
-List the skill resources available, as `uri`/`name`/`description`.
-
-Start here. The listing is indexes, not skills: a `skill://<library>/_index.md` per library, a `skill://<library>/<folder>/_index.md` per top-level folder, and a `skill://<library>/_files.md` for a library that ships files outside its skills. Read an index for the URIs inside it, then read a skill's `SKILL.md` URI for its instructions. What is listed is what this connection's scope admits: `?library=`, `?category=` and `?tag=` on the MCP URL (or the `Kb-Library`, `Kb-Category` and `Kb-Tag` headers) narrow it, and that ceiling is not yours to widen.
-
-This returns exactly what an MCP `resources/list` would, so a `uri` from here can be read with `read_resource` or with your own resource reader.
+List every resource this server has, as resources/list does for this request.
 
 Listed only for a client that sent `?resources=off` or `X-MCP-Resources: off`.
 It is callable either way — hiding a tool from a listing is a presentation
@@ -47,7 +43,6 @@ _Takes no arguments._
 
 | Annotation | Value |
 |---|---|
-| `title` | List skill resources |
 | `read_only_hint` | `true` |
 | `destructive_hint` | `false` |
 | `idempotent_hint` | `true` |
@@ -55,7 +50,7 @@ _Takes no arguments._
 
 ## `read_resource`
 
-Read one `skill://` URI: an index, a skill's file, or a library's file.
+Read one resource by its URI, as resources/read does.
 
 Listed only for a client that sent `?resources=off` or `X-MCP-Resources: off`.
 It is callable either way — hiding a tool from a listing is a presentation
@@ -65,13 +60,12 @@ choice, not a refusal to run it.
 
 | Argument | Type | Required | Default | Notes |
 |---|---|---|---|---|
-| `uri` | string | **yes** | — | A URI from list_resources or an index, or one built from this grammar, where `<folder>` may be empty or several segments: `skill://<library>/_index.md` or `skill://<library>/<folder>/_index.md` for an index of skills, `skill://<library>/<folder>/<skill>/SKILL.md` for a skill's instructions, `skill://<library>/<folder>/<skill>/_manifest` for what else it ships, and `skill://<library>/<folder>/<skill>/<path>` for one of those files, `skill://<library>/_files.md` for the files a library ships outside its skills, and `skill://<library>/<path>` for one of those. |
+| `uri` | string | **yes** | — |  |
 
 ### Annotations
 
 | Annotation | Value |
 |---|---|
-| `title` | Read a skill resource |
 | `read_only_hint` | `true` |
 | `destructive_hint` | `false` |
 | `idempotent_hint` | `true` |
