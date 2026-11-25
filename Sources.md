@@ -177,8 +177,9 @@ request that reads skills, agents or prompts revalidates every live skill,
 agent and prompt file its scope admits and re-reads a plugin whose files moved,
 but it still reads what it began with, and the request after it reads the edit
 — the skill's `_manifest`, its `skills/get` entry, and the plugin's agents and
-prompts included. It needs a
-WebDAV source; on git or a local directory it would be a dial that does nothing,
+prompts included. An agent or prompt saved mid-edit, so that it no longer
+reads, leaves its plugin serving the last good build until a later save reads.
+It needs a WebDAV source; on git or a local directory it would be a dial that does nothing,
 and it is refused at load.
 
 What live mode does not do:
