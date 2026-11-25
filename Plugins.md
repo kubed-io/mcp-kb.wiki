@@ -246,14 +246,17 @@ model: sonnet
 Read ${CLAUDE_PLUGIN_ROOT}/skills/drawio/SKILL.md before the first drawio call.
 ```
 
-The frontmatter needs a `name` and a `description`, and it has to be something
-JSON can carry. A file that breaks that, does not parse, is not UTF-8 or cannot
-be read is a `skipped` row under its plugin in [`/health`](Operations), with the
-reason; it never costs the plugin anything else. The plugin layer reads each
-file again, and differs in three ways: a file with no `name` is served under its
-file's stem, though `/health` still lists it as skipped; a `description` of
-whitespace alone, or a `:` in a name, is not served; and the server logs either
-once.
+The frontmatter needs a `description` that is not blank, and it has to be
+something JSON can carry. A file with no `name` is served under its file's stem.
+The plugin layer is the one reader that decides: a file it refuses — no
+frontmatter, frontmatter that is not a mapping or has no JSON form, a `name`
+that is not a string, a blank `description`, a name with whitespace, a control
+or other invisible character, `/`, `@` or `:` in it, a name an earlier file of
+the same plugin already took, or bytes that are not UTF-8 — is a `skipped` row under its plugin in
+[`/health`](Operations), with the layer's reason; it never costs the plugin
+anything else. So is one kb cannot read itself, such as a link out of the
+plugin. An agent file the layer finds that kb's harvest did not is not served,
+and the log says so once.
 
 ### Names
 
@@ -296,7 +299,7 @@ one page, and a `cursor` is refused.
 | `instructions` | the body, with `<plugin>:<skill>` names and `${CLAUDE_PLUGIN_ROOT}` rendered as a [prompt's](#the-plugin-root) is and every other `${…}` left as written, trimmed; left out when the body is blank |
 | `modelRoutingHint` | from `model`, by family, alias or full id: `opus` is `{"role": "large", "vision": false}`, `sonnet` `medium`, `haiku` `small`, the first of them among `model`'s words of letters and digits (so `opus4` names none); left out for `inherit`, no `model`, or anything else |
 | `tools` | `[]`, always |
-| `_meta["io.kubed.mcp-kb/agent"]` | kb's: its `plugin` id, `library`, `path` below the plugin root, `frontmatter` verbatim, `servers`, and `skills`: the frontmatter's `skills` resolved to addresses among the agent's own plugin's skills |
+| `_meta["io.kubed.mcp-kb/agent"]` | kb's: its `plugin` id, `library`, `path` below the plugin root, `frontmatter` verbatim as the plugin layer parses it, `servers`, and `skills`: the frontmatter's `skills` resolved to addresses among the agent's own plugin's skills |
 | `_meta["io.kubed/agent"]` | the plugin layer's: `frontmatter`, and `skills` as the `SKILL.md` URIs of the agent's own plugin's skills it names |
 
 Both answers carry `resultType: "complete"`, `ttlMs: 0` and
@@ -309,8 +312,19 @@ scope admitting the plugin revalidates its agent files. An edit is served by
 `agents/list` and `agents/get` alike **from the next request on**: the request
 that found it still reads what it began with. An edit of the frontmatter `name`
 serves the agent under its new name without a refresh, and a later plugin's
-agent it now clashes with is renamed. An edit that no longer parses takes the
-agent away until it parses again.
+agent it now clashes with is renamed.
+
+An edit that leaves the file no longer an agent — unreadable, not UTF-8,
+frontmatter missing, not a mapping or with no JSON form, or a `name` or
+`description` it would be refused for — is refused. The plugin keeps its last good build, the agent under its name and the
+plugin's skills and prompts included, and the log carries one warning. It tries
+again when a file of the plugin changes. An edit that gives an agent the name
+another file of its plugin serves still reads, so nothing is kept: from the
+next request the first of the two in path order is served and the other is
+skipped. One whose new name is taken in the library, its `<name>@<plugin>`
+too, still reads as well: from the next request that agent is the library's
+`unserved`, as a refresh would leave it. A refresh reads the plugin from its source, and has no earlier build
+to keep.
 
 ### kb never runs a plugin's MCP servers
 
@@ -333,7 +347,9 @@ fallback [above](#the-plugin-root) never reads a Claude-format plugin's
 `skill://kit/agents/diagrammer.md` is not found. A `files:` glob you write that
 names one still serves it, as a library file: the config is your word.
 
-`/health` counts `agents` at the top, under each plugin and under each library.
+`/health` counts `agents` at the top, under each plugin and under each library,
+as what the plugin layer serves. A plugin no library serves counts the agent
+files found.
 
 ---
 
