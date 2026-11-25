@@ -127,13 +127,13 @@ One plugin, keyed under `plugins` by its id: its config name, or `<entry>@<libra
 | `keywords` | list of string | **yes** |  |
 | `version` | string | no | Present when the plugin declares one. |
 | `libraries` | list of string | **yes** | The libraries that serve this plugin, in config order. |
-| `skills` | integer | no | Skills this plugin yields. |
-| `prompts` | integer | no | Prompts this plugin yields. |
+| `skills` | integer | no | Skills the plugin layer serves for this plugin, from the first library that adds it; 0 when no library adds it. |
+| `prompts` | integer | no | Prompts the plugin layer serves for this plugin, from the first library that adds it; 0 when no library adds it. |
 | `files` | integer | no | Library-level files this plugin yields. |
-| `agents` | integer | no | Agents the plugin layer serves for this plugin; the agent files found, when no library serves it. |
-| `built` | string | no | When this plugin was last harvested. |
+| `agents` | integer | no | Agents the plugin layer serves for this plugin, from the first library that adds it; 0 when no library adds it. |
+| `built` | string | no | When this generation harvested the plugin. |
 | `error` | string | no | Present when `failed`: its fetch failed, its directory is not in the tree, or its manifest does not parse. |
-| `skipped` | list of object | no | Present when this plugin ships something the address space has no room for. Each entry is left out while the rest of the plugin serves: a library file whose address lies inside one of the plugin's own skills or is named `_index.md` or `_files.md`; a skill whose frontmatter `name` breaks the Agent Skills naming rule or differs from its directory, or that a skill before it already serves at that address; a prompt whose name a prompt before it already has, or whose file does not parse or cannot be read; an agent file the plugin layer refuses, with its reason (no frontmatter or none JSON can carry, an unusable name, a blank description, a name an earlier file of this plugin already serves, bytes that are not UTF-8), or that kb cannot read. A clash with another plugin is not listed here: it fails the later plugin in that library instead, under the library's `conflicts`. |
+| `skipped` | list of object | no | Present when this plugin ships something the address space has no room for. Each entry is left out while the rest of the plugin serves: a library file whose address lies inside one of the plugin's own skills or is named `_index.md` or `_files.md`; a skill whose frontmatter `name` breaks the Agent Skills naming rule or differs from its directory, or that a skill before it already serves at that address; a skill folder the plugin layer does not load, with its reason (such as the Agent Skills limits); a prompt whose name a prompt before it already has, or whose file does not parse or cannot be read; an agent file the plugin layer refuses, with its reason (no frontmatter or none JSON can carry, an unusable name, a blank description, a name an earlier file of this plugin already serves, bytes that are not UTF-8), or that kb cannot read. One row per path; the server's own reason first. A clash with another plugin is not listed here: it fails the later plugin in that library instead, under the library's `conflicts`. |
 | `notes` | list of string | no | Present when not empty: what the server noticed in the plugin's own files without failing it — its manifest's or marketplace entry's defects, such as a path without its `./` or a `commands` item that names no file, a default folder a replacing key leaves unread, and an `.mcp.json` or `mcpServers` file that does not parse. |
 
 ## FetchStatus
