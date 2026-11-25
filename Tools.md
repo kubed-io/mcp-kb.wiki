@@ -31,7 +31,7 @@ and [Skills](Skills) for the `skill://` grammar `read_resource` takes.
 
 List every resource this server has, as resources/list does for this request.
 
-Listed only for a client that sent `?resources=off` or `Kb-Resources: off`.
+Listed only for a client that sent `?resources=off` or `Kb-Resources: off`, or one kubed-mcp knows as VS Code.
 It is callable either way — hiding a tool from a listing is a presentation
 choice, not a refusal to run it.
 
@@ -53,7 +53,7 @@ _Takes no arguments._
 
 Read one resource by its URI, as resources/read does.
 
-Listed only for a client that sent `?resources=off` or `Kb-Resources: off`.
+Listed only for a client that sent `?resources=off` or `Kb-Resources: off`, or one kubed-mcp knows as VS Code.
 It is callable either way — hiding a tool from a listing is a presentation
 choice, not a refusal to run it.
 

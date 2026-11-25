@@ -49,9 +49,9 @@ nine skills or ninety.
 
 **Resources are the interface; tools are a mirror.** MCP already has a primitive
 for material an agent reads, and it is the resource. A client that speaks
-resources sees *no tools at all*. A client that does not — n8n's MCP Client Tool
-is the one that matters — says so on its URL and gets the same interface as up to
-four tools with the same vocabulary. See [Tools](Tools).
+resources sees *no tools at all* (VS Code is listed the resource pair). A client
+that does not — n8n's MCP Client Tool is the one that matters — says so on its
+URL and gets the same interface as up to four tools with the same vocabulary. See [Tools](Tools).
 
 **A source is a dependency.** It is declared in a config file the way a package
 manifest declares one: a URL and a credential that is a *reference* to an

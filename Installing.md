@@ -110,8 +110,8 @@ a different slice.
 ```
 
 VS Code reads resources and prompts, so the bare URL is right there too.
-With no header, VS Code is also listed `list_resources` and `read_resource`, which kubed-mcp
-lists for every VS Code client.
+With no header, VS Code is also listed `list_resources` and `read_resource`: kubed-mcp takes
+every VS Code client to have resources off. Send `Kb-Resources: on` to list neither.
 
 ## Anything else
 
@@ -120,8 +120,8 @@ features it implements: add `?resources=off` if it cannot read resources,
 `?prompts=off` if it cannot use prompts, and neither if it can do both.
 
 If you are not sure, ask it for a tool list. A client that has both features sees
-no tools at all; one that has neither sees up to four, the resource pair once the
-server serves a skill, an agent or a prompt file.
+no tools at all, VS Code apart (above); one that has neither sees up to four, the
+resource pair once the server serves a skill, an agent or a prompt file.
 
 ## No MCP at all
 
