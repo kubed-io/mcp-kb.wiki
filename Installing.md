@@ -110,6 +110,8 @@ a different slice.
 ```
 
 VS Code reads resources and prompts, so the bare URL is right there too.
+With no header, VS Code is also listed `list_resources` and `read_resource`, which kubed-mcp
+lists for every VS Code client.
 
 ## Anything else
 

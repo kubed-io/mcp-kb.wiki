@@ -43,6 +43,7 @@ _Takes no arguments._
 
 | Annotation | Value |
 |---|---|
+| `title` | List resources |
 | `read_only_hint` | `true` |
 | `destructive_hint` | `false` |
 | `idempotent_hint` | `true` |
@@ -66,6 +67,7 @@ choice, not a refusal to run it.
 
 | Annotation | Value |
 |---|---|
+| `title` | Read a resource |
 | `read_only_hint` | `true` |
 | `destructive_hint` | `false` |
 | `idempotent_hint` | `true` |
