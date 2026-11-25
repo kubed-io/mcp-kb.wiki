@@ -171,12 +171,13 @@ network at all.
 
 `cache: live` keeps that copy and revalidates a file **as it is read** — one
 PROPFIND for its ETag, and a download only if the ETag moved. A file edited in
-Nextcloud is served with no refresh and no restart: a prompt or a library file
-on the next read, and a skill's or an agent's file **one request later**. A
-request that reads skills or agents revalidates every live skill and agent file
-its scope admits and re-reads a plugin whose files moved, but it still reads
-what it began with, and the request after it reads the edit — the skill's
-`_manifest`, its `skills/get` entry and the plugin's agents included. It needs a
+Nextcloud is served with no refresh and no restart: a library file on the next
+read, and a skill's, an agent's or a prompt's file **one request later**. A
+request that reads skills, agents or prompts revalidates every live skill,
+agent and prompt file its scope admits and re-reads a plugin whose files moved,
+but it still reads what it began with, and the request after it reads the edit
+— the skill's `_manifest`, its `skills/get` entry, and the plugin's agents and
+prompts included. It needs a
 WebDAV source; on git or a local directory it would be a dial that does nothing,
 and it is refused at load.
 

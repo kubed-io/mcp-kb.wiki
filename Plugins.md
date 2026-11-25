@@ -103,8 +103,9 @@ directory means to the client that publishes it. Each is a path, never a glob,
 as Claude Code reads it: `./cmds/[draft].md` is that one file, and
 `./stars/*.md` names nothing. A listed file in a dot folder is served, but a
 listed folder skips every hidden folder on its path, its own included, where
-Claude Code reads them. It may also be an object map that names each command and
-ships it as a file or inline — see [Prompts](Prompts#the-commands-map). `.` names the plugin root.
+Claude Code reads them. An object map is not served: it replaces the
+conventions and the plugin notes `commands object map is not served` — see
+[Prompts](Prompts#a-commands-object-map). `.` names the plugin root.
 
 Every path is meant to start with `./`. One that does not is served anyway and
 noted, where `claude plugin validate` would refuse it: this server serves rather
@@ -159,7 +160,7 @@ plugin's `notes` in [`/health`](Operations), and logged once, when it first
 appears:
 
 - a component path without `./`, or one that leaves the plugin root;
-- a `commands` map item that cannot be used, a listed `commands` file that is
+- a `commands` object map, which is not served, a listed `commands` file that is
   not in the plugin — `commands entry 'cmds/gone.md' is not in the plugin` —
   an `agents` item that is not a `.md` file, or one that is not in the
   plugin — `agents entry 'agents/gone.md' is not in the plugin`;
@@ -181,7 +182,8 @@ subdirectory. It is the ceiling for everything the plugin serves, and it is also
 what `${CLAUDE_PLUGIN_ROOT}` means in Claude Code — "resources shared between
 the plugin's skills".
 
-So it is what that placeholder becomes here, on every render:
+So it is what that placeholder becomes here, when the plugin layer's build is
+made:
 
 | Placeholder | Becomes | Where |
 |---|---|---|

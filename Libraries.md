@@ -18,6 +18,11 @@ libraries:
     tags: ["oncall,runbooks", lgtm]
 ```
 
+A library's `name` may be anything the pattern allows except `mcp-kb`, the
+server's own name: a prompt takes its library's name as a prefix, and the
+server's own would go without one. A config that names a library `mcp-kb` is
+refused at load.
+
 ## A library is a namespace, with its main plugin on top
 
 A library's **main plugin** is the first of its plugins named like the library;
@@ -211,9 +216,11 @@ plugin named like one of the main plugin's skills does, since its folder is that
 skill's address. Only one of the two could ever be read, so the later one in the
 library's order **fails in that library** and says what it collided with, under
 the library's `conflicts` in `/health`. A plugin kubed-mcp's plugin layer
-refuses is reported the same way, as `conflict: <reason>`: its skills and agents
-are not served in that library, while its prompts and library files still are. The earlier one
-serves unaffected, and the failed plugin serves normally in every other library
+refuses is reported the same way, as `conflict: <reason>`, and so is one whose
+prompt name a plugin earlier in the library already serves (`conflict: prompt
+<name> is already served by plugin <owner>`). Its skills, agents and prompts
+read as absent in that library and its counts leave them out, while its library
+files still serve. The earlier one serves unaffected, and the failed plugin serves normally in every other library
 it belongs to.
 
 Inside a single plugin the same clash is not a conflict: the first of two skills

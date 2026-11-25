@@ -90,8 +90,7 @@ Strongest signal first, because a duck check on the body alone would misread
 prose:
 
 1. **What the config says.** `dialect: mcp-kb | claude | copilot` on a plugin,
-   `auto` by default. An explicit answer always wins, except over an item of a
-   `commands` map, which is always a Claude Code command.
+   `auto` by default. An explicit answer always wins.
 2. **How the file was found and what it is called.** A file under `commands/`
    or `.claude/commands/` is Claude's, and so is one a manifest or a
    marketplace entry declared under `commands`, wherever in the tree it sits —
@@ -153,7 +152,9 @@ every older connection keeps the error.
 ## Placeholders this server resolves
 
 Two of Claude's placeholders are not client-side at all — they name *this
-server's* material — so they are resolved on every render, in every dialect:
+server's* material — so they are resolved in every dialect. They are resolved when the plugin
+layer's build is made, against the request's scope, rather than when a prompt is
+fetched:
 
 | In a body | Becomes |
 |---|---|
@@ -168,10 +169,17 @@ address its reader can actually read, and one citing
 prompt — a command is not a skill and has no directory of its own — so there it
 stays as written, like everything below.
 
-A plugin-qualified skill name is not a placeholder, but it is resolved on every
-render too: `drawio:drawio` in a prompt body becomes
-`skill://drawio/drawio/SKILL.md`. Names are rewritten in the body as written,
-before arguments are filled in, so an argument's value is never rewritten.
+A plugin-qualified skill name is not a placeholder, but it is resolved there
+too: `drawio:drawio` in a prompt body becomes
+`skill://drawio/drawio/SKILL.md`. Both are written into the body as it stands
+in the file, before arguments are filled in, so kb never rewrites an argument's
+value: `${CLAUDE_PLUGIN_ROOT}` typed as an argument comes back as typed. A
+gateway prefix, written over the whole rendered text, is the one change that
+reaches it.
+
+A prompt's description is served as its file wrote it. A gateway prefix such as
+`kb+` is written into the addresses in the rendered messages, not into the
+description.
 
 ## Placeholders no server can fill
 
@@ -204,31 +212,13 @@ worth trusting and a plugin of your own usually says `prompts: []`: a repository
 of skills also holds `prompts/` for its own development, and those are not yours
 to serve.
 
-### The `commands` map
+### A `commands` object map
 
-A `plugin.json` may write `commands` as an object map instead of a list, which
-is how a publisher names a command, or ships one with no file at all:
-
-```json
-{
-  "commands": {
-    "about": {"content": "Say what this plugin is for.", "description": "What it does"},
-    "brief": {"source": "./docs/brief.md", "argumentHint": "[topic]"}
-  }
-}
-```
-
-Each key is the prompt's name. `source` points at a file in the plugin and
-`content` is the body itself, and an item has exactly one of the two.
-`description` and `argumentHint` win over whatever the body's own frontmatter
-says, and `model` and `allowedTools` are dropped like every other client-only
-key. A map command is always read as a Claude Code command.
-
-A map replaces the conventions just as a list does. An item that cannot be used
-— not an object, both or neither of `source` and `content`, a `source` outside
-the plugin, a `content` that is not text — is dropped with a note under its
-plugin in [`/health`](Operations), and the rest of the map serves. A `source`
-that names no file is a `skipped` row instead.
+A `plugin.json` that writes `commands` as an object map, which names each
+command and may carry its body inline, is not served: no prompt comes from it.
+It still replaces the conventions, as any declared `commands` does, so the
+plugin's prompts are none, and its notes in [`/health`](Operations) say
+`commands object map is not served`. Ship the commands as files and list them.
 
 ## Naming
 
@@ -238,14 +228,12 @@ prompt was found:
 | Found | Name | In the `lib` library |
 |---|---|---|
 | under `commands/` or `.claude/commands/`, or a directory a `commands` declaration names | its folders below that directory, then its file stem | `commands/db/migrate.md` is `lib_db_migrate` |
-| as a key of a `commands` map | the key | `brief` is `lib_brief` |
 | anywhere else | its file stem | `prompts/sub/debug.md` is `lib_debug` |
 
 So `commands/a/x.md` and `commands/b/x.md` are two prompts, `lib_a_x` and
 `lib_b_x`. Under `prompts/` a folder is only for tidiness, so two files with one
 stem there are one name: the first by path serves, and the second is skipped
-with its reason under its plugin's `skipped`. The same goes for a map key that a
-file already has.
+with its reason under its plugin's `skipped`.
 
 `prompts/debug.md` in a plugin the `grafana` library serves is `grafana_debug`.
 `investigate.prompt.md` is `investigate` — the `.prompt` marks the file, it is
@@ -286,11 +274,20 @@ it applies to the prompts.
 
 ## A live prompt
 
-A prompt from a `cache: live` source has its **body** re-read from disk each time
-it is rendered, so an edit in Nextcloud lands on the next use. Its **arguments**
-do not: those are what the harvest recorded, so declaring a new one still needs a
-refresh. A file that has become unreadable falls back to the body last
-harvested — the same rule the rest of live mode follows.
+A prompt file from a `cache: live` source is checked along with its plugin's
+skill and agent files, on each request whose scope admits the plugin. When one
+has moved, the plugin is re-read and the prompt as edited is served from the
+**next** request, with its arguments, defaults and dialect following the edit:
+no refresh is needed. Every prompt file the plugin's globs, manifest or
+convention selected at the last refresh is watched, served or not, so one that
+was skipped as broken serves from the request after it is fixed. A prompt file
+added to a live plugin appears at the next refresh.
+
+An edit that leaves the file no longer a prompt — unreadable, no frontmatter,
+YAML that does not parse, a placeholder that is not a declared argument, or a
+required argument with a default — is refused. The plugin keeps its last good
+build, skills and agents included, and the log carries one warning. It tries
+again when a file of the plugin changes.
 
 ---
 

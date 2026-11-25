@@ -80,7 +80,7 @@ specifically:
   nothing else, so a bare URL makes this server look empty. Put `?resources=off`
   *and* `?prompts=off` on it and the mirror tools appear: `list_prompts` and
   `get_prompt` always, and `list_resources` and `read_resource` once the server
-  serves a plugin with a skill or an agent.
+  serves a plugin with a skill, an agent or a prompt file.
 - **The connection config is where a scope belongs.** Attach a **Header Auth**
   credential to the node and set `Kb-Library` (or `Kb-Category`,
   `Kb-Tag`) in it. A header beats the URL, so a credential is the one
@@ -119,7 +119,7 @@ features it implements: add `?resources=off` if it cannot read resources,
 
 If you are not sure, ask it for a tool list. A client that has both features sees
 no tools at all; one that has neither sees up to four, the resource pair once the
-server serves a skill or an agent.
+server serves a skill, an agent or a prompt file.
 
 ## No MCP at all
 

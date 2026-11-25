@@ -128,7 +128,9 @@ The three lists have three states, and the table can only show two of them. A
 manifest and the entry declare. A list that is **absent** falls through: to the
 conventions and the plugin's own `plugin.json`, merged as
 [Plugins](Plugins#how-they-merge) says. An **empty** list is an answer too —
-serve none of that kind, and for `skills: []` no agent either.
+serve none of that kind, and for `skills: []` no agent or prompt either: a
+plugin with no skills is never added to the server's plugin layer, which serves
+both.
 
 So `prompts: []` is how a repository of skills stops offering the `prompts/`
 directory it keeps for its own development, and leaving `prompts` out entirely
@@ -149,6 +151,13 @@ A library that selects nothing at all — no `source`, no `plugins`, no
 `pluginSelector` — is refused for the same reason: it is a name with nothing
 behind it, and a config that serves nothing should say so at boot rather than at
 the first read.
+
+## A library cannot be named `mcp-kb`
+
+A library's `name` must be unique and match the pattern above, and it may not be
+`mcp-kb`, which is the server's own name. A prompt's name is prefixed by its
+library, and a prompt of a library named like the server would go without that
+prefix, so the config is refused at load.
 
 ---
 
