@@ -33,13 +33,14 @@ set and no way to override it.
 
 ## Config
 
-The whole config file: the sources, the plugins under them, the libraries.
+The whole config file: the sources, the plugins under them, the libraries, and the process's telemetry.
 
-| Field | Type | Required | Default |
-|---|---|---|---|
-| `sources` | list of [SourceConfig](#sourceconfig) | no | — |
-| `plugins` | list of [PluginConfig](#pluginconfig) | no | — |
-| `libraries` | list of [LibraryConfig](#libraryconfig) | no | — |
+| Field | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `sources` | list of [SourceConfig](#sourceconfig) | no | — |  |
+| `plugins` | list of [PluginConfig](#pluginconfig) | no | — |  |
+| `libraries` | list of [LibraryConfig](#libraryconfig) | no | — |  |
+| `telemetry` | [TelemetrySettings](#telemetrysettings) | no | — | What the process reports: kubed-mcp's profiles, traces and metrics. Absent, every signal is off. |
 
 ## SourceConfig
 
@@ -119,6 +120,20 @@ A secret named by the environment variable that holds it.
 | Field | Type | Required | Default |
 |---|---|---|---|
 | `env` | string | **yes** | — |
+
+## TelemetrySettings
+
+A `telemetry` section a server's config can embed.
+
+`profiles` is the address of the Pyroscope server. Setting it turns profiles on; there is no separate enabled flag. `profile_cpu` and `profile_memory` choose which profiles are sent. `otel` turns OpenTelemetry on, configured by the standard `OTEL_*` variables. `tags` are labels added to every profile and resource attributes on every trace and metric. An unknown key is an error, so a typo stops the boot; a server's own section may subclass it to add keys.
+
+| Field | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `profiles` | string | no | — | Pyroscope server address; setting it turns profiles on. |
+| `profile_cpu` | boolean | no | `true` | Sample CPU while profiles are on. |
+| `profile_memory` | boolean | no | `true` | Sample allocations while profiles are on. |
+| `otel` | boolean | no | `false` | Run OpenTelemetry, configured by the standard OTEL_* variables. |
+| `tags` | object of string | no | — | Labels on every profile, and resource attributes on every trace and metric. |
 
 ## Omitting `skills`, `prompts` or `files` is not the same as emptying it
 
