@@ -174,6 +174,33 @@ A library's `name` must be unique and match the pattern above, and it may not be
 library, and a prompt of a library named like the server would go without that
 prefix, so the config is refused at load.
 
+## `telemetry` is what the process reports, not what it serves
+
+Without the section, every signal is off. With it, the server can send
+profiles to Pyroscope and OpenTelemetry traces and metrics:
+
+```yaml
+telemetry:
+  profiles: http://pyroscope.example.com:4040
+  otel: true
+  tags: {team: platform}
+```
+
+Setting `profiles` turns profiles on, and `otel: true` turns on traces and
+metrics. The service name is `OTEL_SERVICE_NAME`, else `mcp-kb`. The standard
+`OTEL_*` variables configure OpenTelemetry, and `POD_NAME` and `POD_NAMESPACE`,
+set from the downward API, label profiles by pod; the config's `tags` win over
+them. Metrics are pushed over OTLP, or scraped from the exporter's own port
+with `OTEL_METRICS_EXPORTER=prometheus`. The server adds no metrics route.
+
+A `profiles` address with `user:token@` in it is refused, as a source URL is.
+Signals start once, when the server starts. Editing the section costs no
+refetch, since it changes nothing that is served.
+
+The image has the packages. A pip install needs `kubed-mcp-kb[telemetry]`;
+without it, each signal that is on logs one warning naming
+`kubed-mcp[telemetry]`, and the server serves without that signal.
+
 ---
 
 [Home](Home) · [Installing](Installing) · [Deployment](Deployment) · [Sources](Sources) · [Plugins](Plugins)
