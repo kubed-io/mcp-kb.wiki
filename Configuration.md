@@ -57,7 +57,7 @@ A named backend: where bytes come from and how to log in, declared once.
 
 A folder of skills and prompts: a path under a source, plus its metadata.
 
-The metadata fields are Claude's marketplace-entry fields, so a plugin declared here and one read out of a `marketplace.json` carry the same shape and a selector cannot tell them apart. The glob lists are this server's own: omitted, a kind is the conventions and the plugin's own `plugin.json` and entry, merged per kind as Claude Code merges them.
+The metadata fields are Claude's marketplace-entry fields, so a plugin declared here and one read out of a `marketplace.json` carry the same shape and a selector cannot tell them apart. `prompts` and `files` are this server's own glob lists: omitted, a kind is the conventions and the plugin's own `plugin.json` and entry, merged per kind as Claude Code merges them. `skills` lists folders, added to `skills/` as Claude Code adds a manifest's.
 
 | Field | Type | Required | Default | Notes |
 |---|---|---|---|---|
@@ -68,7 +68,7 @@ The metadata fields are Claude's marketplace-entry fields, so a plugin declared 
 | `keywords` | list of string | no | — |  |
 | `version` | string | no | — |  |
 | `source` | string | **yes** | — |  |
-| `skills` | list of string | no | — |  |
+| `skills` | list of string | no | — | Folders, not globs: each is a skill, or holds skills one level down, and adds to the skills/ folder every plugin is read from. [] serves no skill. |
 | `prompts` | list of string | no | — |  |
 | `files` | list of string | no | — |  |
 | `dialect` | string | no | `auto` | one of `auto`, `mcp-kb`, `claude`, `copilot` |
