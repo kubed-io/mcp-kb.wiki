@@ -22,13 +22,13 @@ skill://<library>/_files.md                   files outside every skill
 skill://<library>/<path>                      one of those
 ```
 
-`<folder>` is the skill's directory below its **plugin root** — with
-`skills/`, `.github/skills/`, `.claude/skills/` or `.agents/skills/` stripped
-when the skill sits under one. It is empty when the skill sits directly in that
-root, and several segments when it does not. It mirrors the disk layout exactly,
-which is what keeps a sibling reference inside a `SKILL.md` —
-`../other/SKILL.md` — resolving to the sibling's real address rather than to
-something this server invented.
+`<folder>` is the skill's **plugin**: empty for the library's main plugin, and
+the plugin's name for every other. A library's main plugin is the first of its
+plugins named like the library; failing that, the only entry of a marketplace
+that publishes exactly one; otherwise the library has none. It never comes from
+where the skill sits inside its plugin, so every skill of one plugin shares a
+folder, which is what keeps a sibling reference inside a `SKILL.md` —
+`../other/SKILL.md` — resolving to the sibling's real address.
 
 `<library>` is the **library** name, which the config declares; the plugins one
 library serves share its namespace. A skill is always addressed library-first,
@@ -55,8 +55,9 @@ exactly as written; it is never a shorthand for something shorter.
 The server resolves `.` and `..` in a skill URI itself, so a relative reference
 works whether or not the client normalises it:
 `skill://grafana/grafana-lgtm/loki/../tempo/SKILL.md` is tempo's instructions.
-A `..` past the library's root is dropped, as it is in any URI — the library is
-the first thing in the address, and no number of `..` reaches another one.
+A read whose `..` climbs past the root reads as nothing, and
+`resources/directory/read` drops a `..` at the library instead, so no address
+climbs out of the tree.
 
 ## Read down, not across
 
@@ -72,10 +73,9 @@ read skill://grafana/grafana-lgtm/loki/SKILL.md → the instructions to follow
 ```
 
 An index lists only what is **directly** under it. The library's is one line per
-top-level folder — its `_index.md` and how many skills are below it — then the
-skills that sit in no folder, then `_files.md` when the library ships library
-files. A folder's index does the same one level down, so a folder that holds
-only folders still has one. Fifty skills in seven folders is seven lines, not
+folder — its `_index.md` and how many skills are in it — then the main plugin's
+skills, then `_files.md` when the library ships library files. A folder's index
+lists its plugin's skills. Fifty skills in seven folders is seven lines, not
 fifty descriptions:
 
 ```
@@ -97,8 +97,14 @@ model was going to narrow down anyway.
 
 ## What makes a skill
 
-A directory holding a `SKILL.md` that a plugin's `skills` globs select — see
-[Plugins](Plugins). Its frontmatter names it:
+A folder holding a `SKILL.md`, found as Claude Code finds one: each folder
+directly in the plugin's `skills/`, then each folder the plugin declares — its
+`plugin.json`'s `skills`, its marketplace entry's, then a declared plugin's own
+`skills:` — which is a skill itself when it holds a `SKILL.md`, and otherwise
+holds skills one level down. The first to reach a folder claims it. A folder
+named `.…`, or one that is a symlink, is never a skill, and nothing deeper is
+found: `skills/g/b/SKILL.md` is a skill only when `skills/g` or `skills/g/b` is
+declared. See [Plugins](Plugins). Its frontmatter names it:
 
 ```markdown
 ---
@@ -117,36 +123,37 @@ directory name when the frontmatter has none. It has to keep the
 lowercase letters, digits and hyphens, no hyphen first, last or doubled — and
 equal the name of the directory it sits in. A skill that breaks either is not
 served: it would mint an address that does not resolve, or a
-`../<dir>/SKILL.md` reference to it would not. Neither is two skills of one
-plugin at the same address, as a tree that reaches one skill through both
-`skills/` and a symlinked `.claude/skills/` has; the first found serves. Each
+`../<dir>/SKILL.md` reference to it would not. Neither is a skill whose address
+one the plugin found earlier already has; the first found serves. Each
 one left out is listed, with the reason, under that plugin's `skipped` in
 [`/health`](Operations).
 
 A served skill also passes the [Agent Skills](https://agentskills.io/specification)
 checks FastMCP applies: frontmatter that is strict YAML (no aliases or
-duplicate keys) with a `name` and a `description` of 1–1024 characters, at most
-512 files and 16 MiB. One that fails is not served at all — no file of it
-reads, and nothing lists it — and the server log says why. The same goes for a
-skill that fails only under one gateway prefix, or a live skill edited upstream
-into one that fails: under that scope and prefix it is gone from every listing,
-index and rewritten name until it builds again.
+duplicate keys) with a `name` and a `description` of 1–1024 characters, no
+symlink, at most 512 files and 16 MiB. It holds no hidden file or folder either,
+at any depth: FastMCP serves a skill's folder whole, so until kubed-mcp skips
+dot files, one `.gitkeep` under `assets/` keeps the whole skill from being
+served. One that fails is not served at all — no file of it reads, and no index,
+listing or rewritten name points at it — and the server log says why, once. A
+live skill edited upstream into one that fails goes the same way until it
+builds again. A skill that fails only under one gateway prefix — one that takes
+its description past 1024 characters — does not read under that prefix, though
+kb's indexes under it still name it.
 
 `description` is the index row — it is the whole basis on which an agent
 decides whether to read the skill, so it is worth the sentence.
 
-**A folder is the directory a skill sits in, below its plugin's skill root.**
-`skills/grafana-lgtm/loki/SKILL.md` is the `loki` skill in the `grafana-lgtm`
-folder, addressed `skill://grafana/grafana-lgtm/loki/SKILL.md`; `skills/loki/`
-is the `loki` skill in no folder at all, addressed
-`skill://grafana/loki/SKILL.md`.
+**A folder is a plugin, not a directory.** The grafana library has no main
+plugin, so its `grafana-lgtm` plugin's `loki` skill is addressed
+`skill://grafana/grafana-lgtm/loki/SKILL.md`. In a library whose main plugin
+ships a `loki` skill, that one is `skill://<library>/loki/SKILL.md`. A plugin
+named like one of the main plugin's skills would put its skills inside that
+skill, so it is a conflict, and the later of the two serves nothing in that
+library — see [Libraries](Libraries#when-two-plugins-want-one-address).
 
-**A skill inside another skill's directory is the enclosing skill's files.**
-The enclosing skill is served, and the nested one's `SKILL.md` and files are
-among its supporting files, read at their address under it — its `_manifest`
-lists them. The nested skill is not served as a skill of its own: no index line,
-no listing row, no `skills/list` entry. A skill server built on FastMCP has no
-room for one skill inside another, and the log says which one was left out.
+**A `SKILL.md` below a skill's folder that nothing declares is one of that
+skill's files**, read at its address under it and listed in its `_manifest`.
 
 ## Directories serve nothing
 
@@ -189,7 +196,7 @@ read skill://grafana/grafana-lgtm/loki/_manifest
 
 ```json
 {
-  "skill": "grafana/grafana-lgtm/loki",
+  "skill": "loki",
   "files": [
     {"path": "SKILL.md", "size": 2310, "hash": "sha256:…"},
     {"path": "references/logql.md", "size": 8142, "hash": "sha256:…"}
@@ -199,8 +206,8 @@ read skill://grafana/grafana-lgtm/loki/_manifest
 
 Path, size and hash for every file a read of the skill serves, which is the
 shape the ecosystem already reads — a client syncing a skill to disk needs all
-three. Size and hash describe the bytes a read returns, placeholders and names
-already resolved, so they match the skill's `skills/get` entry and a client can
+three. `skill` is the skill's `name`. Size and hash describe the bytes a read
+returns, placeholders, names and any gateway prefix already applied, so they match the skill's `skills/get` entry and a client can
 verify every file. Then read one by its path under the same skill URI:
 
 ```
@@ -211,12 +218,10 @@ read skill://grafana/grafana-lgtm/loki/references/logql.md
 nothing is prefetched; that is the whole point of the manifest being a separate
 read. Fetch a reference when you are about to use it.
 
-The manifest applies the same rules the harvest does, so what it advertises is
-what the skill actually ships, and a read refuses what it leaves out: nothing
-whose path has a segment starting with a dot — a `.env`, a swap file, a `.git/`
-— except the three directories agent tooling conventionally lives in,
-`.github/`, `.claude/` and `.agents/`, which are kept at any depth. A symlink
-is never listed, and a read follows one only while it stays inside the skill.
+The manifest lists every file of the skill, and a served skill has nothing to
+leave out: one holding a hidden file or folder — a `.env`, a swap file, a
+`.git/`, a `.gitkeep`, a `.github/` — or a symlink is not served at all (see
+[above](#what-makes-a-skill)).
 
 ## `_files.md` — what a library ships outside its skills
 
@@ -305,11 +310,17 @@ that plugin's to skip.
 
 ## Media types
 
-A read returns `text/markdown` unless the path says otherwise — `_manifest` and
-`_index.json` are `application/json`, and anything with a known extension gets
-its own type. Every file comes back as text.
-Defaulting to markdown rather than `application/octet-stream` matters: a client
-told "octets" may decline to show a file it could perfectly well read.
+A skill's `_manifest` and every `_index.json` are `application/json`. A skill's
+other files take the plugin layer's type for their extension (`.md` is
+`text/markdown`), else the type guessed from it, else
+`application/octet-stream`. One that is text and UTF-8 comes back as text, with
+LF line endings; any other, a file with no extension included, comes back as a
+blob of its bytes.
+
+Everything else — an index, `_files.md`, a library file, a fallback — is
+`text/markdown` unless its extension says otherwise, and comes back as text.
+Defaulting to markdown there rather than `application/octet-stream` matters: a
+client told "octets" may decline to show a file it could perfectly well read.
 
 ---
 

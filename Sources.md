@@ -151,7 +151,10 @@ an edit to one shows after the next refresh or `POST /reindex`; a prompt or a
 library file is read off disk on every request.
 
 A symlink is followed when it lands inside the root and ignored when it escapes
-— which is what makes a Kubernetes ConfigMap mount, all symlinks, servable. The
+— which is what makes a Kubernetes ConfigMap mount, all symlinks, servable. A
+skill's own folder holds none: a skill holding a link is
+[not served](Skills#what-makes-a-skill), so a mounted skill sits in a real
+folder behind the link. The
 path a client sees is the one the config asked for, not the `..<timestamp>/`
 directory a mount resolves to.
 
@@ -168,7 +171,12 @@ network at all.
 
 `cache: live` keeps that copy and revalidates a file **as it is read** — one
 PROPFIND for its ETag, and a download only if the ETag moved. A file edited in
-Nextcloud is served on the next read, with no refresh and no restart. It needs a
+Nextcloud is served with no refresh and no restart: a prompt or a library file
+on the next read, and a skill's or an agent's file **one request later**. A
+request that reads skills or agents revalidates every live skill and agent file
+its scope admits and re-reads a plugin whose files moved, but it still reads
+what it began with, and the request after it reads the edit — the skill's
+`_manifest`, its `skills/get` entry and the plugin's agents included. It needs a
 WebDAV source; on git or a local directory it would be a dial that does nothing,
 and it is refused at load.
 

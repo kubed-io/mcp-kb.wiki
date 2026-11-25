@@ -85,7 +85,11 @@ deployment rather than from a remote, mount them somewhere and declare a plugin
 at `file:///that/path`. A ConfigMap mount is **entirely symlinks** — every key
 is `key → ..data/key → ..<timestamp>/key` — and that is fine: a `file://` plugin
 follows a link that lands inside its own root, and the path a client sees is the
-one the config asked for, not the timestamped directory behind it.
+one the config asked for, not the timestamped directory behind it. A skill's own
+folder is the exception: a skill holding a link, or a hidden file such as
+`..data`, is [not served](Skills#what-makes-a-skill). Mount skills with `items`
+paths (`skills/<name>/SKILL.md`), so `skills` is the one link and each skill's
+folder is a real directory behind it.
 
 ```yaml
 plugins:

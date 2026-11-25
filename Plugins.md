@@ -48,27 +48,30 @@ libraries they end up in — which is what makes a seven-entry catalogue cheap.
 
 ## What a plugin serves
 
-`skills`, `prompts` and `files` are glob lists relative to the plugin root, and
-each has three states:
+`prompts` and `files` are glob lists relative to the plugin root. `skills` is a
+list of **folders**, found as Claude Code finds them: each is a skill itself when
+it holds a `SKILL.md`, and otherwise holds skills one level down. It is never a
+glob — an item holding `*`, `?` or `[` is refused when the config loads, with
+`skills item '<item>' is a folder, not a glob`. Each key has three states:
 
-| The key | Means |
-|---|---|
-| absent | the conventions and the plugin's `plugin.json`, merged as [below](#how-they-merge) |
-| a list | exactly this, instead of the conventions |
-| `[]` | serve none of this kind |
+| The key | `prompts`, `files` | `skills` |
+|---|---|---|
+| absent | the conventions and the plugin's `plugin.json`, merged as [below](#how-they-merge) | each folder in `skills/`, then the manifest's and the entry's folders |
+| a list | exactly these patterns, instead of the conventions | these folders as well, after the manifest's and the entry's |
+| `[]` | serve none of this kind | serve no skill, and no agent either |
 
 The conventions, when nothing says otherwise:
 
 | Kind | Conventions | Served as |
 |---|---|---|
-| `skills` | `skills/**/SKILL.md`, `.github/skills/*/SKILL.md`, `.claude/skills/*/SKILL.md`, `.agents/skills/*/SKILL.md` | [skills](Skills) |
+| `skills` | each folder directly in `skills/` holding a `SKILL.md` | [skills](Skills) |
 | `prompts` | `prompts/**/*.md`, `.github/prompts/*.prompt.md`, `commands/**/*.md` | [prompts](Prompts) |
 | `files` | none — library files are opt-in | `skill://<library>/<path>` |
 
-A skills glob may name the `SKILL.md`, the skill's directory, or a directory of
-directories; a matched directory contributes every skill beneath it. A pattern
-whose last component is `**` is normalised to `**/*`, because before Python 3.13
-a trailing `**` matches directories only and would silently serve nothing.
+Nothing deeper is a skill: `skills/g/b/SKILL.md` is one only when `skills/g` or
+`skills/g/b` is declared. A `prompts` or `files` pattern whose last component is
+`**` is normalised to `**/*`, because before Python 3.13 a trailing `**` matches
+directories only and would silently serve nothing.
 
 `prompts: []` is the one to remember. A repository of skills usually also keeps
 `prompts/` for its own development, and those are not yours to serve.
@@ -117,13 +120,13 @@ Two things say what a plugin serves: its `plugin.json`, and either your config,
 for a plugin you declare, or its entry in `marketplace.json`, for a plugin out
 of a marketplace. Per kind, the first rule that applies decides.
 
-**Skills.** Your own `skills:` is exactly what it serves. Otherwise a manifest's
-`skills` *add* to the conventions rather than replacing them, and an entry's add
-after those, so a kit that keeps one skill outside `skills/` lists that one and
-still serves the rest. The exception is an entry whose `source` is the
-marketplace's own root and that lists `skills`, as each of Grafana's seven does:
-its `skills`, with the manifest's, are all it serves, since the conventions over the whole repository
-would hand every entry every skill.
+**Skills.** Every source of folders *adds*: `skills/` first, then the
+manifest's `skills`, then the entry's, then your own `skills:`, and the first to
+reach a folder claims it. So a kit that keeps one skill outside `skills/` lists
+that one and still serves the rest. Only `skills: []` takes them away. An entry
+whose `source` is the marketplace's own root and that lists `skills`, as each of
+Grafana's seven does, is read the same way: `skills/` holds no skill of its own
+there, so its folders are what it serves.
 
 **Commands.** Your own `prompts:` is exactly what it serves. Otherwise a
 `commands` in the manifest or the entry *replaces* the conventions: the
@@ -135,9 +138,9 @@ replaces the `agents/` folder, the manifest's then the entry's, and an `agents/`
 folder left unread that way is noted. A plugin you declare bare, with no
 `plugin.json`, has no agents at all. See [Agents](#agents-experimental).
 
-Your own `skills:` or `prompts:` wins over the manifest, per kind. Declaring
-`skills:` and leaving `prompts` out is a plugin whose skills you chose and whose
-commands its author did.
+Your own `prompts:` wins over the manifest; your own `skills:` adds to it.
+Declaring `skills:` and leaving `prompts` out is a plugin whose extra skills you
+chose and whose commands its author did.
 
 ### `strict`
 
@@ -215,9 +218,10 @@ A Claude Code plugin can ship subagents: markdown files whose frontmatter names
 one and says when to use it, with the agent's system prompt as the body. kb
 serves them through the draft MCP Agent Discovery extension
 (`io.modelcontextprotocol/agents`, agents-wg proposal 0000 at `137d88b`), as
-`agents/list` and `agents/get`. **The extension is experimental**, and kb
-follows that draft as written. It serves definitions only: the host builds and
-runs the agent.
+`agents/list` and `agents/get`, through kubed-mcp's plugin layer, the same one
+that serves its skills. **The extension is experimental**, and kb follows that
+draft as written. It serves definitions only: the host builds and runs the
+agent.
 
 A client that never calls either method sees exactly the server it saw before.
 Agents add no resource row, no tool, no prompt and no line of the server
@@ -243,7 +247,11 @@ Read ${CLAUDE_PLUGIN_ROOT}/skills/drawio/SKILL.md before the first drawio call.
 The frontmatter needs a `name` and a `description`, and it has to be something
 JSON can carry. A file that breaks that, does not parse, is not UTF-8 or cannot
 be read is a `skipped` row under its plugin in [`/health`](Operations), with the
-reason; it never costs the plugin anything else.
+reason; it never costs the plugin anything else. The plugin layer reads each
+file again, and differs in three ways: a file with no `name` is served under its
+file's stem, though `/health` still lists it as skipped; a `description` of
+whitespace alone, or a `:` in a name, is not served; and the server logs either
+once.
 
 ### Names
 
@@ -283,21 +291,24 @@ one page, and a `cursor` is refused.
 | Field | Is |
 |---|---|
 | `agent` | the name |
-| `instructions` | the body, with `<plugin>:<skill>` names and `${CLAUDE_PLUGIN_ROOT}` rendered as a [prompt's](#the-plugin-root) is and every other `${…}` left as written; left out when the body is blank |
-| `modelRoutingHint` | from `model`, by family, alias or full id: `opus` is `{"role": "large", "vision": false}`, `sonnet` `medium`, `haiku` `small`; left out for `inherit`, no `model`, or anything else |
+| `instructions` | the body, with `<plugin>:<skill>` names and `${CLAUDE_PLUGIN_ROOT}` rendered as a [prompt's](#the-plugin-root) is and every other `${…}` left as written, trimmed; left out when the body is blank |
+| `modelRoutingHint` | from `model`, by family, alias or full id: `opus` is `{"role": "large", "vision": false}`, `sonnet` `medium`, `haiku` `small`, the first of them among `model`'s words of letters and digits (so `opus4` names none); left out for `inherit`, no `model`, or anything else |
 | `tools` | `[]`, always |
-| `_meta["io.kubed.mcp-kb/agent"]` | its `plugin` id, `library`, `path` below the plugin root, `frontmatter` verbatim, `servers`, and `skills`: the frontmatter's `skills` resolved to addresses |
+| `_meta["io.kubed.mcp-kb/agent"]` | kb's: its `plugin` id, `library`, `path` below the plugin root, `frontmatter` verbatim, `servers`, and `skills`: the frontmatter's `skills` resolved to addresses among the agent's own plugin's skills |
+| `_meta["io.kubed/agent"]` | the plugin layer's: `frontmatter`, and `skills` as the `SKILL.md` URIs of the agent's own plugin's skills it names |
 
 Both answers carry `resultType: "complete"`, `ttlMs: 0` and
 `cacheScope: "private"`. A name that does not exist and one outside the
 caller's scope fail alike: `-32602`, `Agent not found`,
 `data: {"reason": "agent_not_found"}`.
 
-On a `cache: live` source, `agents/get` revalidates and re-reads the file. When
-that read fails or the edit does not parse, it serves the copy the last build
-parsed, not the last re-read that worked: a re-read is never kept. The name
-stays the one the last build gave it until the next refresh, and `agents/list`
-answers from that build.
+On a `cache: live` source, every request that reads skills or agents under a
+scope admitting the plugin revalidates its agent files. An edit is served by
+`agents/list` and `agents/get` alike **from the next request on**: the request
+that found it still reads what it began with. An edit of the frontmatter `name`
+serves the agent under its new name without a refresh, and a later plugin's
+agent it now clashes with is renamed. An edit that no longer parses takes the
+agent away until it parses again.
 
 ### kb never runs a plugin's MCP servers
 
@@ -307,13 +318,18 @@ An agent's tools mostly belong to the MCP servers its plugin declares, in a
 or forwards one. That is why `tools` is empty: the extension allows only tools
 from kb's own `tools/list`, and these belong to other servers.
 
-### Agent files are not resources
+### Agent files are not `skill://` files
 
-An agent is served by the extension alone. The plugin-root fallback
-[above](#the-plugin-root) never reads a Claude-format plugin's `agents/` folder
-or a file its `agents` lists, so `skill://kit/agents/diagrammer.md` is not
-found. A `files:` glob you write that names one still serves it, as a library
-file: the config is your word.
+An agent's file reads at `agents://<namespace>/<path>`, its plugin's namespace
+in the library and its path below `agents/`, as the plugin layer builds it. A
+file from a listed folder sits below that folder, a listed file outside both
+below the plugin root, and a renamed agent at
+`agents://<namespace>/<name>@<plugin>.md`. It
+is unlisted, and held to the caller's scope as `agents/get` is. The plugin-root
+fallback [above](#the-plugin-root) never reads a Claude-format plugin's
+`agents/` folder or a file its `agents` lists, so
+`skill://kit/agents/diagrammer.md` is not found. A `files:` glob you write that
+names one still serves it, as a library file: the config is your word.
 
 `/health` counts `agents` at the top, under each plugin and under each library.
 

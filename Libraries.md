@@ -18,6 +18,20 @@ libraries:
     tags: ["oncall,runbooks", lgtm]
 ```
 
+## A library is a namespace, with its main plugin on top
+
+A library's **main plugin** is the first of its plugins named like the library;
+failing that, the only entry of a marketplace that publishes exactly one, its
+skipped entries counted; otherwise the library has none. It is decided from the
+config, never from what a client's scope admits, so a scope never moves an
+address.
+
+The main plugin's skills sit at `skill://<library>/<name>/…`, and every other
+plugin's at `skill://<library>/<plugin name>/<name>/…`: a plugin is a
+[folder](Skills#the-grammar) of the library. A plugin in two libraries has a
+folder in each. The grafana library above has no main plugin, so each of its
+seven entries is a folder, `skill://grafana/grafana-lgtm/…` among them.
+
 ## What a library tells a client
 
 A client's instructions are built from the libraries its [scope](Scoping#what-a-client-sees-when-it-connects)
@@ -123,11 +137,11 @@ Every entry becomes a plugin with the entry's own name, description, category,
 tags and version, and an id of **`<entry>@<library>`** — so two catalogues may
 publish a `testing` and both are reachable. A `version` in the plugin's own
 `plugin.json` beats the entry's, as in Claude Code. An entry's `skills`, `commands`
-and `agents` append to what the plugin's own `plugin.json` lists, if it has one,
-with one exception: an entry at the marketplace's own root that lists `skills`
-serves those skills and the manifest's, not the conventions. That is how
-Grafana's seven plugins arrive already split and how its repository's `template`
-skill stays out without a glob written here — see
+and `agents` append to what the plugin's own `plugin.json` lists, if it has one.
+Skills are found as Claude Code finds them, so Grafana's seven entries, all at
+the marketplace's root and each listing its own folders, arrive already split,
+and its repository's `template` skill, which no entry lists and which is not in
+`skills/`, stays out without anything written here — see
 [Plugins](Plugins#how-they-merge).
 
 Where an entry's `source` may point:
@@ -192,9 +206,13 @@ what its publisher published.
 ## When two plugins want one address
 
 Two plugins in one library can mint the same skill URI, the same library-level
-file URI or the same prompt name. Only one of the two could ever be read, so the
-later one in the library's order **fails in that library** and says what it
-collided with, under the library's `conflicts` in `/health`. The earlier one
+file URI or the same prompt name, or one can put a skill inside another's — as a
+plugin named like one of the main plugin's skills does, since its folder is that
+skill's address. Only one of the two could ever be read, so the later one in the
+library's order **fails in that library** and says what it collided with, under
+the library's `conflicts` in `/health`. A plugin kubed-mcp's plugin layer
+refuses is reported the same way, as `conflict: <reason>`: its skills and agents
+are not served in that library, while its prompts and library files still are. The earlier one
 serves unaffected, and the failed plugin serves normally in every other library
 it belongs to.
 

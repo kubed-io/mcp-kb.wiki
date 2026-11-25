@@ -184,7 +184,7 @@ put anything a library needs to add in its `notes`.
 | Mode | Footer |
 |---|---|
 | Resources (default) | `Read a listed skill at skill://<library>/<path>/SKILL.md; read its _manifest in place of SKILL.md for the other files it ships.` (with a prefix, `kb+skill://<library>/<path>/SKILL.md`) |
-| Tools (`?resources=off`, `X-MCP-Resources: off`) | `Read these with read_resource.` |
+| Tools (`?resources=off`, `Kb-Resources: off`) | `Read these with read_resource.` |
 
 A session keeps the text it was given; a reconnect picks up a new one. Claude
 Code cuts server instructions at 4,096 characters
@@ -203,8 +203,10 @@ are still accepted as aliases:
 | Tag | `Kb-Tag` | `tag` | `X-Skill-Tags` | `tags` |
 | Listing | `Kb-Listing` | `listing` | `X-Skill-Listing` | `skills` |
 | Resource prefix | `Kb-Resource-Prefix` | `prefix` | `X-MCP-Resource-Prefix` | — |
+| Resources | `Kb-Resources` | `resources` | `X-MCP-Resources` | — |
+| Prompts | `Kb-Prompts` | `prompts` | `X-MCP-Prompts` | — |
 
-`X-MCP-Resources` and `X-MCP-Prompts` are unchanged. When a setting is sent more
+When a setting is sent more
 than one way, the order is: the `Kb-` header, then the old header, then the new
 parameter, then the old parameter. A client that sends both a new and an old
 header gets the new one. An empty value counts as not sent, so `Kb-Category: ""`
@@ -232,8 +234,8 @@ another library's contents from the shape of an error.
 
 ## What it reaches
 
-Everything. Resources, prompts, `skills/*`, `agents/*` and all four mirror
-tools go through the same scope on every listing and every read — there is no
+Everything. Resources, prompts, `skills/*`, `agents/*` and the mirror tools,
+up to four, go through the same scope on every listing and every read — there is no
 method in the catalogue that can be called without deciding about it, which is
 what keeps a second code path from quietly forgetting.
 

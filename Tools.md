@@ -17,10 +17,10 @@ http://mcp-kb.flow.svc.cluster.local:8000/mcp?resources=off&prompts=off
 
 | Tool | Mirrors | Shown by | or by header |
 |---|---|---|---|
-| [`list_resources`](#list_resources) | Resource mirror | `?resources=off` | `X-MCP-Resources: off` |
-| [`read_resource`](#read_resource) | Resource mirror | `?resources=off` | `X-MCP-Resources: off` |
-| [`list_prompts`](#list_prompts) | Prompt mirror | `?prompts=off` | `X-MCP-Prompts: off` |
-| [`get_prompt`](#get_prompt) | Prompt mirror | `?prompts=off` | `X-MCP-Prompts: off` |
+| [`list_resources`](#list_resources) | Resource mirror | `?resources=off` | `Kb-Resources: off` |
+| [`read_resource`](#read_resource) | Resource mirror | `?resources=off` | `Kb-Resources: off` |
+| [`list_prompts`](#list_prompts) | Prompt mirror | `?prompts=off` | `Kb-Prompts: off` |
+| [`get_prompt`](#get_prompt) | Prompt mirror | `?prompts=off` | `Kb-Prompts: off` |
 
 The vocabulary is deliberately the protocol's own — list addresses, read an
 address — so an agent that can drive MCP resources can drive these with nothing
@@ -31,7 +31,7 @@ and [Skills](Skills) for the `skill://` grammar `read_resource` takes.
 
 List every resource this server has, as resources/list does for this request.
 
-Listed only for a client that sent `?resources=off` or `X-MCP-Resources: off`.
+Listed only for a client that sent `?resources=off` or `Kb-Resources: off`.
 It is callable either way — hiding a tool from a listing is a presentation
 choice, not a refusal to run it.
 
@@ -52,7 +52,7 @@ _Takes no arguments._
 
 Read one resource by its URI, as resources/read does.
 
-Listed only for a client that sent `?resources=off` or `X-MCP-Resources: off`.
+Listed only for a client that sent `?resources=off` or `Kb-Resources: off`.
 It is callable either way — hiding a tool from a listing is a presentation
 choice, not a refusal to run it.
 
@@ -77,7 +77,7 @@ List all available prompts.
 
 Returns JSON with prompt metadata including name, description, and optional arguments.
 
-Listed only for a client that sent `?prompts=off` or `X-MCP-Prompts: off`.
+Listed only for a client that sent `?prompts=off` or `Kb-Prompts: off`.
 It is callable either way — hiding a tool from a listing is a presentation
 choice, not a refusal to run it.
 
@@ -101,7 +101,7 @@ Get a prompt by name with optional arguments.
 
 Returns the rendered prompt as JSON with a messages array. Arguments should be provided as a dict mapping argument names to values.
 
-Listed only for a client that sent `?prompts=off` or `X-MCP-Prompts: off`.
+Listed only for a client that sent `?prompts=off` or `Kb-Prompts: off`.
 It is callable either way — hiding a tool from a listing is a presentation
 choice, not a refusal to run it.
 

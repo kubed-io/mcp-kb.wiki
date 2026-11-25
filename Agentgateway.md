@@ -63,7 +63,7 @@ whatever `prefixMode` is. It does not touch text, so with `Kb-Resource-Prefix`
 kb writes `kb+skill://…` in its instructions, indexes and hints, and the gateway
 strips `kb+` before it forwards a read. The client sees
 `kb+skill://penpot/penpot-router/SKILL.md`, the library kept. Skills stay
-resources; tools mode (`X-MCP-Resources: off`) is no longer needed.
+resources; tools mode (`Kb-Resources: off`) is no longer needed.
 
 ## Tool names
 
@@ -73,7 +73,7 @@ and routes by looking the name up, so names must be unique across targets (the
 gateway refuses to start on a clash). Penpot's tools (`high_level_overview`,
 `penpot_api_info`, `execute_code`, `export_shape`) and kb's prompts and mirror
 tools (`list_resources`, `read_resource`) do not clash. In resources mode kb's
-footer names no tool; a client that opts into tools mode (`X-MCP-Resources: off`)
+footer names no tool; a client that opts into tools mode (`Kb-Resources: off`)
 is told to use `read_resource`, which `Conditional` would rename `kb_read_resource`.
 
 ## How the instructions arrive
