@@ -176,6 +176,22 @@ Penpot design tooling.
 Skills: skill://penpot/_index.md
 ```
 
+**Prompts and agents.** After the pointer, a section gets a `Prompts:` line when
+a prompt of the library is in scope, then an `Agents:` line when an agent is.
+Each names `prompts://<library>/_index.md` (or `agents://…`) when the library's
+main plugin serves one in scope; otherwise it names the `_index.md` of each
+plugin folder that does, in the library's plugin order. The lines are there in
+both modes, with or without an extension declared, and carry the prefix like
+every other address:
+
+```
+[grafana]
+Grafana, Loki and the rest of the LGTM stack.
+Skills: skill://grafana/_index.md
+Prompts: prompts://grafana/_index.md
+Agents: agents://grafana/k6/_index.md
+```
+
 **None selected.** The footer alone.
 
 The footer comes last and follows the client's mode. It is not configurable;
