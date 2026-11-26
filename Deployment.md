@@ -14,14 +14,16 @@ Every item of the config can be set from its environment variable or with its
 flag, as well as in the config file, because a container is configured with
 environment variables and a developer reaches for flags. A flag beats the
 variable, which beats the file, which beats the default. A list or a map read
-from a variable or a flag is JSON, and replaces the file's whole: `KB_SOURCES`
-is the whole `sources` list, never merged with the file's by position.
+from a variable or a flag is JSON. A list replaces the file's whole:
+`KB_SOURCES` is the whole `sources` list, never merged with the file's by
+position. A map merges key by key, so `TELEMETRY_TAGS` sets its keys in the
+file's `tags` and leaves the others. A blank value is unset.
 [Configuration](Configuration) lists every item with its names, and
 `mcp-kb --help` prints them.
 
 | Env | Flag | Default | Notes |
 |---|---|---|---|
-| `CONFIG_FILE` | `--config-file` | none; the image's is `/etc/mcp-kb/config.yaml` | The YAML config file. Outside the image no file is read unless one is named. A leftover `CONFIG` stops the boot with exit code 2, naming `CONFIG_FILE` |
+| `CONFIG_FILE` | `--config-file` | none; the image's is `/etc/mcp-kb/config.yaml` | The YAML config file. Outside the image no file is read unless one is named; the image sets it, so there a file-less run sets `CONFIG_FILE=` (blank counts as unset). A leftover `CONFIG` stops the boot with exit code 2, naming `CONFIG_FILE` |
 | `KB_SOURCES` | `--sources` | `[]` | The config's `sources`, as JSON |
 | `KB_PLUGINS` | `--plugins` | `[]` | The config's `plugins`, as JSON |
 | `KB_LIBRARIES` | `--libraries` | `[]` | The config's `libraries`, as JSON |

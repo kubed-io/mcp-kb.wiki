@@ -309,8 +309,8 @@ caller's scope fail alike: `-32602`, `Agent not found`,
 
 On a `cache: live` source, every request that reads skills or agents under a
 scope admitting the plugin revalidates its agent files. An edit is served by
-`agents/list` and `agents/get` alike **from the next request on**: the request
-that found it still reads what it began with. An edit of the frontmatter `name`
+`agents/list` and `agents/get` alike **from the request that finds it on**. An
+edit of the frontmatter `name`
 serves the agent under its new name without a refresh, and a later plugin's
 agent it now clashes with is renamed.
 
@@ -320,9 +320,9 @@ frontmatter missing, not a mapping or with no JSON form, or a `name` or
 plugin's skills and prompts included, and the log carries one warning. It tries
 again when a file of the plugin changes. An edit that gives an agent the name
 another file of its plugin serves still reads, so nothing is kept: from the
-next request the first of the two in path order is served and the other is
-skipped. One whose new name is taken in the library, its `<name>@<plugin>`
-too, still reads as well: from the next request that agent is the library's
+request that finds it the first of the two in path order is served and the other
+is skipped. One whose new name is taken in the library, its `<name>@<plugin>`
+too, still reads as well: from the request that finds it that agent is the library's
 `unserved`, as a refresh would leave it. A refresh reads the plugin from its source, and has no earlier build
 to keep.
 

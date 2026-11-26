@@ -161,6 +161,40 @@ Each is a lax string, checked when the server is built: a value its input doesn'
 | `listed` | string | no | — | `DELIVERY_LISTED` | `--delivery-listed` | What resources/list shows, a comma string of skills, prompts and agents. |
 | `via` | string | no | — | `DELIVERY_VIA` | `--delivery-via` | How the client takes the plugins: mcp, extension or local. |
 
+## Setting an item without the file
+
+Every item is set by, from lowest to highest: its default, the config file, its
+environment variable, its flag. A mapping merges key by key, so `PORT=9000`
+moves the port and keeps the file's `serving.host`; a list or a value replaces
+what is below it whole. A blank value is unset, so `PORT=` leaves the port to
+the file. No file is read unless `--config-file` or `CONFIG_FILE` names one;
+the image sets `CONFIG_FILE=/etc/mcp-kb/config.yaml`, so in the image a run
+without a file sets `CONFIG_FILE=` (blank, which counts as unset).
+
+`KB_SOURCES`, `KB_PLUGINS` and `KB_LIBRARIES`, and their flags, take a JSON
+array, and it is the whole list: never merged with the file's by position. A
+config needs no file at all:
+
+```bash
+KB_SOURCES='[{"name": "local", "url": "file:///srv/kb"}]' \
+KB_PLUGINS='[{"name": "runbooks", "source": "local://runbooks"}]' \
+KB_LIBRARIES='[{"name": "ops", "plugins": ["runbooks"]}]' \
+mcp-kb
+```
+
+A value that does not load stops the boot with exit code 2, one line per error
+naming its item and where it came from: `sources[0].url (env KB_SOURCES): …`.
+
+When serving starts, the server logs one line on `kubed.mcp.config` naming each
+item not at its default, its value and where it came from, which is how to check
+what a deployment actually set. A secret prints as `***`, and a source's
+credential is an `{env:}` reference, so the line names the variable and never
+its value:
+
+```text
+config: cache_dir="/data/kb" (env CACHE_DIR), serving.port=9000 (arg --port), telemetry.profiles=*** (env TELEMETRY_PROFILES)
+```
+
 ## Omitting `skills`, `prompts` or `files` is not the same as emptying it
 
 The three lists have three states, and the table can only show two of them. A

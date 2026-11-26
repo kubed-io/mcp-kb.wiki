@@ -90,20 +90,21 @@ In **PowerShell** (no environment activation required):
 
 ```powershell
 ./.venv/Scripts/python.exe -m pip install .
-./.venv/Scripts/mcp-kb.exe --config ./examples/config.yaml --cache-dir ./.cache/mcp-kb --host 127.0.0.1
+./.venv/Scripts/mcp-kb.exe --config-file ./examples/config.yaml --cache-dir ./.cache/mcp-kb --host 127.0.0.1
 ```
 
 In a **POSIX shell**:
 
 ```bash
 ./.venv/bin/python -m pip install .
-./.venv/bin/mcp-kb --config ./examples/config.yaml --cache-dir ./.cache/mcp-kb --host 127.0.0.1
+./.venv/bin/mcp-kb --config-file ./examples/config.yaml --cache-dir ./.cache/mcp-kb --host 127.0.0.1
 ```
 
 If you already installed the release wheel, run `mcp-kb` with those same
-`--config`, `--cache-dir`, and `--host` arguments. If you copied the config to
-the checkout root, use `--config ./config.yaml` instead. The CLI does not search
-the current directory: its defaults remain `/etc/mcp-kb/config.yaml` and
+`--config-file`, `--cache-dir`, and `--host` arguments. If you copied the config
+to the checkout root, use `--config-file ./config.yaml` instead. The CLI does
+not search the current directory: no config file is read unless one is named,
+with `--config-file` or `CONFIG_FILE`, and the cache directory defaults to
 `/var/cache/mcp-kb`, including on Windows. Both flags are therefore explicit in
 the native commands.
 

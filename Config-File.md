@@ -1,10 +1,11 @@
 # The config file
 
-One YAML file says **what** the server serves. How it runs — port, transport,
-cache directory — is flags and environment, in [Deployment](Deployment).
+One YAML file says **what** the server serves, and can say how it runs too.
+Every item in it can also be set from an env var or with a flag, which beat the
+file; they are in [Deployment](Deployment).
 
-The server reads `/etc/mcp-kb/config.yaml`, or whatever `--config` / `CONFIG`
-names. The image ships
+The server reads the file `--config-file` / `CONFIG_FILE` names, and no file
+unless one is named. The image names `/etc/mcp-kb/config.yaml` and ships
 [`examples/config.yaml`](https://github.com/kubed-io/mcp-kb/blob/main/examples/config.yaml)
 there, which is the best place to start.
 

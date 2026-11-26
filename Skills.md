@@ -55,9 +55,9 @@ exactly as written; it is never a shorthand for something shorter.
 The server resolves `.` and `..` in a skill URI itself, so a relative reference
 works whether or not the client normalises it:
 `skill://grafana/grafana-lgtm/loki/../tempo/SKILL.md` is tempo's instructions.
-A read whose `..` climbs past the root reads as nothing, and
-`resources/directory/read` drops a `..` at the library instead, so no address
-climbs out of the tree.
+A `..` that climbs out of a library resolves to another address, read under
+your scope like any other; one with nothing left to pop, past `skill://`, reads
+as nothing.
 
 ## Read down, not across
 
