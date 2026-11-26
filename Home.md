@@ -44,8 +44,8 @@ reading one is the only operation there is: a library, a folder or a skill's
 own root is a directory and serves nothing, `_index.md`/`_files.md` are the
 indexes, and `SKILL.md` is a skill's instructions. [Skills](Skills) has the
 grammar in full. Progressive disclosure lives in those addresses rather than in
-a tool list, so a listing is a dozen index rows whether the catalogue holds
-nine skills or ninety.
+a tool list, so the listing names each skill's
+`SKILL.md` and the indexes read, unlisted.
 
 **Resources are the interface; tools are a mirror.** MCP already has a primitive
 for material an agent reads, and it is the resource. A client that speaks

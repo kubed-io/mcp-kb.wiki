@@ -26,14 +26,14 @@ cannot be overridden by whoever pastes the URL.
 | `?library=<name>` | `Kb-Library` | Restricts this client to one library, by name |
 | `?category=<name>` | `Kb-Category` | Restricts it to the libraries listing that category and the plugins declaring it; repeat to mean any of them |
 | `?tag=a,b` | `Kb-Tag` | Restricts it to what carries **all** of those tags; repeat the parameter to mean any of the groups |
-| `?listing=full` | `Kb-Listing` | Lists every skill rather than just the indexes |
+| `?listed=<what>` | `Kb-Listed` (or `X-MCP-Listed`) | What `resources/list` holds: `skills` (the default), `prompts`, `agents` or `none` |
 
 `off` is what turns the first two on; `false`, `0`, `no` and `none` read the same
 way, and anything else — including omitting them — means the client has the
-native feature. `full` is the only value `listing` takes.
+native feature. `listed` takes `skills`, `prompts`, `agents` or `none`.
 
 The older names (`X-Skill-Library`, `X-Skill-Categories`, `X-Skill-Tags`,
-`X-Skill-Listing`, `?categories=`, `?tags=`, `?skills=`) still work; the `Kb-`
+`?categories=`, `?tags=`) still work; the `Kb-`
 header wins, then the old header, then the new parameter, then the old one.
 
 One comma rule for the scope: a comma inside one value means **all of**, a
@@ -43,10 +43,9 @@ plugin has exactly one.
 Off HTTP there is neither a URL nor a header, which is what stdio is: nothing is
 narrowed and every feature is assumed present.
 
-Two of these deserve a word. `?listing=full` costs roughly 16k tokens on **every**
-listing, which is exactly the expense the index rows exist to avoid — turn it on
-only for a client that syncs skills to disk and finds them by scanning the
-listing for `/SKILL.md`. And the scope parameters are a ceiling, not a filter the
+Two of these deserve a word. `?listed=` chooses the listing's rows: each skill's
+`SKILL.md` by default, the prompt files or the agent files instead, or none; a
+library's `_files.md` is listed under every choice. And the scope parameters are a ceiling, not a filter the
 model chooses; [Scoping](Scoping) is about what that means. A scope that names
 nothing this server has fails every request, saying what there is instead — so a
 typo in a URL shows up as a client that cannot connect.

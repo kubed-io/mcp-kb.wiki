@@ -61,13 +61,12 @@ climbs out of the tree.
 
 ## Read down, not across
 
-The listing is **indexes, not skills** — one row per library, one per top-level
-folder of a library, and one `_files.md` row for a library that ships material
-outside its skills: the top of the tree the indexes themselves walk down. A dozen rows, whether the catalogue holds nine
-skills or ninety.
+The listing is **a `SKILL.md` row per skill** — plus one `_files.md` row for a
+library that ships material outside its skills. The indexes are not listed: they
+read, and are how a client walks down the tree.
 
 ```
-list                                          →  the indexes, ~1.9 KB
+list                                          →  a SKILL.md row per skill
 read skill://grafana/grafana-lgtm/_index.md   →  the skills in that folder, as URIs
 read skill://grafana/grafana-lgtm/loki/SKILL.md → the instructions to follow
 ```
@@ -90,10 +89,9 @@ An index's lines are `<uri>: <description>` rather than `<name>: …`, so readin
 one teaches the grammar for the next call. A name would have to be turned back
 into an address anyway, and it is not even unique.
 
-`?listing=full` puts every skill's `SKILL.md` in the listing as well, at its
-real URI. It exists for clients that sync skills to disk by scanning a listing
-for `/SKILL.md`; for anything else it is ~16k tokens per listing for rows the
-model was going to narrow down anyway.
+`?listed=` (`Kb-Listed`) chooses the rows instead: `prompts` lists the prompt
+files, `agents` the agent files, and `none` lists no plugin rows at all. A
+library's `_files.md` is listed under every choice.
 
 ## What makes a skill
 
@@ -141,7 +139,7 @@ builds again. A skill that fails only under one gateway prefix — one that take
 its description past 1024 characters — does not read under that prefix, though
 kb's indexes under it still name it.
 
-`description` is the index row — it is the whole basis on which an agent
+`description` is the index line and the listing row's description — it is the whole basis on which an agent
 decides whether to read the skill, so it is worth the sentence.
 
 **A folder is a plugin, not a directory.** The grafana library has no main

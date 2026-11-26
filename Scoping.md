@@ -217,7 +217,7 @@ are still accepted as aliases:
 | Library | `Kb-Library` | `library` | `X-Skill-Library` | — |
 | Category | `Kb-Category` | `category` | `X-Skill-Categories` | `categories` |
 | Tag | `Kb-Tag` | `tag` | `X-Skill-Tags` | `tags` |
-| Listing | `Kb-Listing` | `listing` | `X-Skill-Listing` | `skills` |
+| Listed | `Kb-Listed` | `listed` | `X-MCP-Listed` | — |
 | Resource prefix | `Kb-Resource-Prefix` | `prefix` | `X-MCP-Resource-Prefix` | — |
 | Resources | `Kb-Resources` | `resources` | `X-MCP-Resources` | — |
 | Prompts | `Kb-Prompts` | `prompts` | `X-MCP-Prompts` | — |
