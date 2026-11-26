@@ -194,6 +194,31 @@ Agents: agents://grafana/k6/_index.md
 
 **None selected.** The footer alone.
 
+**Where your client gets its skills.** A client says so with `Kb-Via`,
+`X-MCP-Via` or `?via=`. An unknown value means `mcp`.
+
+- `mcp` (the default): everything above, unchanged.
+- `extension`: for a client that takes skills through the Skills extension. Each
+  section keeps its description, its notes and its `Skills:`, `Prompts:` and
+  `Agents:` lines, and never lists skill names. The footer is the extension's.
+- `local`: for a client that already has its skills. Each section is its
+  description and notes and nothing else: no pointers and no footer. A library
+  with neither has no section, and with nothing to say at all the instructions
+  are empty.
+
+```
+Penpot design tooling.
+Start at penpot-router. Call high_level_overview before any Penpot write.
+Skills: skill://penpot/_index.md
+
+Skills arrive through the Skills extension; each reads at skill://<library>/<path>/SKILL.md, and its _manifest lists the other files it ships.
+```
+
+Under `extension` and `local`, `prompts/list` does not list the plugins'
+prompts and `resources/list` lists no skills (unless the client sends
+`listed` the same way it sends `via`); under `local`, `skills/list` and
+`agents/list` are empty as well. They all still work by name or address.
+
 The footer comes last and follows the client's mode. It is not configurable;
 put anything a library needs to add in its `notes`.
 
@@ -201,6 +226,7 @@ put anything a library needs to add in its `notes`.
 |---|---|
 | Resources (default) | `Read a listed skill at skill://<library>/<path>/SKILL.md; read its _manifest in place of SKILL.md for the other files it ships.` (with a prefix, `kb+skill://<library>/<path>/SKILL.md`) |
 | Tools (`?resources=off`, `Kb-Resources: off`, or a VS Code client with no setting) | `Read these with read_resource.` |
+| Extension (`?via=extension`) | `Skills arrive through the Skills extension; each reads at skill://<library>/<path>/SKILL.md, and its _manifest lists the other files it ships.` |
 
 A session keeps the text it was given; a reconnect picks up a new one. Claude
 Code cuts server instructions at 4,096 characters
@@ -220,6 +246,7 @@ are still accepted as aliases:
 | Listed | `Kb-Listed` | `listed` | `X-MCP-Listed` | — |
 | Resource prefix | `Kb-Resource-Prefix` | `prefix` | `X-MCP-Resource-Prefix` | — |
 | Resources | `Kb-Resources` | `resources` | `X-MCP-Resources` | — |
+| Via | `Kb-Via` | `via` | `X-MCP-Via` | — |
 
 When a setting is sent more
 than one way, the order is: the `Kb-` header, then the old header, then the new
