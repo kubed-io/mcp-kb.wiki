@@ -10,18 +10,37 @@ the example config, so it runs with no config at all; what goes in your own is
 
 ## Flags and environment
 
-Every flag has an environment fallback, because a container is configured with
-environment variables and a developer reaches for flags. These say **how** to
-run; the config file says **what** to serve, and the two never overlap.
+Every item of the config can be set from its environment variable or with its
+flag, as well as in the config file, because a container is configured with
+environment variables and a developer reaches for flags. A flag beats the
+variable, which beats the file, which beats the default. A list or a map read
+from a variable or a flag is JSON, and replaces the file's whole: `KB_SOURCES`
+is the whole `sources` list, never merged with the file's by position.
+[Configuration](Configuration) lists every item with its names, and
+`mcp-kb --help` prints them.
 
 | Env | Flag | Default | Notes |
 |---|---|---|---|
-| `CONFIG` | `--config` | `/etc/mcp-kb/config.yaml` | The config file listing the sources to serve |
+| `CONFIG_FILE` | `--config-file` | none; the image's is `/etc/mcp-kb/config.yaml` | The YAML config file. Outside the image no file is read unless one is named. A leftover `CONFIG` stops the boot with exit code 2, naming `CONFIG_FILE` |
+| `KB_SOURCES` | `--sources` | `[]` | The config's `sources`, as JSON |
+| `KB_PLUGINS` | `--plugins` | `[]` | The config's `plugins`, as JSON |
+| `KB_LIBRARIES` | `--libraries` | `[]` | The config's `libraries`, as JSON |
 | `CACHE_DIR` | `--cache-dir` | `/var/cache/mcp-kb` | Where a non-`file://` source materialises, and where `index.json` lives |
 | `TRANSPORT` | `--transport` | `http` | `http` or `stdio` |
 | `HOST` | `--host` | `0.0.0.0` | Bind address, http only |
 | `PORT` | `--port` | `8000` | Port, http only |
 | `LOG_LEVEL` | `--log-level` | `INFO` | The least severe line written, by every logger in the process. A fetch, plugin or library changing state is `INFO`, `WARNING` (stale, skipped) or `ERROR` (failed). Traffic is held back to `DEBUG`: a request line per MCP call from uvicorn, and a line per WebDAV request from httpx |
+| `TELEMETRY_PROFILES` | `--telemetry-profiles` | none | The Pyroscope address; setting it turns profiles on. One with `user:token@` in it is refused |
+| `TELEMETRY_PROFILE_CPU` | `--telemetry-profile-cpu` | `true` | Sample CPU while profiles are on |
+| `TELEMETRY_PROFILE_MEMORY` | `--telemetry-profile-memory` | `true` | Sample allocations while profiles are on |
+| `TELEMETRY_OTEL` | `--telemetry-otel` | `false` | Run OpenTelemetry, configured by the standard `OTEL_*` variables |
+| `TELEMETRY_TAGS` | `--telemetry-tags` | `{}` | Labels on every profile and resource attributes on every trace and metric, as a JSON object |
+| `DELIVERY_RESOURCES` | `--delivery-resources` | none | The default for whether a client reads resources, `on`, or takes them as tools, `off` |
+| `DELIVERY_LISTED` | `--delivery-listed` | none | The default for what `resources/list` shows: a comma string of `skills`, `prompts` and `agents` |
+| `DELIVERY_VIA` | `--delivery-via` | none | The default for how a client takes the plugins: `mcp`, `extension` or `local` |
+
+The boot logs one line naming every item not at its default and where its value
+came from, with a secret shown as `***`.
 
 A source's credentials are the other half of the environment: each is an
 `{env: NAME}` reference on the source, resolved from the process environment at
@@ -164,7 +183,7 @@ Secret needs a `kubectl rollout restart`.
 ## stdio
 
 ```bash
-CONFIG=./config.yaml CACHE_DIR=./.cache TRANSPORT=stdio mcp-kb
+CONFIG_FILE=./config.yaml CACHE_DIR=./.cache TRANSPORT=stdio mcp-kb
 ```
 
 One process, one client, over pipes — the client launches the server. There is no

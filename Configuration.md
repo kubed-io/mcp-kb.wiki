@@ -3,11 +3,11 @@
 
 # Configuration
 
-The config file says **what** to serve. Environment variables and flags say
-**how** to run — transport, port, cache directory — and the two never overlap;
-those are in [Deployment](Deployment). A key this page does not list is an
-error rather than a value quietly ignored, because a config that serves nothing
-is the worst failure a config file has.
+Every item below can be set in the config file, from its environment variable
+or with its flag; a flag beats the variable, which beats the file, which beats
+the default. A key this page does not list is an error rather than a value
+quietly ignored, because a config that serves nothing is the worst failure a
+config file has.
 
 `mcp-kb schema` prints this as JSON Schema, and `config.schema.json` in the
 repository is the same document, so an editor with
@@ -33,14 +33,17 @@ set and no way to override it.
 
 ## Config
 
-The whole config file: the sources, the plugins under them, the libraries, and the process's telemetry.
+The config's root: the sources, the plugins under them, the libraries, and where a fetched source is kept.
 
-| Field | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `sources` | list of [SourceConfig](#sourceconfig) | no | — |  |
-| `plugins` | list of [PluginConfig](#pluginconfig) | no | — |  |
-| `libraries` | list of [LibraryConfig](#libraryconfig) | no | — |  |
-| `telemetry` | [TelemetrySettings](#telemetrysettings) | no | — | What the process reports: kubed-mcp's profiles, traces and metrics. Absent, every signal is off. |
+| Field | Type | Required | Default | Env | Flag | Notes |
+|---|---|---|---|---|---|---|
+| `sources` | list of [SourceConfig](#sourceconfig) | no | — | `KB_SOURCES` | `--sources` | Backends, named once: where bytes come from and how to log in. |
+| `plugins` | list of [PluginConfig](#pluginconfig) | no | — | `KB_PLUGINS` | `--plugins` | Folders of skills, agents and prompts under a source. |
+| `libraries` | list of [LibraryConfig](#libraryconfig) | no | — | `KB_LIBRARIES` | `--libraries` | Saved queries over plugins: the first segment of every address served. |
+| `cache_dir` | string | no | `/var/cache/mcp-kb` | `CACHE_DIR` | `--cache-dir` | Where a non-file:// source materialises, and where index.json lives. |
+| `serving` | [Serving](#serving) | no | — | — | — |  |
+| `telemetry` | [Telemetry](#telemetry) | no | — | — | — |  |
+| `delivery` | [DeliverySettings](#deliverysettings) | no | — | — | — |  |
 
 ## SourceConfig
 
@@ -121,19 +124,42 @@ A secret named by the environment variable that holds it.
 |---|---|---|---|
 | `env` | string | **yes** | — |
 
-## TelemetrySettings
+## Serving
 
-A `telemetry` section a server's config can embed.
+How kb serves: kubed-mcp's `serving` section, with kb's defaults.
 
-`profiles` is the address of the Pyroscope server. Setting it turns profiles on; there is no separate enabled flag. `profile_cpu` and `profile_memory` choose which profiles are sent. `otel` turns OpenTelemetry on, configured by the standard `OTEL_*` variables. `tags` are labels added to every profile and resource attributes on every trace and metric. An unknown key is an error, so a typo stops the boot; a server's own section may subclass it to add keys.
+kb serves `http` on every address by default, as a container does, and serves `stdio` or `http` alone: `sse` and `streamable-http` are a config error. `port` and `log_level` are kubed-mcp's as they are.
 
-| Field | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `profiles` | string | no | — | Pyroscope server address; setting it turns profiles on. |
-| `profile_cpu` | boolean | no | `true` | Sample CPU while profiles are on. |
-| `profile_memory` | boolean | no | `true` | Sample allocations while profiles are on. |
-| `otel` | boolean | no | `false` | Run OpenTelemetry, configured by the standard OTEL_* variables. |
-| `tags` | object of string | no | — | Labels on every profile, and resource attributes on every trace and metric. |
+| Field | Type | Required | Default | Env | Flag | Notes |
+|---|---|---|---|---|---|---|
+| `transport` | string | no | `http` | `TRANSPORT` | `--transport` | The transport kb serves on: http or stdio. One of `stdio`, `http` |
+| `host` | string | no | `0.0.0.0` | `HOST` | `--host` | The address the http transport binds. |
+| `port` | integer | no | `8000` | `PORT` | `--port` | The port an HTTP transport listens on. |
+| `log_level` | string | no | `INFO` | `LOG_LEVEL` | `--log-level` | The root logger's level, set when the server runs. One of `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG` |
+
+## Telemetry
+
+What the process reports: kubed-mcp's `telemetry` section, profiles, traces and metrics, with kb's one guard on the profiles address. Absent, every signal is off.
+
+| Field | Type | Required | Default | Env | Flag | Notes |
+|---|---|---|---|---|---|---|
+| `profiles` | string | no | — | `TELEMETRY_PROFILES` | `--telemetry-profiles` | Pyroscope server address; setting it turns profiles on. |
+| `profile_cpu` | boolean | no | `true` | `TELEMETRY_PROFILE_CPU` | `--telemetry-profile-cpu` | Sample CPU while profiles are on. |
+| `profile_memory` | boolean | no | `true` | `TELEMETRY_PROFILE_MEMORY` | `--telemetry-profile-memory` | Sample allocations while profiles are on. |
+| `otel` | boolean | no | `false` | `TELEMETRY_OTEL` | `--telemetry-otel` | Run OpenTelemetry, configured by the standard OTEL_* variables. |
+| `tags` | object of string | no | — | `TELEMETRY_TAGS` | `--telemetry-tags` | Labels on every profile, and resource attributes on every trace and metric. |
+
+## DeliverySettings
+
+The config's defaults for the delivery inputs: None leaves the built-in one.
+
+Each is a lax string, checked when the server is built: a value its input doesn't take is warned once and ignored, and the next level answers.
+
+| Field | Type | Required | Default | Env | Flag | Notes |
+|---|---|---|---|---|---|---|
+| `resources` | string | no | — | `DELIVERY_RESOURCES` | `--delivery-resources` | Whether the client reads resources, on, or takes them as tools, off. |
+| `listed` | string | no | — | `DELIVERY_LISTED` | `--delivery-listed` | What resources/list shows, a comma string of skills, prompts and agents. |
+| `via` | string | no | — | `DELIVERY_VIA` | `--delivery-via` | How the client takes the plugins: mcp, extension or local. |
 
 ## Omitting `skills`, `prompts` or `files` is not the same as emptying it
 
