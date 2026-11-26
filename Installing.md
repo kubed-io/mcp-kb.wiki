@@ -22,7 +22,6 @@ cannot be overridden by whoever pastes the URL.
 | Parameter | Header | Does |
 |---|---|---|
 | `?resources=off` | `Kb-Resources` (or `X-MCP-Resources`) | Declares that you cannot read MCP resources, so `list_resources` and `read_resource` appear |
-| `?prompts=off` | `Kb-Prompts` (or `X-MCP-Prompts`) | Declares that you cannot use MCP prompts, so `list_prompts` and `get_prompt` appear |
 | `?library=<name>` | `Kb-Library` | Restricts this client to one library, by name |
 | `?category=<name>` | `Kb-Category` | Restricts it to the libraries listing that category and the plugins declaring it; repeat to mean any of them |
 | `?tag=a,b` | `Kb-Tag` | Restricts it to what carries **all** of those tags; repeat the parameter to mean any of the groups |
@@ -67,7 +66,7 @@ typo in a URL shows up as a client that cannot connect.
 
 Claude Code reads MCP resources and uses MCP prompts, so it wants the bare URL:
 the indexes arrive as resources, the [prompts](Prompts) arrive as slash commands,
-and the mirror tools stay hidden. That is the shape this server is designed
+and the resource tools stay hidden. That is the shape this server is designed
 around.
 
 ## n8n
@@ -77,16 +76,17 @@ specifically:
 
 - **It has no notion of MCP resources or MCP prompts.** It calls tools and
   nothing else, so a bare URL makes this server look empty. Put `?resources=off`
-  *and* `?prompts=off` on it and the mirror tools appear: `list_prompts` and
-  `get_prompt` always, and `list_resources` and `read_resource` once the server
-  serves a plugin with a skill, an agent or a prompt file.
+  on it and `list_resources` and `read_resource` appear, once the server
+  serves a plugin with a skill, an agent or a prompt file. Add `?listed=prompts`
+  to list the prompt files too, and read one at its `prompts://` address with
+  `read_resource`.
 - **The connection config is where a scope belongs.** Attach a **Header Auth**
   credential to the node and set `Kb-Library` (or `Kb-Category`,
   `Kb-Tag`) in it. A header beats the URL, so a credential is the one
   place a scope cannot be edited away by whoever copies the node.
 
 ```
-http://localhost:8000/mcp?resources=off&prompts=off
+http://localhost:8000/mcp?resources=off
 ```
 
 Put a scope in the **credential, not the URL**, when that credential is shared —
@@ -115,11 +115,11 @@ every VS Code client to have resources off. Send `Kb-Resources: on` to list neit
 ## Anything else
 
 Any client speaking MCP Streamable HTTP works. The rule is only about which MCP
-features it implements: add `?resources=off` if it cannot read resources,
-`?prompts=off` if it cannot use prompts, and neither if it can do both.
+features it implements: add `?resources=off` if it cannot read resources, and
+nothing if it can.
 
 If you are not sure, ask it for a tool list. A client that has both features sees
-no tools at all, VS Code apart (above); one that has neither sees up to four, the
+no tools at all, VS Code apart (above); one that cannot read resources sees two, the
 resource pair once the server serves a skill, an agent or a prompt file.
 
 ## No MCP at all

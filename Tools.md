@@ -3,24 +3,26 @@
 
 # Tools
 
-Every tool this server has is a **mirror**. The catalogue is MCP resources and
-MCP prompts; these four exist for the clients that implement neither, to which a
+This server has two tools, and both are a **mirror**. The catalogue is MCP
+resources; these two exist for the clients that cannot read them, to which a
 resource-only server looks empty. n8n's MCP Client Tool is the one that made
 them necessary.
 
-Each pair is revealed separately, because a client may have one feature and not
-the other. A client says so on the MCP URL, or in a header that beats the URL:
+A client that cannot read resources says so on the MCP URL, or in a header that
+beats the URL:
 
 ```
-http://mcp-kb.flow.svc.cluster.local:8000/mcp?resources=off&prompts=off
+http://mcp-kb.flow.svc.cluster.local:8000/mcp?resources=off
 ```
+
+Prompt files are resources too. A tools-only client lists them with
+`?listed=prompts` (or `Kb-Listed: prompts`) and reads one at its `prompts://`
+address with `read_resource`.
 
 | Tool | Mirrors | Shown by | or by header |
 |---|---|---|---|
 | [`list_resources`](#list_resources) | Resource mirror | `?resources=off` | `Kb-Resources: off` |
 | [`read_resource`](#read_resource) | Resource mirror | `?resources=off` | `Kb-Resources: off` |
-| [`list_prompts`](#list_prompts) | Prompt mirror | `?prompts=off` | `Kb-Prompts: off` |
-| [`get_prompt`](#get_prompt) | Prompt mirror | `?prompts=off` | `Kb-Prompts: off` |
 
 The vocabulary is deliberately the protocol's own — list addresses, read an
 address — so an agent that can drive MCP resources can drive these with nothing
@@ -68,57 +70,6 @@ choice, not a refusal to run it.
 | Annotation | Value |
 |---|---|
 | `title` | Read a resource |
-| `read_only_hint` | `true` |
-| `destructive_hint` | `false` |
-| `idempotent_hint` | `true` |
-| `open_world_hint` | `false` |
-
-## `list_prompts`
-
-List all available prompts.
-
-Returns JSON with prompt metadata including name, description, and optional arguments.
-
-Listed only for a client that sent `?prompts=off` or `Kb-Prompts: off`.
-It is callable either way — hiding a tool from a listing is a presentation
-choice, not a refusal to run it.
-
-### Arguments
-
-_Takes no arguments._
-
-### Annotations
-
-| Annotation | Value |
-|---|---|
-| `title` | List prompts |
-| `read_only_hint` | `true` |
-| `destructive_hint` | `false` |
-| `idempotent_hint` | `true` |
-| `open_world_hint` | `false` |
-
-## `get_prompt`
-
-Get a prompt by name with optional arguments.
-
-Returns the rendered prompt as JSON with a messages array. Arguments should be provided as a dict mapping argument names to values.
-
-Listed only for a client that sent `?prompts=off` or `Kb-Prompts: off`.
-It is callable either way — hiding a tool from a listing is a presentation
-choice, not a refusal to run it.
-
-### Arguments
-
-| Argument | Type | Required | Default | Notes |
-|---|---|---|---|---|
-| `name` | string | **yes** | — | The name of the prompt to get |
-| `arguments` | object | no | — | Optional arguments for the prompt |
-
-### Annotations
-
-| Annotation | Value |
-|---|---|
-| `title` | Get a prompt |
 | `read_only_hint` | `true` |
 | `destructive_hint` | `false` |
 | `idempotent_hint` | `true` |

@@ -26,7 +26,7 @@ file, what clients get, and reference.
  WebDAV    ─┼─▶  harvest  ─▶  ┌────────┐
  a folder  ─┘   into the      │ mcp-kb ├─┬─▶  MCP resources    ─▶  agent (the interface)
                 cache         └────────┘ │
-                                         ├─▶  mirror tools     ─▶  agent with no resources
+                                         ├─▶  resource tools   ─▶  agent with no resources
                                          │                         (the mirror)
                                          └─▶  /health /reindex ─▶  you, with curl
 ```
@@ -51,7 +51,7 @@ a tool list, so the listing names each skill's
 for material an agent reads, and it is the resource. A client that speaks
 resources sees *no tools at all* (VS Code is listed the resource pair). A client
 that does not — n8n's MCP Client Tool is the one that matters — says so on its
-URL and gets the same interface as up to four tools with the same vocabulary. See [Tools](Tools).
+URL and gets the same interface as two tools with the same vocabulary. See [Tools](Tools).
 
 **A source is a dependency.** It is declared in a config file the way a package
 manifest declares one: a URL and a credential that is a *reference* to an
@@ -68,7 +68,7 @@ plugins, or a query over their categories and tags. See [Plugins](Plugins) and
 
 **A client can be given part of the catalogue and no more.** `?library=`,
 `?category=` and `?tag=` on the MCP URL, or the matching headers, are a
-ceiling the model cannot widen past — enforced on resources, prompts and every mirror tool alike. See
+ceiling the model cannot widen past — enforced on resources, prompts and both tools alike. See
 [Scoping](Scoping).
 
 ## Ten seconds in

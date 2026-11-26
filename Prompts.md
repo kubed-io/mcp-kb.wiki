@@ -263,14 +263,13 @@ know it either.
 arguments. Nothing else is needed — a client that uses MCP prompts natively
 wants the bare MCP URL.
 
-**n8n and anything else without prompts** gets the tool mirror instead:
-`list_prompts` returns each prompt's name, description and arguments, and
-`get_prompt` returns the rendered, role-tagged messages. Add `?prompts=off` to
-the URL to reveal them; [Tools](Tools) has both signatures.
-
-The mirror is FastMCP's own and routes through the same `prompts/list` and
-`prompts/get` this server implements, so a scope applies to the tools exactly as
-it applies to the prompts.
+**n8n and anything else without prompts** reads a prompt's file instead. Add
+`?resources=off` and `?listed=prompts` to the URL: `list_resources` lists each
+prompt file at its `prompts://` address and `read_resource` returns the
+prompt's file, arguments unfilled;
+[Tools](Tools) has both signatures. The tools route through the same
+`resources/list` and `resources/read` this server implements, so a scope
+applies to them exactly as it applies to the prompts.
 
 ## A live prompt
 
