@@ -15,7 +15,7 @@ use wherever yours runs — in Kubernetes, the Service's name.
 
 ## The URL, and what you can put on it
 
-Six query parameters change what a client is shown. All are optional, and each
+Five query parameters change what a client is shown. All are optional, and each
 has a header form that **wins over it**, so a setting pinned inside a credential
 cannot be overridden by whoever pastes the URL.
 
@@ -27,9 +27,9 @@ cannot be overridden by whoever pastes the URL.
 | `?tag=a,b` | `Kb-Tag` | Restricts it to what carries **all** of those tags; repeat the parameter to mean any of the groups |
 | `?listed=<what>` | `Kb-Listed` (or `X-MCP-Listed`) | What `resources/list` holds: `skills` (the default), `prompts`, `agents` or `none` |
 
-`off` is what turns the first two on; `false`, `0`, `no` and `none` read the same
-way, and anything else — including omitting them — means the client has the
-native feature. `listed` takes `skills`, `prompts`, `agents` or `none`.
+`off` (or `false`, `0`, `no`, `none`) on `resources` makes the two tools appear;
+`on`, `true`, `1` or `yes` hides them. Any other value is ignored, and with none
+the client's known default answers (VS Code: off). `listed` takes `skills`, `prompts`, `agents` or `none`.
 
 The older names (`X-Skill-Library`, `X-Skill-Categories`, `X-Skill-Tags`,
 `?categories=`, `?tags=`) still work; the `Kb-`
@@ -65,7 +65,7 @@ typo in a URL shows up as a client that cannot connect.
 ```
 
 Claude Code reads MCP resources and uses MCP prompts, so it wants the bare URL:
-the indexes arrive as resources, the [prompts](Prompts) arrive as slash commands,
+each skill's `SKILL.md` arrives as a resource, the [prompts](Prompts) arrive as slash commands,
 and the resource tools stay hidden. That is the shape this server is designed
 around.
 

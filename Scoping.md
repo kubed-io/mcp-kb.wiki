@@ -200,7 +200,7 @@ put anything a library needs to add in its `notes`.
 | Mode | Footer |
 |---|---|
 | Resources (default) | `Read a listed skill at skill://<library>/<path>/SKILL.md; read its _manifest in place of SKILL.md for the other files it ships.` (with a prefix, `kb+skill://<library>/<path>/SKILL.md`) |
-| Tools (`?resources=off`, `Kb-Resources: off`) | `Read these with read_resource.` |
+| Tools (`?resources=off`, `Kb-Resources: off`, or a VS Code client with no setting) | `Read these with read_resource.` |
 
 A session keeps the text it was given; a reconnect picks up a new one. Claude
 Code cuts server instructions at 4,096 characters
