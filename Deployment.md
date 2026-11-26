@@ -68,7 +68,7 @@ it wider only behind something that has.
 
 The container runs as uid **65534**. If the cache is not writable by it the
 server still serves — the catalogue is built in memory either way — but it logs
-that it cannot write `index.json` and re-harvests everything on every restart.
+that it cannot write `index.json` and re-downloads everything on every restart.
 
 `-e GITHUB_TOKEN` passes a variable through for an `{env: GITHUB_TOKEN}`
 reference in the config. Never put a credential in a source URL; the server
@@ -118,7 +118,7 @@ spec:
 An `emptyDir` or a PVC mounts root-owned. The image runs as 65534, so without
 `fsGroup: 65534` the cache directory is unwritable, `index.json` is never
 written, and every restart re-clones everything instead of reading last boot's
-answer back in milliseconds.
+trees back.
 
 **Use a `startupProbe`, not a tight `readinessProbe`.** The first boot with an
 empty cache clones every git repository and copies every WebDAV folder *before*

@@ -56,8 +56,8 @@ Find it in `/health` and read what sits beside it.
 - **A library has an `error`.** Its marketplace could not be read, or it names a
   plugin nothing declares. The rest of the library still serves.
 - **A plugin has `skipped` entries.** Each has a `path` and a `reason`: usually
-  a skill whose `name` does not match its folder, or two skills or prompts with
-  one name.
+  a skill whose `name` does not match its folder, two skills or prompts with
+  one name, or a skill folder too big or malformed to serve.
 - **A plugin has `notes`.** Something its `plugin.json` or its entry got wrong
   that did not cost it, such as a path that leaves the plugin.
   See [Plugins](Plugins#notes).
@@ -95,12 +95,13 @@ remote back. [Deployment](Deployment#kubernetes) has probe settings.
 
 ## Restarts are slow
 
-The server saves what it built in `index.json` in the cache directory, and a
-restart with that file is near-instant. It re-downloads everything when:
+The server records the trees it has already downloaded in `index.json` in the
+cache directory. A restart with that file downloads nothing and re-reads each
+plugin from disk. It re-downloads everything when:
 
 - the cache directory is not writable by uid **65534** — the log says so;
 - the config changed since the file was written;
-- the server was upgraded to a version that records things differently.
+- the server was moved to a version that cannot read the file, such as a rollback to an older image.
 
 The last two are one slow boot, then fast again. The cache is always safe to
 delete; it costs one full download.
