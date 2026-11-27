@@ -271,6 +271,10 @@ What the fallback does not change is the *listing*. `_files.md` lists the
 still advertises none — the fallback is for a citation that would otherwise
 dangle, not a way to publish a tree by accident.
 
+The fallback reads through `resources/read` and the `read_resource` tool alone. Its file is in
+no skill's entry, so a Skills-extension client that verifies a skill's files against its entry
+refuses it.
+
 ## `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_SKILL_DIR}` in a body
 
 A `SKILL.md` that writes either is served with them resolved into this address

@@ -211,7 +211,7 @@ Penpot design tooling.
 Start at penpot-router. Call high_level_overview before any Penpot write.
 Skills: skill://penpot/_index.md
 
-Skills arrive through the Skills extension; each reads at skill://<library>/<path>/SKILL.md, and its _manifest lists the other files it ships.
+Skills arrive through the Skills extension; each reads at skill://<library>/<path>/SKILL.md, and its entry lists the files it ships.
 ```
 
 Under `extension` and `local`, `prompts/list` does not list the plugins'
@@ -226,7 +226,7 @@ put anything a library needs to add in its `notes`.
 |---|---|
 | Resources (default) | `Read a listed skill at skill://<library>/<path>/SKILL.md; read its _manifest in place of SKILL.md for the other files it ships.` (with a prefix, `kb+skill://<library>/<path>/SKILL.md`) |
 | Tools (`?resources=off`, `Kb-Resources: off`, or a VS Code client with no setting) | `Read these with read_resource.` |
-| Extension (`?via=extension`) | `Skills arrive through the Skills extension; each reads at skill://<library>/<path>/SKILL.md, and its _manifest lists the other files it ships.` |
+| Extension (`?via=extension`) | `Skills arrive through the Skills extension; each reads at skill://<library>/<path>/SKILL.md, and its entry lists the files it ships.` |
 
 A session keeps the text it was given; a reconnect picks up a new one. Claude
 Code cuts server instructions at 4,096 characters
