@@ -273,14 +273,15 @@ applies to them exactly as it applies to the prompts.
 
 ## A live prompt
 
-A prompt file from a `cache: live` source is checked along with its plugin's
-skill and agent files, on each request whose scope admits the plugin. When one
-has moved, the plugin is re-read and the prompt as edited is served from **that
-same** request, with its arguments, defaults and dialect following the edit: no
+A prompt file from a `cache: live` source is revalidated in the background along
+with its plugin's skill and agent files, started by each request whose scope
+admits the plugin. When one has moved, the plugin is re-read and the prompt as
+edited is served from **the first request after the background revalidation that
+finds it**, with its arguments, defaults and dialect following the edit: no
 refresh is needed. Every prompt file the plugin's globs, manifest or convention
 selected at the last refresh is watched, served or not, so one that was skipped
-as broken serves from the request that notices its fix. A prompt file
-added to a live plugin appears at the next refresh.
+as broken serves from the first request after the revalidation that notices its
+fix. A prompt file added to a live plugin appears at the next refresh.
 
 An edit that leaves the file no longer a prompt — unreadable, no frontmatter,
 YAML that does not parse, a placeholder that is not a declared argument, or a

@@ -308,23 +308,25 @@ caller's scope fail alike: `-32602`, `Agent not found`,
 `data: {"reason": "agent_not_found"}`.
 
 On a `cache: live` source, every request that reads skills or agents under a
-scope admitting the plugin revalidates its agent files. An edit is served by
-`agents/list` and `agents/get` alike **from the request that finds it on**. An
-edit of the frontmatter `name`
-serves the agent under its new name without a refresh, and a later plugin's
-agent it now clashes with is renamed.
+scope admitting the plugin starts a background revalidation of its agent files.
+An edit is served by `agents/list` and `agents/get` alike **from the first
+request after the background revalidation that finds it**. An edit of the
+frontmatter `name` serves the agent under its new name without a refresh, and a
+later plugin's agent it now clashes with is renamed.
 
 An edit that leaves the file no longer an agent — unreadable, not UTF-8,
 frontmatter missing, not a mapping or with no JSON form, or a `name` or
-`description` it would be refused for — is refused. The plugin keeps its last good build, the agent under its name and the
-plugin's skills and prompts included, and the log carries one warning. It tries
-again when a file of the plugin changes. An edit that gives an agent the name
-another file of its plugin serves still reads, so nothing is kept: from the
-request that finds it the first of the two in path order is served and the other
-is skipped. One whose new name is taken in the library, its `<name>@<plugin>`
-too, still reads as well: from the request that finds it that agent is the library's
-`unserved`, as a refresh would leave it. A refresh reads the plugin from its source, and has no earlier build
-to keep.
+`description` it would be refused for — is refused. The plugin keeps its last
+good build, the agent under its name and the plugin's skills and prompts
+included, and the log carries one warning. It tries again when a file of the
+plugin changes. An edit that gives an agent the name another file of its plugin
+serves still reads, so nothing is kept: from the first request after the
+background revalidation that finds it the first of the two in path order is
+served and the other is skipped. One whose new name is taken in the library, its
+`<name>@<plugin>` too, still reads as well: from the first request after the
+background revalidation that finds it that agent is the library's `unserved`, as
+a refresh would leave it. A refresh reads the plugin from its source, and has no
+earlier build to keep.
 
 ### kb never runs a plugin's MCP servers
 

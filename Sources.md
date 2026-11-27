@@ -169,14 +169,13 @@ because that scheme is built in and nothing could ever address such a source.
 copied when it is built and read from disk thereafter, so a request touches no
 network at all.
 
-`cache: live` keeps that copy and revalidates a file **as it is read** — one
-PROPFIND for its ETag, and a download only if the ETag moved. A file edited in
-Nextcloud is served with no refresh and no restart: a library file on the next
-read, and a skill's, an agent's or a prompt's file **in the request that finds
-the edit**. A request that reads skills, agents or prompts revalidates every
-live skill, agent and prompt file its scope admits and re-reads a plugin whose
-files moved, and that request already reads the edit — the skill's `_manifest`,
-its `skills/get` entry, and the plugin's agents and prompts included. An agent or prompt saved mid-edit, so that it no longer
+`cache: live` keeps that copy and revalidates it **in the background**, started
+by a read: one listing of the folder, and a download of each file whose ETag
+moved. A read never waits for the server. A file edited in Nextcloud is served
+with no refresh and no restart, **from the first request after that
+revalidation**: a library file, and a skill's, an agent's or a prompt's file
+alike, the skill's `_manifest`, its `skills/get` entry, and the plugin's agents
+and prompts included. An agent or prompt saved mid-edit, so that it no longer
 reads, leaves its plugin serving the last good build until a later save reads.
 It needs a WebDAV source; on git or a local directory it would be a dial that does nothing,
 and it is refused at load.

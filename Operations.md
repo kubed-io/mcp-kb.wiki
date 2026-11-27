@@ -108,10 +108,11 @@ delete; it costs one full download.
 
 ## A WebDAV server stops answering
 
-A `cache: live` source checks each file as it is read. If the server stops
-answering, one read waits a short timeout, then the source is served from its
-local copy for the next 30 seconds and shows `cooling: true` in `/health`. It
-recovers on its own once the server answers.
+A `cache: live` source is revalidated in the background, started by a read. If
+the server stops answering, that revalidation waits a short timeout; no read
+waits for it. The source is then served from its local copy for the next 30
+seconds and shows `cooling: true` in `/health`. It recovers on its own once the
+server answers.
 
 ---
 
