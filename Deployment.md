@@ -32,6 +32,7 @@ file's `tags` and leaves the others. A blank value is unset.
 | `HOST` | `--host` | `0.0.0.0` | Bind address, http only |
 | `PORT` | `--port` | `8000` | Port, http only |
 | `LOG_LEVEL` | `--log-level` | `INFO` | The least severe line written, by every logger in the process. A fetch, plugin or library changing state is `INFO`, `WARNING` (stale, skipped) or `ERROR` (failed). Traffic is held back to `DEBUG`: a request line per MCP call from uvicorn, and a line per WebDAV request from httpx |
+| `GRACEFUL_TIMEOUT` | `--graceful-timeout` | `15` | How many seconds HTTP calls in flight get to finish on a stop, after open streams are closed |
 | `TELEMETRY_PROFILES` | `--telemetry-profiles` | none | The Pyroscope address; setting it turns profiles on. One with `user:token@` in it is refused |
 | `TELEMETRY_PROFILE_CPU` | `--telemetry-profile-cpu` | `true` | Sample CPU while profiles are on |
 | `TELEMETRY_PROFILE_MEMORY` | `--telemetry-profile-memory` | `true` | Sample allocations while profiles are on |
@@ -40,6 +41,7 @@ file's `tags` and leaves the others. A blank value is unset.
 | `DELIVERY_RESOURCES` | `--delivery-resources` | none | The default for whether a client reads resources, `on`, or takes them as tools, `off` |
 | `DELIVERY_LISTED` | `--delivery-listed` | none | The default for what `resources/list` shows: a comma string of `skills`, `prompts` and `agents` |
 | `DELIVERY_VIA` | `--delivery-via` | none | The default for how a client takes the plugins: `mcp`, `extension` or `local` |
+| `DELIVERY_MAX` | `--delivery-max` | none | The default max skills a listing holds: a whole number of 1 or more, or `all`; with none set, 100 |
 
 The boot logs one line naming every item not at its default and where its value
 came from, with a secret shown as `***`.
@@ -98,7 +100,7 @@ refuses one that carries it.
 ## Kubernetes
 
 There are no manifests in this repository — deployment is the installer's — but
-five details are worth copying rather than rediscovering.
+six details are worth copying rather than rediscovering.
 
 **The config, and prompts, come from ConfigMaps.** Mount the config at
 `/etc/mcp-kb/config.yaml` and, if you ship prompts or skills with the
@@ -167,6 +169,10 @@ failed fetch converts a partial outage into a restart loop, and a restart does
 not fix an unreachable remote. Alert on the body; probe on the status code. The
 one restart that is worth it — refused credentials on a first build — the
 process already does by exiting.
+
+**Give a stop longer than 15 seconds.** Keep `terminationGracePeriodSeconds`
+above `GRACEFUL_TIMEOUT`, 15 by default, so in-flight calls finish and open
+streams close before the kill.
 
 **Credentials are Secrets, referenced by name.** The config file holds
 `{env: NEXTCLOUD_PASSWORD}`, never a value, so it is safe to keep in a ConfigMap

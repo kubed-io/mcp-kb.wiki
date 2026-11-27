@@ -128,7 +128,7 @@ A secret named by the environment variable that holds it.
 
 How kb serves: kubed-mcp's `serving` section, with kb's defaults.
 
-kb serves `http` on every address by default, as a container does, and serves `stdio` or `http` alone: `sse` and `streamable-http` are a config error. `port` and `log_level` are kubed-mcp's as they are.
+kb serves `http` on every address by default, as a container does, and serves `stdio` or `http` alone: `sse` and `streamable-http` are a config error. `port`, `log_level` and `graceful_timeout` are kubed-mcp's as they are.
 
 | Field | Type | Required | Default | Env | Flag | Notes |
 |---|---|---|---|---|---|---|
@@ -136,6 +136,7 @@ kb serves `http` on every address by default, as a container does, and serves `s
 | `host` | string | no | `0.0.0.0` | `HOST` | `--host` | The address the http transport binds. |
 | `port` | integer | no | `8000` | `PORT` | `--port` | The port an HTTP transport listens on. |
 | `log_level` | string | no | `INFO` | `LOG_LEVEL` | `--log-level` | The root logger's level, set when the server runs. One of `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG` |
+| `graceful_timeout` | number | no | `15` | `GRACEFUL_TIMEOUT` | `--graceful-timeout` | Seconds in-flight HTTP requests get to finish when the server stops; a stop by signal ends listen streams at once, a programmatic stop waits up to graceful_timeout for them. stdio doesn't read it. |
 
 ## Telemetry
 
@@ -153,13 +154,14 @@ What the process reports: kubed-mcp's `telemetry` section, profiles, traces and 
 
 The config's defaults for the delivery inputs: None leaves the built-in one.
 
-Each is a lax string, checked when the server is built: a value its input doesn't take is warned once and ignored, and the next level answers.
+Each is a lax string, and `max` may be a whole number too, checked when the server is built: a value its input doesn't take is warned once and ignored, and the next level answers.
 
 | Field | Type | Required | Default | Env | Flag | Notes |
 |---|---|---|---|---|---|---|
 | `resources` | string | no | — | `DELIVERY_RESOURCES` | `--delivery-resources` | Whether the client reads resources, on, or takes them as tools, off. |
 | `listed` | string | no | — | `DELIVERY_LISTED` | `--delivery-listed` | What resources/list shows, a comma string of skills, prompts and agents. |
 | `via` | string | no | — | `DELIVERY_VIA` | `--delivery-via` | How the client takes the plugins: mcp, extension or local. |
+| `max` | string or integer | no | — | `DELIVERY_MAX` | `--delivery-max` | How many skills a listing shows, a whole number or all for no cap; it counts skills only. |
 
 ## Setting an item without the file
 
