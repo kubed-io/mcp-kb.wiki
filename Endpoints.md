@@ -147,9 +147,9 @@ One materialised tree, keyed under `fetches` by its fetch key — the plugin add
 | `fingerprint` | object | no | A cheap summary of the tree, which a refresh re-takes and compares to decide whether to rebuild. Its keys are the backend's own and are not a contract: a `file://` fetch counts `files` and `bytes` and takes the `newest` mtime, git reports the exported `commit` with the `ref` it was resolved from and the `remote` tip that ref names now, WebDAV the `exported` and `remote` ETag digests with a file count for each. |
 | `live` | boolean | no | Present and true only for a `cache: live` source, whether or not a read has happened yet. |
 | `error` | string | no | Present when `stale` (why the last refresh failed, while the previous good tree keeps serving) or `failed` (why nothing was ever materialised). |
-| `revalidated` | integer | no | Live fetches only: files priced against the server since this snapshot was built. |
+| `revalidated` | integer | no | Live fetches only: files compared against the server's listing since this snapshot was built. |
 | `fetched` | integer | no | Live fetches only: of those, the ones that had moved and were downloaded again. |
-| `cooling` | boolean | no | Live fetches only: present and true while a failed revalidation has this fetch's reads suspended. |
+| `cooling` | boolean | no | Live fetches only: present and true while a failed revalidation has this fetch's background revalidation suspended. |
 
 ---
 
