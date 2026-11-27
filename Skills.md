@@ -129,10 +129,10 @@ one left out is listed, with the reason, under that plugin's `skipped` in
 A served skill also passes the [Agent Skills](https://agentskills.io/specification)
 checks FastMCP applies: frontmatter that is strict YAML (no aliases or
 duplicate keys) with a `name` and a `description` of 1–1024 characters, no
-symlink, at most 512 files and 16 MiB. It holds no hidden file or folder either,
-at any depth: FastMCP serves a skill's folder whole, so until kubed-mcp skips
-dot files, one `.gitkeep` under `assets/` keeps the whole skill from being
-served. One that fails is not served at all — no file of it reads, and no index,
+symlink, at most 512 files and 16 MiB. A hidden file or folder — one whose name
+starts with `.`, at any depth — counts for none of these: it is left out of the
+skill, so a `.gitkeep` under `assets/` or a stray `.env` is simply not served,
+and the rest of the skill is. One that fails is not served at all — no file of it reads, and no index,
 listing or rewritten name points at it — and the server log says why, once. A
 live skill edited upstream into one that fails goes the same way until it
 builds again. A skill that fails only under one gateway prefix — one that takes
@@ -216,9 +216,10 @@ read skill://grafana/grafana-lgtm/loki/references/logql.md
 nothing is prefetched; that is the whole point of the manifest being a separate
 read. Fetch a reference when you are about to use it.
 
-The manifest lists every file of the skill, and a served skill has nothing to
-leave out: one holding a hidden file or folder — a `.env`, a swap file, a
-`.git/`, a `.gitkeep`, a `.github/` — or a symlink is not served at all (see
+The manifest lists every file the skill serves. A hidden file or folder in it —
+a `.env`, a swap file, a `.git/`, a `.gitkeep`, a `.github/` — is not one of
+them: it is in no manifest, folder or entry, and reading it answers as for a
+file that is not there. A skill holding a symlink is not served at all (see
 [above](#what-makes-a-skill)).
 
 ## `_files.md` — what a library ships outside its skills
