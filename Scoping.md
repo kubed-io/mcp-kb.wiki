@@ -228,6 +228,10 @@ put anything a library needs to add in its `notes`.
 | Tools (`?resources=off`, `Kb-Resources: off`, or a VS Code client with no setting) | `Read these with read_resource.` |
 | Extension (`?via=extension`) | `Skills arrive through the Skills extension; each reads at skill://<library>/<path>/SKILL.md, and its entry lists the files it ships.` |
 
+When the cap (`max`) cut the listing, the text under `mcp` and `extension` says
+how many of how many skills are listed, in one line before the footer:
+`3 of 4 skills are listed; every skill reads through its library's _index.md.`
+
 A session keeps the text it was given; a reconnect picks up a new one. Claude
 Code cuts server instructions at 4,096 characters
 (`CLAUDE_CODE_MAX_MCP_DESCRIPTION_LENGTH` changes it), which is why a long
