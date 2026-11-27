@@ -98,7 +98,7 @@ for every one, and the operator sets the default with `DELIVERY_MAX`. The cap ke
 skills in the order the server adds plugins: libraries in config order, each library's plugins in
 its order, a plugin's skill folders as found, and each folder's skills by name. The rest are left
 out of the listing and nothing else: they still read, `skills/get` still answers, and they stay in
-every `_index.md`. So order the config's libraries and each library's plugins to choose what is
+their `_index.md`, the index of the library or folder each sits in. So order the config's libraries and each library's plugins to choose what is
 left out. A scope cuts from what it admits, and a library's `_files.md` is never cut.
 
 ## What makes a skill
