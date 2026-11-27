@@ -15,7 +15,7 @@ use wherever yours runs — in Kubernetes, the Service's name.
 
 ## The URL, and what you can put on it
 
-Five query parameters change what a client is shown. All are optional, and each
+These query parameters change what a client is shown. All are optional, and each
 has a header form that **wins over it**, so a setting pinned inside a credential
 cannot be overridden by whoever pastes the URL.
 
@@ -27,10 +27,11 @@ cannot be overridden by whoever pastes the URL.
 | `?tag=a,b` | `Kb-Tag` | Restricts it to what carries **all** of those tags; repeat the parameter to mean any of the groups |
 | `?listed=<what>` | `Kb-Listed` (or `X-MCP-Listed`) | What `resources/list` holds: `skills` (the default), `prompts`, `agents` or `none` |
 | `?via=<mode>` | `Kb-Via` (or `X-MCP-Via`) | What the instructions point at: `mcp` (the default), `extension` or `local` |
+| `?max=<n>` | `Kb-Max` (or `X-MCP-Max`) | Lists at most n skills (100 by default); `all` lists every one |
 
 `off` (or `false`, `0`, `no`, `none`) on `resources` makes the two tools appear;
 `on`, `true`, `1` or `yes` hides them. Any other value is ignored, and with none
-the client's known default answers (VS Code: off). `listed` takes `skills`, `prompts`, `agents` or `none`. `via` takes `mcp`, `extension` or `local`; any other value means `mcp`. Under `extension` and `local` the resource listing holds no skills unless you send `listed` the same way you send `via` (`Kb-Listed` beside `Kb-Via`, say), and under `local` `skills/list` and `agents/list` come back empty too; every skill and agent still reads by its address or name.
+the client's known default answers (VS Code: off). `listed` takes `skills`, `prompts`, `agents` or `none`. `via` takes `mcp`, `extension` or `local`; any other value means `mcp`. `max` takes a whole number of 1 or more, or `all`; any other value is ignored, and a skill left out still reads, gets and is in its library's `_index.md`. Under `extension` and `local` the resource listing holds no skills unless you send `listed` the same way you send `via` (`Kb-Listed` beside `Kb-Via`, say), and under `local` `skills/list` and `agents/list` come back empty too; every skill and agent still reads by its address or name.
 
 The older names (`X-Skill-Library`, `X-Skill-Categories`, `X-Skill-Tags`,
 `?categories=`, `?tags=`) still work; the `Kb-`

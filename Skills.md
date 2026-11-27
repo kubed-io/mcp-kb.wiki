@@ -93,6 +93,14 @@ into an address anyway, and it is not even unique.
 files, `agents` the agent files, and `none` lists no plugin rows at all. A
 library's `_files.md` is listed under every choice.
 
+A listing holds at most 100 skills; a client sets its own cap with `?max=<n>` (`Kb-Max`), or `all`
+for every one, and the operator sets the default with `DELIVERY_MAX`. The cap keeps the first
+skills in the order the server adds plugins: libraries in config order, each library's plugins in
+its order, a plugin's skill folders as found, and each folder's skills by name. The rest are left
+out of the listing and nothing else: they still read, `skills/get` still answers, and they stay in
+every `_index.md`. So order the config's libraries and each library's plugins to choose what is
+left out. A scope cuts from what it admits, and a library's `_files.md` is never cut.
+
 ## What makes a skill
 
 A folder holding a `SKILL.md`, found as Claude Code finds one: each folder
