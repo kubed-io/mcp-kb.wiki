@@ -252,7 +252,10 @@ Setting `profiles` turns profiles on, and `otel: true` turns on traces and
 metrics. The service name is `OTEL_SERVICE_NAME`, else `mcp-kb`. The standard
 `OTEL_*` variables configure OpenTelemetry, and `POD_NAME` and `POD_NAMESPACE`,
 set from the downward API, label profiles by pod; the config's `tags` win over
-them. Metrics are pushed over OTLP, or scraped from the exporter's own port
+them. The image sets `SERVICE_REPOSITORY` and `SERVICE_GIT_REF`, so its profiles carry
+`service_repository` and `service_git_ref`, and Pyroscope opens each frame's source at the
+image's commit through the repository's `.pyroscope.yaml`; a `tags` entry of either name wins
+here too. Metrics are pushed over OTLP, or scraped from the exporter's own port
 with `OTEL_METRICS_EXPORTER=prometheus`. The server adds no metrics route.
 
 A `profiles` address with `user:token@` in it is refused, as a source URL is.
