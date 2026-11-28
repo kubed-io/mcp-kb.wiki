@@ -31,7 +31,7 @@ cannot be overridden by whoever pastes the URL.
 
 `off` (or `false`, `0`, `no`, `none`) on `resources` makes the two tools appear;
 `on`, `true`, `1` or `yes` hides them. Any other value is ignored, and with none
-the client's known default answers (VS Code: off). `listed` takes `skills`, `prompts`, `agents` or `none`. `via` takes `mcp`, `extension` or `local`; any other value means `mcp`. `max` takes a whole number of 1 or more, or `all`; any other value is ignored, and a skill left out still reads, gets and is in its `_index.md` (the index of the library or folder it sits in). Under `extension` and `local` the resource listing holds no skills unless you send `listed` the same way you send `via` (`Kb-Listed` beside `Kb-Via`, say), and under `local` `skills/list` and `agents/list` come back empty too; every skill and agent still reads by its address or name.
+the client's known default answers (VS Code: off). `listed` takes `skills`, `prompts`, `agents` or `none`. `via` takes `mcp`, `extension` or `local`; any other value means `mcp`. `max` takes a whole number of 1 or more, or `all`; any other value is ignored, and a skill left out still reads, gets and is in its `_index.md` (the index of the library or folder it sits in). `skills/list` lists skills only under `extension`, and there the resource listing holds none unless you send `listed` the same way you send `via` (`Kb-Listed` beside `Kb-Via`, say). Under `local` the listings hold none of the plugins' skills, prompts or agents. Every skill, prompt and agent still reads by its address or name.
 
 The older names (`X-Skill-Library`, `X-Skill-Categories`, `X-Skill-Tags`,
 `?categories=`, `?tags=`) still work; the `Kb-`

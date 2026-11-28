@@ -214,10 +214,10 @@ Skills: skill://penpot/_index.md
 Skills arrive through the Skills extension; each reads at skill://<library>/<path>/SKILL.md, and its entry lists the files it ships.
 ```
 
-Under `extension` and `local`, `prompts/list` does not list the plugins'
-prompts and `resources/list` lists no skills (unless the client sends
-`listed` the same way it sends `via`); under `local`, `skills/list` and
-`agents/list` are empty as well. They all still work by name or address.
+Under `local`, `prompts/list` does not list the plugins' prompts, and
+`agents/list` is empty. `skills/list` lists skills only under `extension`,
+where `resources/list` lists none (unless the client sends `listed` the same
+way it sends `via`). They all still work by name or address.
 
 The footer comes last and follows the client's mode. It is not configurable;
 put anything a library needs to add in its `notes`.
