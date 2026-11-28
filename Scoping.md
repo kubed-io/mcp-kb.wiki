@@ -152,16 +152,15 @@ Skills: skill://penpot/_index.md
 ```
 
 **One library selected.** The section has no heading. When the library has
-`listSkills` true (the default) and the client has not declared the
-`io.modelcontextprotocol/skills` extension, the pointer also lists every skill
+`listSkills` true (the default) and the client's Via is `mcp`, the pointer also lists every skill
 in scope by path, sorted:
 
 ```
 Skills (skill://penpot/_index.md): penpot-anti-slop, penpot-router, …
 ```
 
-A scope narrowed by tag lists only the skills it admits. A client that declares
-the extension builds its own list from `skills/list`, so it gets no names.
+A scope narrowed by tag lists only the skills it admits. Under `extension` no
+names are listed, because `skills/list` lists them.
 
 **Several libraries selected.** Each section sits under a `[library]` heading,
 in config order, and no names are listed:
@@ -181,7 +180,7 @@ a prompt of the library is in scope, then an `Agents:` line when an agent is.
 Each names `prompts://<library>/_index.md` (or `agents://…`) when the library's
 main plugin serves one in scope; otherwise it names the `_index.md` of each
 plugin folder that does, in the library's plugin order. The lines are there in
-both modes, with or without an extension declared, and carry the prefix like
+both modes, and carry the prefix like
 every other address:
 
 ```
