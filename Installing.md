@@ -26,7 +26,7 @@ cannot be overridden by whoever pastes the URL.
 | `?category=<name>` | `Kb-Category` | Restricts it to the libraries listing that category and the plugins declaring it; repeat to mean any of them |
 | `?tag=a,b` | `Kb-Tag` | Restricts it to what carries **all** of those tags; repeat the parameter to mean any of the groups |
 | `?listed=<what>` | `Kb-Listed` (or `X-MCP-Listed`) | What `resources/list` holds: `skills` (the default), `prompts`, `agents` or `none` |
-| `?via=<mode>` | `Kb-Via` (or `X-MCP-Via`) | What the instructions point at: `mcp` (the default), `extension` or `local` |
+| `?via=<mode>` | `Kb-Via` (or `X-MCP-Via`) | Where your client gets its skills: what the instructions point at and what the listings hold. `mcp` (the default), `extension` or `local` |
 | `?max=<n>` | `Kb-Max` (or `X-MCP-Max`) | Lists at most n skills (100 by default); `all` lists every one |
 
 `off` (or `false`, `0`, `no`, `none`) on `resources` makes the two tools appear;
