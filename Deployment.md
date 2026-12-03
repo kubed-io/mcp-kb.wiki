@@ -42,6 +42,17 @@ file's `tags` and leaves the others. A blank value is unset.
 | `DELIVERY_LISTED` | `--delivery-listed` | none | The default for what `resources/list` shows: a comma string of `skills`, `prompts` and `agents` |
 | `DELIVERY_VIA` | `--delivery-via` | none | The default for how a client takes the plugins: `mcp`, `extension` or `local` |
 | `DELIVERY_MAX` | `--delivery-max` | none | The default max skills a listing holds: a whole number of 1 or more, or `all`; with none set, 100 |
+| `LOG_FORMAT` | `--log-format` | `%(asctime)s %(levelname)s %(name)s: %(message)s` | The %-style format of every log line |
+| `LOG_LEVELS` | `--log-levels` | none | A logger's own level over `LOG_LEVEL`, as a JSON object by logger name; `{"uvicorn.access":"INFO"}` keeps uvicorn's request line |
+| `LOG_CLIENT_LEVEL` | `--log-client-level` | none | The least severe log message sent to the client; none leaves FastMCP's own |
+| `HEALTH_READY_TIMEOUT` | `--health-ready-timeout` | `5` | Seconds a component's readiness check gets on `/ready` before it counts as failed |
+| `HEALTH_READY_TTL` | `--health-ready-ttl` | `2` | Seconds an answer of `/ready` is reused; `0` reuses none |
+| `OPENAPI_ENABLED` | `--openapi-enabled` | `false` | Hand `/openapi.yaml`, `/openapi.json` and `/config.schema.json` to kubed-mcp's built-in document. Off, kb serves its own `/openapi.yaml` |
+| `OPENAPI_TITLE` | `--openapi-title` | none | The built-in document's title, with `OPENAPI_ENABLED` on; the server's name when unset |
+| `OPENAPI_DESCRIPTION` | `--openapi-description` | none | The built-in document's description, with `OPENAPI_ENABLED` on |
+| `OPENAPI_SERVERS` | `--openapi-servers` | none | The built-in document's servers, as a JSON array, with `OPENAPI_ENABLED` on |
+| `STORE_URL` | `--store-url` | none | kubed-mcp's store: `memory://`, `redis://` or `rediss://`. kb keeps no state there |
+| `STORE_PREFIX` | `--store-prefix` | none | The prefix of every key the store writes; the server's name when unset |
 
 The boot logs one line naming every item not at its default and where its value
 came from, with a secret shown as `***`.

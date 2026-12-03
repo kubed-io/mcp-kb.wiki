@@ -25,25 +25,11 @@ description of it behind. What that means operationally is in
 | `http://mcp-kb.flow.svc.cluster.local:8000` | In-cluster Service. |
 | `http://localhost:8000` | docker compose. |
 
-## `GET /health`
-
-> Readiness, and the fastest way to see which fetches loaded.
-
-Ignores Kb-Library: an operator asking what this pod serves wants the real catalogue, not one client's scoped view of it.
-
-```bash
-curl $MCP_KB/health
-```
-
-| Status | Body | Means |
-|---|---|---|
-| `200` | [Health](#health) | The catalogue this pod is serving right now. |
-
 ## `POST /reindex`
 
 > Rebuild every fetch now.
 
-Re-reads exactly the fetches the config's plugins and marketplaces name — what the background refresh loop would do on its own — and returns /health plus `rebuilt`. Takes no input and needs no authorisation beyond what the config has already decided.
+Re-reads exactly the fetches the config's plugins and marketplaces name — what the background refresh loop would do on its own — and returns the catalogue report plus `rebuilt`. Takes no input and needs no authorisation beyond what the config has already decided.
 
 ```bash
 curl -X POST $MCP_KB/reindex
@@ -58,7 +44,7 @@ curl -X POST $MCP_KB/reindex
 
 ## Health
 
-Always 200: a fetch or a plugin that failed to load is reported inside `fetches` and `plugins`, never raised as a failed request.
+The catalogue report, `components.catalogue` of `/health`. Always 200: a fetch or a plugin that failed to load is reported inside `fetches` and `plugins`, never raised as a failed request.
 
 | Field | Type | Always | Means |
 |---|---|---|---|

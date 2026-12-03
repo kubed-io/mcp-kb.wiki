@@ -37,6 +37,7 @@ The config's root: the sources, the plugins under them, the libraries, and where
 
 | Field | Type | Required | Default | Env | Flag | Notes |
 |---|---|---|---|---|---|---|
+| `$schema` | string | no | — | — | — | The URL of this schema, for an editor. |
 | `sources` | list of [SourceConfig](#sourceconfig) | no | — | `KB_SOURCES` | `--sources` | Backends, named once: where bytes come from and how to log in. |
 | `plugins` | list of [PluginConfig](#pluginconfig) | no | — | `KB_PLUGINS` | `--plugins` | Folders of skills, agents and prompts under a source. |
 | `libraries` | list of [LibraryConfig](#libraryconfig) | no | — | `KB_LIBRARIES` | `--libraries` | Saved queries over plugins: the first segment of every address served. |
@@ -44,6 +45,10 @@ The config's root: the sources, the plugins under them, the libraries, and where
 | `serving` | [Serving](#serving) | no | — | — | — |  |
 | `telemetry` | [Telemetry](#telemetry) | no | — | — | — |  |
 | `delivery` | [DeliverySettings](#deliverysettings) | no | — | — | — |  |
+| `logging` | [LoggingSettings](#loggingsettings) | no | — | — | — |  |
+| `openapi` | [OpenAPI](#openapi) | no | — | — | — |  |
+| `health` | [HealthSettings](#healthsettings) | no | — | — | — |  |
+| `store` | [StoreSettings](#storesettings) | no | — | — | — |  |
 
 ## SourceConfig
 
@@ -128,14 +133,13 @@ A secret named by the environment variable that holds it.
 
 How kb serves: kubed-mcp's `serving` section, with kb's defaults.
 
-kb serves `http` on every address by default, as a container does, and serves `stdio` or `http` alone: `sse` and `streamable-http` are a config error. `port`, `log_level` and `graceful_timeout` are kubed-mcp's as they are.
+kb serves `http` on every address by default, as a container does, and serves `stdio` or `http` alone: `sse` and `streamable-http` are a config error. `port` and `graceful_timeout` are kubed-mcp's as they are.
 
 | Field | Type | Required | Default | Env | Flag | Notes |
 |---|---|---|---|---|---|---|
 | `transport` | string | no | `http` | `TRANSPORT` | `--transport` | The transport kb serves on: http or stdio. One of `stdio`, `http` |
 | `host` | string | no | `0.0.0.0` | `HOST` | `--host` | The address the http transport binds. |
 | `port` | integer | no | `8000` | `PORT` | `--port` | The port an HTTP transport listens on. |
-| `log_level` | string | no | `INFO` | `LOG_LEVEL` | `--log-level` | The root logger's level, set when the server runs. One of `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG` |
 | `graceful_timeout` | number | no | `15` | `GRACEFUL_TIMEOUT` | `--graceful-timeout` | Seconds in-flight HTTP requests get to finish when the server stops; a stop by signal ends listen streams at once, a programmatic stop waits up to graceful_timeout for them. stdio doesn't read it. |
 
 ## Telemetry
@@ -162,6 +166,52 @@ Each is a lax string, and `max` may be a whole number too, checked when the serv
 | `listed` | string | no | — | `DELIVERY_LISTED` | `--delivery-listed` | What resources/list shows, a comma string of skills, prompts and agents. |
 | `via` | string | no | — | `DELIVERY_VIA` | `--delivery-via` | How the client takes the plugins: mcp, extension or local. |
 | `max` | string or integer | no | — | `DELIVERY_MAX` | `--delivery-max` | How many skills a listing shows, a whole number or all for no cap; it counts skills only. |
+
+## LoggingSettings
+
+The `logging` section, registered in every server.
+
+`level` is the root logger's, `levels` sets a logger's own over it, and `client_level` is the least severe message FastMCP sends the client. Levels are read case-insensitively. A server changes a default by subclassing it, marked `@config("logging")`, and restates `Field(default, env=..., arg=...)` on each field it changes.
+
+| Field | Type | Required | Default | Env | Flag | Notes |
+|---|---|---|---|---|---|---|
+| `level` | string | no | `INFO` | `LOG_LEVEL` | `--log-level` | The root logger's level. One of `CRITICAL`, `ERROR`, `WARNING`, `INFO`, `DEBUG` |
+| `format` | string | no | `%(asctime)s %(levelname)s %(name)s: %(message)s` | `LOG_FORMAT` | `--log-format` | The %-style format of every log line. |
+| `levels` | object of string | no | — | `LOG_LEVELS` | `--log-levels` | A logger's own level, by logger name, over the root's. |
+| `client_level` | string | no | — | `LOG_CLIENT_LEVEL` | `--log-client-level` | The least severe log message the server sends the client; None leaves FastMCP's own. One of `debug`, `info`, `notice`, `warning`, `error`, `critical`, `alert`, `emergency` |
+
+## HealthSettings
+
+How the readiness probe runs the components' `ready()`.
+
+| Field | Type | Required | Default | Env | Flag | Notes |
+|---|---|---|---|---|---|---|
+| `ready_timeout` | number | no | `5` | `HEALTH_READY_TIMEOUT` | `--health-ready-timeout` | Seconds each component's ready() gets before it counts as failed. |
+| `ready_ttl` | number | no | `2` | `HEALTH_READY_TTL` | `--health-ready-ttl` | Seconds an answer of the readiness probe is reused; 0 reuses none. |
+
+## OpenAPI
+
+kubed-mcp's `openapi` section, off by default.
+
+kb serves its own hand-built document at `/openapi.yaml` (`routes.py`), which describes `/reindex`; kubed-mcp's built-in would answer that path first, and serve `/openapi.json` and `/config.schema.json` besides, which kb has never served. Set `OPENAPI_ENABLED` to take kubed-mcp's instead.
+
+| Field | Type | Required | Default | Env | Flag | Notes |
+|---|---|---|---|---|---|---|
+| `enabled` | boolean | no | `false` | `OPENAPI_ENABLED` | `--openapi-enabled` | Whether the server serves kubed-mcp's OpenAPI document and config schema. |
+| `title` | string | no | — | `OPENAPI_TITLE` | `--openapi-title` | The document's title; the server's name when unset. |
+| `description` | string | no | — | `OPENAPI_DESCRIPTION` | `--openapi-description` | The document's description; the distribution's summary when unset. |
+| `servers` | list of object | no | — | `OPENAPI_SERVERS` | `--openapi-servers` | The document's servers, as OpenAPI writes them. |
+
+## StoreSettings
+
+Where the server's `Store` keeps its values, and under what prefix.
+
+`memory://` keeps them in the process; `redis://` and `rediss://` keep them on a Redis server. Both need `kubed-mcp[store]`. The store is opened when a tool asks for it, and at start-up on Redis, so an unreachable server fails the boot.
+
+| Field | Type | Required | Default | Env | Flag | Notes |
+|---|---|---|---|---|---|---|
+| `url` | string | no | — | `STORE_URL` | `--store-url` | The store's engine: memory://, redis:// or rediss://, with credentials. |
+| `prefix` | string | no | — | `STORE_PREFIX` | `--store-prefix` | The prefix of every key the store writes; the server's name when unset. |
 
 ## Setting an item without the file
 
