@@ -47,8 +47,6 @@ The config's root: the sources, the plugins under them, the libraries, and where
 | `telemetry` | [Telemetry](#telemetry) | no | — | — | — |  |
 | `delivery` | [DeliverySettings](#deliverysettings) | no | — | — | — |  |
 | `logging` | [LoggingSettings](#loggingsettings) | no | — | — | — |  |
-| `openapi` | [OpenAPI](#openapi) | no | — | — | — |  |
-| `health` | [HealthSettings](#healthsettings) | no | — | — | — |  |
 | `redis` | [RedisSettings](#redissettings) | no | — | — | — |  |
 | `store` | [StoreSettings](#storesettings) | no | — | — | — |  |
 
@@ -133,13 +131,14 @@ A secret named by the environment variable that holds it.
 
 ## Server
 
-How kb serves: kubed-mcp's `server` section, binding every address by default, as a container does. `port` and `graceful_timeout` are kubed-mcp's as they are. The transport is kubed-mcp's top-level `transport`, which `load` narrows.
+How kb serves: kubed-mcp's `server` section, binding every address by default, as a container does, and with kubed-mcp's OpenAPI document off by default. kb serves its own hand-built document at `/openapi.yaml` (`routes.py`), which describes `/reindex`; kubed-mcp's would answer that path first, and serve `/openapi.json` and `/config.schema.json` besides, which kb has never served. `port` and `graceful_timeout` are kubed-mcp's as they are. The transport is kubed-mcp's top-level `transport`, which `load` narrows.
 
 | Field | Type | Required | Default | Env | Flag | Notes |
 |---|---|---|---|---|---|---|
 | `host` | string | no | `0.0.0.0` | `HOST` | `--host` | The address the http transport binds. |
 | `port` | integer | no | `8000` | `PORT` | `--port` | The port an HTTP transport listens on. |
 | `graceful_timeout` | number | no | `15` | `GRACEFUL_TIMEOUT` | `--graceful-timeout` | Seconds in-flight HTTP requests get to finish when the server stops; a stop by signal ends listen streams at once, a programmatic stop waits up to graceful_timeout for them. stdio doesn't read it. |
+| `openapi` | boolean | no | `false` | `OPENAPI` | `--openapi` | Whether kubed-mcp serves its own OpenAPI document and config schema, at /openapi.yaml, /openapi.json and /config.schema.json, in place of kb's /openapi.yaml. |
 
 ## Telemetry
 
@@ -178,28 +177,6 @@ The `logging` section, registered in every server.
 | `format` | string | no | `%(asctime)s %(levelname)s %(name)s: %(message)s` | `LOG_FORMAT` | `--log-format` | The %-style format of every log line. |
 | `levels` | object of string | no | — | `LOG_LEVELS` | `--log-levels` | A logger's own level, by logger name, over the root's. |
 | `client_level` | string | no | — | `LOG_CLIENT_LEVEL` | `--log-client-level` | The least severe log message the server sends the client; None leaves FastMCP's own. One of `debug`, `info`, `notice`, `warning`, `error`, `critical`, `alert`, `emergency` |
-
-## HealthSettings
-
-How the readiness probe runs the components' `ready()`.
-
-| Field | Type | Required | Default | Env | Flag | Notes |
-|---|---|---|---|---|---|---|
-| `ready_timeout` | number | no | `5` | `HEALTH_READY_TIMEOUT` | `--health-ready-timeout` | Seconds each component's ready() gets before it counts as failed. |
-| `ready_ttl` | number | no | `2` | `HEALTH_READY_TTL` | `--health-ready-ttl` | Seconds an answer of the readiness probe is reused; 0 reuses none. |
-
-## OpenAPI
-
-kubed-mcp's `openapi` section, off by default.
-
-kb serves its own hand-built document at `/openapi.yaml` (`routes.py`), which describes `/reindex`; kubed-mcp's built-in would answer that path first, and serve `/openapi.json` and `/config.schema.json` besides, which kb has never served. Set `OPENAPI_ENABLED` to take kubed-mcp's instead.
-
-| Field | Type | Required | Default | Env | Flag | Notes |
-|---|---|---|---|---|---|---|
-| `enabled` | boolean | no | `false` | `OPENAPI_ENABLED` | `--openapi-enabled` | Whether the server serves kubed-mcp's OpenAPI document and config schema. |
-| `title` | string | no | — | `OPENAPI_TITLE` | `--openapi-title` | The document's title; the server's name when unset. |
-| `description` | string | no | — | `OPENAPI_DESCRIPTION` | `--openapi-description` | The document's description; the distribution's summary when unset. |
-| `servers` | list of object | no | — | `OPENAPI_SERVERS` | `--openapi-servers` | The document's servers, as OpenAPI writes them. |
 
 ## StoreSettings
 

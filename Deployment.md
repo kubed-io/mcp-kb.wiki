@@ -33,6 +33,7 @@ file's `tags` and leaves the others. A blank value is unset.
 | `PORT` | `--port` | `8000` | Port, http only |
 | `LOG_LEVEL` | `--log-level` | `INFO` | The least severe line written, by every logger in the process. A fetch, plugin or library changing state is `INFO`, `WARNING` (stale, skipped) or `ERROR` (failed). Traffic is held back to `DEBUG`: a request line per MCP call from uvicorn, and a line per WebDAV request from httpx |
 | `GRACEFUL_TIMEOUT` | `--graceful-timeout` | `15` | How many seconds HTTP calls in flight get to finish on a stop, after open streams are closed |
+| `OPENAPI` | `--openapi` | `false` | Hand `/openapi.yaml`, `/openapi.json` and `/config.schema.json` to kubed-mcp's built-in document and config schema, which leave out `/reindex`. Off, kb serves its own `/openapi.yaml` |
 | `TELEMETRY_PROFILES` | `--telemetry-profiles` | none | The Pyroscope address; setting it turns profiles on. One with `user:token@` in it is refused |
 | `TELEMETRY_PROFILE_CPU` | `--telemetry-profile-cpu` | `true` | Sample CPU while profiles are on |
 | `TELEMETRY_PROFILE_MEMORY` | `--telemetry-profile-memory` | `true` | Sample allocations while profiles are on |
@@ -45,12 +46,6 @@ file's `tags` and leaves the others. A blank value is unset.
 | `LOG_FORMAT` | `--log-format` | `%(asctime)s %(levelname)s %(name)s: %(message)s` | The %-style format of every log line |
 | `LOG_LEVELS` | `--log-levels` | none | A logger's own level over `LOG_LEVEL`, as a JSON object by logger name; `{"uvicorn.access":"INFO"}` keeps uvicorn's request line |
 | `LOG_CLIENT_LEVEL` | `--log-client-level` | none | The least severe log message sent to the client; none leaves FastMCP's own |
-| `HEALTH_READY_TIMEOUT` | `--health-ready-timeout` | `5` | Seconds a component's readiness check gets on `/ready` before it counts as failed |
-| `HEALTH_READY_TTL` | `--health-ready-ttl` | `2` | Seconds an answer of `/ready` is reused; `0` reuses none |
-| `OPENAPI_ENABLED` | `--openapi-enabled` | `false` | Hand `/openapi.yaml`, `/openapi.json` and `/config.schema.json` to kubed-mcp's built-in document. Off, kb serves its own `/openapi.yaml` |
-| `OPENAPI_TITLE` | `--openapi-title` | none | The built-in document's title, with `OPENAPI_ENABLED` on; the server's name when unset |
-| `OPENAPI_DESCRIPTION` | `--openapi-description` | none | The built-in document's description, with `OPENAPI_ENABLED` on |
-| `OPENAPI_SERVERS` | `--openapi-servers` | none | The built-in document's servers, as a JSON array, with `OPENAPI_ENABLED` on |
 | `STORE_ENGINE` | `--store-engine` | `memory` | kubed-mcp's store: `memory` or `redis`. kb keeps no state there |
 | `STORE_PREFIX` | `--store-prefix` | none | The prefix of every key the store writes; the server's name when unset |
 | `REDIS_HOST` | `--redis-host` | `localhost` | The Redis server's host. kb itself uses none |
