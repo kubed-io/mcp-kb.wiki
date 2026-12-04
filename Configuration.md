@@ -261,6 +261,12 @@ its value:
 config: cache_dir="/data/kb" (env CACHE_DIR), server.port=9000 (arg --port), telemetry.profiles=*** (env TELEMETRY_PROFILES)
 ```
 
+## `transport` is stdio or http
+
+kb serves `stdio`, the default, or `http`; the image sets `http`. The schema lists kubed-mcp's four
+transports, but `sse` and `streamable-http` stop the boot at load with
+`transport (<source>): kb serves stdio or http`.
+
 ## Omitting `skills`, `prompts` or `files` is not the same as emptying it
 
 The three lists have three states, and the table can only show two of them. A
