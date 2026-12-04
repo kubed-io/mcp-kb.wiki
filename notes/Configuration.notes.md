@@ -2,7 +2,7 @@
 
 Every item is set by, from lowest to highest: its default, the config file, its
 environment variable, its flag. A mapping merges key by key, so `PORT=9000`
-moves the port and keeps the file's `serving.host`; a list or a value replaces
+moves the port and keeps the file's `server.host`; a list or a value replaces
 what is below it whole. A blank value is unset, so `PORT=` leaves the port to
 the file. No file is read unless `--config-file` or `CONFIG_FILE` names one;
 the image sets `CONFIG_FILE=/etc/mcp-kb/config.yaml`, so in the image a run
@@ -29,7 +29,7 @@ credential is an `{env:}` reference, so the line names the variable and never
 its value:
 
 ```text
-config: cache_dir="/data/kb" (env CACHE_DIR), serving.port=9000 (arg --port), telemetry.profiles=*** (env TELEMETRY_PROFILES)
+config: cache_dir="/data/kb" (env CACHE_DIR), server.port=9000 (arg --port), telemetry.profiles=*** (env TELEMETRY_PROFILES)
 ```
 
 ## Omitting `skills`, `prompts` or `files` is not the same as emptying it

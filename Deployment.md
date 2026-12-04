@@ -28,7 +28,7 @@ file's `tags` and leaves the others. A blank value is unset.
 | `KB_PLUGINS` | `--plugins` | `[]` | The config's `plugins`, as JSON |
 | `KB_LIBRARIES` | `--libraries` | `[]` | The config's `libraries`, as JSON |
 | `CACHE_DIR` | `--cache-dir` | `/var/cache/mcp-kb` | Where a non-`file://` source materialises, and where `index.json` lives |
-| `TRANSPORT` | `--transport` | `http` | `http` or `stdio` |
+| `TRANSPORT` | `--transport` | `stdio`; the image's is `http` | `stdio` or `http`; `sse` and `streamable-http` are refused |
 | `HOST` | `--host` | `0.0.0.0` | Bind address, http only |
 | `PORT` | `--port` | `8000` | Port, http only |
 | `LOG_LEVEL` | `--log-level` | `INFO` | The least severe line written, by every logger in the process. A fetch, plugin or library changing state is `INFO`, `WARNING` (stale, skipped) or `ERROR` (failed). Traffic is held back to `DEBUG`: a request line per MCP call from uvicorn, and a line per WebDAV request from httpx |
@@ -51,8 +51,14 @@ file's `tags` and leaves the others. A blank value is unset.
 | `OPENAPI_TITLE` | `--openapi-title` | none | The built-in document's title, with `OPENAPI_ENABLED` on; the server's name when unset |
 | `OPENAPI_DESCRIPTION` | `--openapi-description` | none | The built-in document's description, with `OPENAPI_ENABLED` on |
 | `OPENAPI_SERVERS` | `--openapi-servers` | none | The built-in document's servers, as a JSON array, with `OPENAPI_ENABLED` on |
-| `STORE_URL` | `--store-url` | none | kubed-mcp's store: `memory://`, `redis://` or `rediss://`. kb keeps no state there |
+| `STORE_ENGINE` | `--store-engine` | `memory` | kubed-mcp's store: `memory` or `redis`. kb keeps no state there |
 | `STORE_PREFIX` | `--store-prefix` | none | The prefix of every key the store writes; the server's name when unset |
+| `REDIS_HOST` | `--redis-host` | `localhost` | The Redis server's host. kb itself uses none |
+| `REDIS_PORT` | `--redis-port` | `6379` | The Redis server's port |
+| `REDIS_DB` | `--redis-db` | `0` | The database number |
+| `REDIS_USERNAME` | `--redis-username` | none | The ACL user to sign in as; none signs in with the password alone |
+| `REDIS_PASSWORD` | `--redis-password` | none | The password |
+| `REDIS_SSL` | `--redis-ssl` | `false` | Whether to connect over TLS |
 
 The boot logs one line naming every item not at its default and where its value
 came from, with a secret shown as `***`.

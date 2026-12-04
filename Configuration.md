@@ -38,16 +38,18 @@ The config's root: the sources, the plugins under them, the libraries, and where
 | Field | Type | Required | Default | Env | Flag | Notes |
 |---|---|---|---|---|---|---|
 | `$schema` | string | no | — | — | — | The URL of this schema, for an editor. |
+| `transport` | string | no | `stdio` | `TRANSPORT` | `--transport` | The transport FastMCP serves on. One of `stdio`, `http`, `sse`, `streamable-http` |
 | `sources` | list of [SourceConfig](#sourceconfig) | no | — | `KB_SOURCES` | `--sources` | Backends, named once: where bytes come from and how to log in. |
 | `plugins` | list of [PluginConfig](#pluginconfig) | no | — | `KB_PLUGINS` | `--plugins` | Folders of skills, agents and prompts under a source. |
 | `libraries` | list of [LibraryConfig](#libraryconfig) | no | — | `KB_LIBRARIES` | `--libraries` | Saved queries over plugins: the first segment of every address served. |
 | `cache_dir` | string | no | `/var/cache/mcp-kb` | `CACHE_DIR` | `--cache-dir` | Where a non-file:// source materialises, and where index.json lives. |
-| `serving` | [Serving](#serving) | no | — | — | — |  |
+| `server` | [Server](#server) | no | — | — | — |  |
 | `telemetry` | [Telemetry](#telemetry) | no | — | — | — |  |
 | `delivery` | [DeliverySettings](#deliverysettings) | no | — | — | — |  |
 | `logging` | [LoggingSettings](#loggingsettings) | no | — | — | — |  |
 | `openapi` | [OpenAPI](#openapi) | no | — | — | — |  |
 | `health` | [HealthSettings](#healthsettings) | no | — | — | — |  |
+| `redis` | [RedisSettings](#redissettings) | no | — | — | — |  |
 | `store` | [StoreSettings](#storesettings) | no | — | — | — |  |
 
 ## SourceConfig
@@ -129,15 +131,12 @@ A secret named by the environment variable that holds it.
 |---|---|---|---|
 | `env` | string | **yes** | — |
 
-## Serving
+## Server
 
-How kb serves: kubed-mcp's `serving` section, with kb's defaults.
-
-kb serves `http` on every address by default, as a container does, and serves `stdio` or `http` alone: `sse` and `streamable-http` are a config error. `port` and `graceful_timeout` are kubed-mcp's as they are.
+How kb serves: kubed-mcp's `server` section, binding every address by default, as a container does. `port` and `graceful_timeout` are kubed-mcp's as they are. The transport is kubed-mcp's top-level `transport`, which `load` narrows.
 
 | Field | Type | Required | Default | Env | Flag | Notes |
 |---|---|---|---|---|---|---|
-| `transport` | string | no | `http` | `TRANSPORT` | `--transport` | The transport kb serves on: http or stdio. One of `stdio`, `http` |
 | `host` | string | no | `0.0.0.0` | `HOST` | `--host` | The address the http transport binds. |
 | `port` | integer | no | `8000` | `PORT` | `--port` | The port an HTTP transport listens on. |
 | `graceful_timeout` | number | no | `15` | `GRACEFUL_TIMEOUT` | `--graceful-timeout` | Seconds in-flight HTTP requests get to finish when the server stops; a stop by signal ends listen streams at once, a programmatic stop waits up to graceful_timeout for them. stdio doesn't read it. |
@@ -204,20 +203,35 @@ kb serves its own hand-built document at `/openapi.yaml` (`routes.py`), which de
 
 ## StoreSettings
 
-Where the server's `Store` keeps its values, and under what prefix.
+Which engine the server's `Store` keeps its values on, and under what prefix.
 
-`memory://` keeps them in the process; `redis://` and `rediss://` keep them on a Redis server. Both need `kubed-mcp[store]`. The store is opened when a tool asks for it, and at start-up on Redis, so an unreachable server fails the boot.
+`memory` keeps them in the process; `redis` keeps them on the server the `redis` section names. Both need `kubed-mcp[store]`. The store is built when a tool asks for it, and at start-up on `redis`, so an unreachable server fails the boot.
 
 | Field | Type | Required | Default | Env | Flag | Notes |
 |---|---|---|---|---|---|---|
-| `url` | string | no | — | `STORE_URL` | `--store-url` | The store's engine: memory://, redis:// or rediss://, with credentials. |
+| `engine` | string | no | `memory` | `STORE_ENGINE` | `--store-engine` | The store's engine, by name: memory or redis. |
 | `prefix` | string | no | — | `STORE_PREFIX` | `--store-prefix` | The prefix of every key the store writes; the server's name when unset. |
+
+## RedisSettings
+
+The one standalone Redis server a server's store, bus and tasks share.
+
+The connection URL is computed from these parts as `url`; it is no item.
+
+| Field | Type | Required | Default | Env | Flag | Notes |
+|---|---|---|---|---|---|---|
+| `host` | string | no | `localhost` | `REDIS_HOST` | `--redis-host` | The Redis server's host. |
+| `port` | integer | no | `6379` | `REDIS_PORT` | `--redis-port` | The Redis server's port. |
+| `db` | integer | no | `0` | `REDIS_DB` | `--redis-db` | The database number. |
+| `username` | string | no | — | `REDIS_USERNAME` | `--redis-username` | The ACL user to sign in as; none signs in with the password alone. |
+| `password` | string | no | — | `REDIS_PASSWORD` | `--redis-password` | The password. |
+| `ssl` | boolean | no | `false` | `REDIS_SSL` | `--redis-ssl` | Whether to connect over TLS. |
 
 ## Setting an item without the file
 
 Every item is set by, from lowest to highest: its default, the config file, its
 environment variable, its flag. A mapping merges key by key, so `PORT=9000`
-moves the port and keeps the file's `serving.host`; a list or a value replaces
+moves the port and keeps the file's `server.host`; a list or a value replaces
 what is below it whole. A blank value is unset, so `PORT=` leaves the port to
 the file. No file is read unless `--config-file` or `CONFIG_FILE` names one;
 the image sets `CONFIG_FILE=/etc/mcp-kb/config.yaml`, so in the image a run
@@ -244,7 +258,7 @@ credential is an `{env:}` reference, so the line names the variable and never
 its value:
 
 ```text
-config: cache_dir="/data/kb" (env CACHE_DIR), serving.port=9000 (arg --port), telemetry.profiles=*** (env TELEMETRY_PROFILES)
+config: cache_dir="/data/kb" (env CACHE_DIR), server.port=9000 (arg --port), telemetry.profiles=*** (env TELEMETRY_PROFILES)
 ```
 
 ## Omitting `skills`, `prompts` or `files` is not the same as emptying it
