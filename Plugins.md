@@ -338,11 +338,11 @@ from kb's own `tools/list`, and these belong to other servers.
 
 ### Agent files are not `skill://` files
 
-An agent's file reads at `agents://<namespace>/<path>`, its plugin's namespace
+An agent's file reads at `agent://<namespace>/<path>`, its plugin's namespace
 in the library and its path below `agents/`, as the plugin layer builds it. A
 file from a listed folder sits below that folder, a listed file outside both
 below the plugin root, and a renamed agent at
-`agents://<namespace>/<name>@<plugin>.md`. It
+`agent://<namespace>/<name>@<plugin>.md`. It
 is unlisted, and held to the caller's scope as `agents/get` is. The plugin-root
 fallback [above](#the-plugin-root) never reads a Claude-format plugin's
 `agents/` folder or a file its `agents` lists, so
@@ -352,6 +352,37 @@ names one still serves it, as a library file: the config is your word.
 `/health` counts `agents` at the top, under each plugin and under each library,
 as what the plugin layer serves. A plugin no library serves counts the agent
 files found.
+
+## Rules
+
+Rules are `rules/**/*.md` in any plugin kb serves, and a plugin that ships only
+rules is served. Each rule says when it applies in its frontmatter, and a
+`trigger:` names it outright: `always_on`, `glob`, `model_decision` or
+`manual`. Without one, `alwaysApply: true` is `always_on`, globs (a list, or a
+comma string) are `glob`, and `alwaysApply: false` is `model_decision` when the
+rule has a description (its `description:`, or else the body's first heading)
+and `manual` when it has neither. A rule with no frontmatter is `always_on`.
+Quote a glob that starts with `*` (`globs: ["**/*.yaml"]`), because YAML reads
+an unquoted `*` as an alias and the file is skipped:
+
+```markdown
+---
+trigger: glob
+globs: ["**/*.yaml"]
+description: How we write Kubernetes manifests
+---
+```
+
+A rule reads at `rule://<namespace>/<path below rules/>`. List the rule files
+with `Kb-Listed: rules`, fetch them with the `rules/list` and `rules/get`
+requests, or follow the `Rules:` line of the server's instructions. A rule is
+held to the caller's scope as its plugin is. kb renders nothing in a rule: a
+`<plugin>:<skill>` name and `${CLAUDE_PLUGIN_ROOT}` come out as written.
+
+Claude Code loads no rules from a plugin, so these are for the clients that
+read them through MCP. The rest of what a rule is, and how a client applies
+one, is on quick-mcp's [`rules`](https://github.com/kubed-io/quick-mcp/wiki/rules)
+page.
 
 ---
 

@@ -40,7 +40,7 @@ file's `tags` and leaves the others. A blank value is unset.
 | `TELEMETRY_OTEL` | `--telemetry-otel` | `false` | Run OpenTelemetry, configured by the standard `OTEL_*` variables |
 | `TELEMETRY_TAGS` | `--telemetry-tags` | `{}` | Labels on every profile and resource attributes on every trace and metric, as a JSON object |
 | `DELIVERY_RESOURCES` | `--delivery-resources` | none | The default for whether a client reads resources, `on`, or takes them as tools, `off` |
-| `DELIVERY_LISTED` | `--delivery-listed` | none | The default for what `resources/list` shows: a comma string of `skills`, `prompts` and `agents` |
+| `DELIVERY_LISTED` | `--delivery-listed` | none | The default for what `resources/list` shows: a comma string of `skills`, `prompts`, `agents` and `rules` |
 | `DELIVERY_VIA` | `--delivery-via` | none | The default for how a client takes the plugins: `mcp`, `extension` or `local` |
 | `DELIVERY_MAX` | `--delivery-max` | none | The default max skills a listing holds: a whole number of 1 or more, or `all`; with none set, 100 |
 | `LOG_FORMAT` | `--log-format` | `%(asctime)s %(levelname)s %(name)s: %(message)s` | The %-style format of every log line |

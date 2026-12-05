@@ -25,13 +25,13 @@ cannot be overridden by whoever pastes the URL.
 | `?library=<name>` | `Kb-Library` | Restricts this client to one library, by name |
 | `?category=<name>` | `Kb-Category` | Restricts it to the libraries listing that category and the plugins declaring it; repeat to mean any of them |
 | `?tag=a,b` | `Kb-Tag` | Restricts it to what carries **all** of those tags; repeat the parameter to mean any of the groups |
-| `?listed=<what>` | `Kb-Listed` (or `X-MCP-Listed`) | What `resources/list` holds: `skills` (the default), `prompts`, `agents` or `none` |
+| `?listed=<what>` | `Kb-Listed` (or `X-MCP-Listed`) | What `resources/list` holds: `skills` (the default), `prompts`, `agents`, `rules` or `none` |
 | `?via=<mode>` | `Kb-Via` (or `X-MCP-Via`) | Where your client gets its skills: what the instructions point at and what the listings hold. `mcp` (the default), `extension` or `local` |
 | `?max=<n>` | `Kb-Max` (or `X-MCP-Max`) | Lists at most n skills (100 by default); `all` lists every one |
 
 `off` (or `false`, `0`, `no`, `none`) on `resources` makes the two tools appear;
 `on`, `true`, `1` or `yes` hides them. Any other value is ignored, and with none
-the client's known default answers (VS Code: off). `listed` takes `skills`, `prompts`, `agents` or `none`. `via` takes `mcp`, `extension` or `local`; any other value means `mcp`. `max` takes a whole number of 1 or more, or `all`; any other value is ignored, and a skill left out still reads, gets and is in its `_index.md` (the index of the library or folder it sits in). `skills/list` lists skills only under `extension`, and there the resource listing holds none unless you send `listed` the same way you send `via` (`Kb-Listed` beside `Kb-Via`, say). Under `local` the listings hold none of the plugins' skills, prompts or agents. Every skill, prompt and agent still reads by its address or name.
+the client's known default answers (VS Code: off). `listed` takes `skills`, `prompts`, `agents`, `rules` or `none`. `via` takes `mcp`, `extension` or `local`; any other value means `mcp`. `max` takes a whole number of 1 or more, or `all`; any other value is ignored, and a skill left out still reads, gets and is in its `_index.md` (the index of the library or folder it sits in). `skills/list` lists skills only under `extension`, and there the resource listing holds none unless you send `listed` the same way you send `via` (`Kb-Listed` beside `Kb-Via`, say). Under `local` the listings hold none of the plugins' skills, prompts or agents, though `rules/list` still lists the rules in scope. Every skill, prompt and agent still reads by its address or name.
 
 The older names (`X-Skill-Library`, `X-Skill-Categories`, `X-Skill-Tags`,
 `?categories=`, `?tags=`) still work; the `Kb-`
@@ -79,8 +79,8 @@ specifically:
 - **It has no notion of MCP resources or MCP prompts.** It calls tools and
   nothing else, so a bare URL makes this server look empty. Put `?resources=off`
   on it and `list_resources` and `read_resource` appear, once the server
-  serves a plugin with a skill, an agent or a prompt file. Add `?listed=prompts`
-  to list the prompt files too, and read one at its `prompts://` address with
+  serves a plugin with a skill, an agent, a prompt file or a rule file. Add `?listed=prompts`
+  to list the prompt files too, and read one at its `prompt://` address with
   `read_resource`.
 - **The connection config is where a scope belongs.** Attach a **Header Auth**
   credential to the node and set `Kb-Library` (or `Kb-Category`,
@@ -122,7 +122,7 @@ nothing if it can.
 
 If you are not sure, ask it for a tool list. A client that has both features sees
 no tools at all, VS Code apart (above); one that cannot read resources sees two, the
-resource pair once the server serves a skill, an agent or a prompt file.
+resource pair once the server serves a skill, an agent, a prompt file or a rule file.
 
 ## No MCP at all
 

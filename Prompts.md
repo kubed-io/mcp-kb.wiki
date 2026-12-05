@@ -265,7 +265,7 @@ wants the bare MCP URL.
 
 **n8n and anything else without prompts** reads a prompt's file instead. Add
 `?resources=off` and `?listed=prompts` to the URL: `list_resources` lists each
-prompt file at its `prompts://` address and `read_resource` returns the
+prompt file at its `prompt://` address and `read_resource` returns the
 prompt's file, arguments unfilled;
 [Tools](Tools) has both signatures. The tools route through the same
 `resources/list` and `resources/read` this server implements, so a scope

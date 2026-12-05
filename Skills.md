@@ -90,7 +90,8 @@ one teaches the grammar for the next call. A name would have to be turned back
 into an address anyway, and it is not even unique.
 
 `?listed=` (`Kb-Listed`) chooses the rows instead: `prompts` lists the prompt
-files, `agents` the agent files, and `none` lists no plugin rows at all. A
+files, `agents` the agent files, `rules` the rule files, and `none` lists no
+plugin rows at all. A
 library's `_files.md` is listed under every choice.
 
 A listing holds at most 100 skills; a client sets its own cap with `?max=<n>` (`Kb-Max`), or `all`
