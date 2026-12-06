@@ -133,7 +133,7 @@ curl -s http://localhost:8000/health | jq
 `/health` needs no credentials and is the fastest way to tell whether the server
 is up, which libraries, plugins and fetches loaded, and how many skills and
 prompts are being served.
-`GET /openapi.yaml` on the same origin is the machine-readable contract for it.
+`GET /openapi.yaml` on the same origin is the machine-readable contract for `/reindex`, which answers with this same report.
 See [Endpoints](Endpoints) for every field, and [Operations](Operations) for what
 to do about the answers.
 

@@ -131,7 +131,7 @@ A secret named by the environment variable that holds it.
 
 ## Server
 
-How kb serves: kubed-mcp's `server` section, binding every address by default, as a container does, and with kubed-mcp's OpenAPI document off by default. kb serves its own hand-built document at `/openapi.yaml` (`routes.py`), which describes `/reindex`; kubed-mcp's would answer that path first, and serve `/openapi.json` and `/config.schema.json` besides, which kb has never served. `port` and `graceful_timeout` are kubed-mcp's as they are. The transport is kubed-mcp's top-level `transport`, which `load` narrows.
+How kb serves: kubed-mcp's `server` section, binding every address by default, as a container does, and with kubed-mcp's OpenAPI document off by default. kb serves its own hand-built document at `/openapi.yaml` (`routes.py`), which describes `/reindex`; with `openapi` on, kb registers none of its own, because kubed-mcp refuses to start beside a second route on its document's paths, and kubed-mcp's serves `/openapi.yaml`, `/openapi.json` and `/config.schema.json`. `port` and `graceful_timeout` are kubed-mcp's as they are. The transport is kubed-mcp's top-level `transport`, which `load` narrows.
 
 | Field | Type | Required | Default | Env | Flag | Notes |
 |---|---|---|---|---|---|---|
