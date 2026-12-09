@@ -111,8 +111,9 @@ a different slice.
 ```
 
 VS Code reads resources and prompts, so the bare URL is right there too.
-With no header, VS Code is also listed `list_resources` and `read_resource`: kubed-mcp takes
-every VS Code client to have resources off. Send `Kb-Resources: on` to list neither.
+With no header, VS Code is also listed `list_resources` and `read_resource`: kubed-mcp takes a
+client it names `vscode` (by its `clientInfo`, or by `?client=vscode` or `Kb-Client: vscode`) to
+have resources off. A VS Code that names itself otherwise is not. Send `Kb-Resources: on` to list neither.
 
 ## Anything else
 

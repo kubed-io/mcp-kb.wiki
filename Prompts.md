@@ -269,7 +269,7 @@ prompt file at its `prompt://` address and `read_resource` returns the
 prompt's file, arguments unfilled; add `?arguments=` and a JSON object,
 percent-encoded, and it returns the prompt filled in, as `prompts/get` renders
 it: `prompt://grafana/grafana-prompts/debug-logs.md?arguments={"app":"loki"}`.
-A missing required argument is an error that names it;
+A missing required argument is an error that names it.
 [Tools](Tools) has both signatures. The tools route through the same
 `resources/list` and `resources/read` this server implements, so a scope
 applies to them exactly as it applies to the prompts.
