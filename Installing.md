@@ -28,6 +28,7 @@ cannot be overridden by whoever pastes the URL.
 | `?listed=<what>` | `Kb-Listed` (or `X-MCP-Listed`) | What `resources/list` holds: `skills` (the default), `prompts`, `agents`, `rules` or `none` |
 | `?via=<mode>` | `Kb-Via` (or `X-MCP-Via`) | Where your client gets its skills: what the instructions point at and what the listings hold. `mcp` (the default), `extension` or `local` |
 | `?max=<n>` | `Kb-Max` (or `X-MCP-Max`) | Lists at most n skills (100 by default); `all` lists every one |
+| `?show=<tools>` | `Kb-Show` (or `X-MCP-Show`) | Lists the tools it names, `read_resource` say, whatever `resources` says |
 
 `off` (or `false`, `0`, `no`, `none`) on `resources` makes the two tools appear;
 `on`, `true`, `1` or `yes` hides them. Any other value is ignored, and with none

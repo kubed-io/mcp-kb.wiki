@@ -253,6 +253,7 @@ are still accepted as aliases:
 | Resources | `Kb-Resources` | `resources` | `X-MCP-Resources` | — |
 | Via | `Kb-Via` | `via` | `X-MCP-Via` | — |
 | Max | `Kb-Max` | `max` | `X-MCP-Max` | — |
+| Show | `Kb-Show` | `show` | `X-MCP-Show` | — |
 
 When a setting is sent more
 than one way, the order is: the `Kb-` header, then the old header, then the new

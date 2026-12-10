@@ -164,6 +164,7 @@ Each is a lax string, and `max` may be a whole number too, checked when the serv
 | `listed` | string | no | — | `DELIVERY_LISTED` | `--delivery-listed` | What resources/list shows, a comma string of skills, prompts and agents. |
 | `via` | string | no | — | `DELIVERY_VIA` | `--delivery-via` | How the client takes the plugins: mcp, extension or local. |
 | `max` | string or integer | no | — | `DELIVERY_MAX` | `--delivery-max` | How many skills a listing shows, a whole number or all for no cap; it counts skills only. |
+| `show` | string | no | — | `DELIVERY_SHOW` | `--delivery-show` | Tools listed whatever the client can take, a comma string of tool names; none for none. |
 
 ## LoggingSettings
 

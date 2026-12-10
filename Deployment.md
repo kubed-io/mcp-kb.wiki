@@ -43,6 +43,7 @@ file's `tags` and leaves the others. A blank value is unset.
 | `DELIVERY_LISTED` | `--delivery-listed` | none | The default for what `resources/list` shows: a comma string of `skills`, `prompts`, `agents` and `rules` |
 | `DELIVERY_VIA` | `--delivery-via` | none | The default for how a client takes the plugins: `mcp`, `extension` or `local` |
 | `DELIVERY_MAX` | `--delivery-max` | none | The default max skills a listing holds: a whole number of 1 or more, or `all`; with none set, 100 |
+| `DELIVERY_SHOW` | `--delivery-show` | none | The default tools listed whatever the client can take: a comma string of tool names, or `none` |
 | `LOG_FORMAT` | `--log-format` | `%(asctime)s %(levelname)s %(name)s: %(message)s` | The %-style format of every log line |
 | `LOG_LEVELS` | `--log-levels` | none | A logger's own level over `LOG_LEVEL`, as a JSON object by logger name; `{"uvicorn.access":"INFO"}` keeps uvicorn's request line |
 | `LOG_CLIENT_LEVEL` | `--log-client-level` | none | The least severe log message sent to the client; none leaves FastMCP's own |
