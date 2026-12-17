@@ -1,5 +1,29 @@
 # Installing
 
+PyPI
+
+```sh
+pip install kubed-mcp-kb
+mcp-kb
+```
+
+uvx
+
+```sh
+uvx kubed-mcp-kb
+```
+
+Docker Hub
+
+```sh
+docker run -i --rm kubed/mcp-kb --transport stdio
+```
+
+MCP Registry · [io.kubed/mcp-kb](https://registry.modelcontextprotocol.io/v0.1/servers/io.kubed%2Fmcp-kb/versions/latest)
+
+pip and uvx need `CONFIG_FILE` and `CACHE_DIR`; the image serves its bundled example.
+[Over stdio](#on-your-machine-over-stdio) has the detail.
+
 Connecting a client. For running the server itself, see [Deployment](Deployment).
 
 You need one thing: the server's MCP URL. There is no token — this server has no
