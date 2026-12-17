@@ -1,88 +1,50 @@
 # mcp-kb
 
-An MCP knowledge base. Skills, prompts and agent material collected from git,
-WebDAV and folders into one catalogue, served as MCP resources — or as tools, for
-the clients that have no resources.
+Every skill, one address. mcp-kb is a self-hosted [MCP][] server for [Agent Skills][] and prompts:
+name your git repositories, [Nextcloud][] folders and plugin marketplaces once, and every agent
+you run reads from them, each one limited to the shelf you give it.
 
-The [README](https://github.com/kubed-io/mcp-kb) is the tour. This is the manual.
+The [README][readme] is the tour, and this wiki is the manual. mcp-kb is built on [kubed-mcp][],
+the [FastMCP][] layer it shares with [selenium-flow][] and [Hotline][].
 
 ## Where to go
 
 | You want to | Read |
 |---|---|
-| Run it on your own machine — Docker or Python | **[Quick start](Quick-Start)** |
-| Run it for real — Docker, Kubernetes, stdio | **[Deployment](Deployment)** |
-| Connect a client — Claude Code, n8n, VS Code, curl | **[Installing](Installing)** |
-| Write a config file | **[The config file](Config-File)** |
-| Check on a running server, or fix one | **[Operations](Operations)** |
+| **Start** | |
+| Run it on your machine, with Docker or Python | [Quick start](Quick-Start) |
+| See how the pieces fit before you configure anything | [How it works](How-It-Works) |
+| **Do a task** | |
+| Install it and connect [Claude Code][], [n8n][], [VS Code][] or another client | [Installing](Installing) |
+| Run it in Docker, on [Kubernetes][] or over stdio | [Deployment](Deployment) |
+| Serve it through [agentgateway][] | [Behind agentgateway](Agentgateway) |
+| Write a config file | [The config file](Config-File) |
+| Read from git, [WebDAV][] or a local folder | [Sources](Sources) |
+| Serve a folder of skills and prompts, or a marketplace's plugins | [Plugins](Plugins) |
+| Group plugins into what clients see | [Libraries](Libraries) |
+| Give each agent part of the catalogue | [Scoping](Scoping) |
+| Check on a running server, or find what is missing | [Operations](Operations) |
+| **Look something up** | |
+| Every config item, with its env var and flag | [Configuration](Configuration) |
+| Every URL parameter and header | [Parameters and headers](Parameters-and-Headers) |
+| The two resource tools | [Tools](Tools) |
+| `/health`, `/reindex` and the [OpenAPI][] document | [Endpoints](Endpoints) |
+| **Understand why** | |
+| What a skill is and how its addresses work | [Skills](Skills) |
+| How prompt files become MCP prompts | [Prompts](Prompts) |
 
-The sidebar has the rest, grouped the same way: getting started, the config
-file, what clients get, and reference.
-
-## The shape of it
-
-```
- git repo  ─┐
- WebDAV    ─┼─▶  harvest  ─▶  ┌────────┐
- a folder  ─┘   into the      │ mcp-kb ├─┬─▶  MCP resources    ─▶  agent (the interface)
-                cache         └────────┘ │
-                                         ├─▶  resource tools   ─▶  agent with no resources
-                                         │                         (the mirror)
-                                         └─▶  /health /reindex ─▶  you, with curl
-```
-
-Everything named becomes a **directory on this machine** before anything reads
-it: a `file://` path is served where it is, a git repository is cloned bare and
-exported at a commit, a WebDAV folder is copied in. That is the whole reason the
-address space, the scoping and the traversal guard do not care which backend a
-skill came from — they only ever see a path.
-
-## How it works
-
-**One address space.** Everything the server serves is a `skill://` URI, and
-reading one is the only operation there is: a library, a folder or a skill's
-own root is a directory and serves nothing, `_index.md`/`_files.md` are the
-indexes, and `SKILL.md` is a skill's instructions. [Skills](Skills) has the
-grammar in full. Progressive disclosure lives in those addresses rather than in
-a tool list, so the listing names each skill's
-`SKILL.md` and the indexes read, unlisted.
-
-**Resources are the interface; tools are a mirror.** MCP already has a primitive
-for material an agent reads, and it is the resource. A client that speaks
-resources sees *no tools at all* (VS Code is listed the resource pair). A client
-that does not — n8n's MCP Client Tool is the one that matters — says so on its
-URL and gets the same interface as two tools with the same vocabulary. See [Tools](Tools).
-
-**A source is a dependency.** It is declared in a config file the way a package
-manifest declares one: a URL and a credential that is a *reference* to an
-environment variable rather than a value. Nothing is baked into the image; what
-the config names is read at container start into a cache volume. See
-[Sources](Sources).
-
-**A plugin is a folder of skills and prompts, and a library is a query over
-plugins.** A plugin sits at a path under a source, pinned to a revision, and
-carries the metadata a catalogue entry carries. A library is the first segment
-of every URI served, and it is a marketplace published somewhere, a list of
-plugins, or a query over their categories and tags. See [Plugins](Plugins) and
-[Libraries](Libraries).
-
-**A client can be given part of the catalogue and no more.** `?library=`,
-`?category=` and `?tag=` on the MCP URL, or the matching headers, are a
-ceiling the model cannot widen past — enforced on resources, prompts and both tools alike. See
-[Scoping](Scoping).
-
-## Ten seconds in
-
-```bash
-docker run --name mcp-kb -d -p 127.0.0.1:8000:8000 --mount type=volume,source=mcp-kb-cache,target=/var/cache/mcp-kb kubed/mcp-kb:latest
-```
-
-That serves the built-in example config: four GitHub libraries, pinned to
-commits. Then:
-
-```bash
-curl -s localhost:8000/health
-```
-
-and point an MCP client at `http://localhost:8000/mcp`. Your own config,
-Windows, or no Docker at all: [Quick start](Quick-Start).
+[agentgateway]: https://agentgateway.dev/
+[Agent Skills]: https://agentskills.io/
+[Claude Code]: https://code.claude.com/docs/en/overview
+[FastMCP]: https://gofastmcp.com/
+[Hotline]: https://github.com/kubed-io/hotline
+[kubed-mcp]: https://github.com/kubed-io/quick-mcp
+[Kubernetes]: https://kubernetes.io/
+[MCP]: https://modelcontextprotocol.io/
+[n8n]: https://n8n.io/
+[Nextcloud]: https://nextcloud.com/
+[OpenAPI]: https://www.openapis.org/
+[readme]: https://github.com/kubed-io/mcp-kb#readme
+[selenium-flow]: https://github.com/kubed-io/selenium-flow
+[VS Code]: https://code.visualstudio.com/
+[WebDAV]: https://datatracker.ietf.org/doc/html/rfc4918

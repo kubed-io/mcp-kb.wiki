@@ -42,42 +42,12 @@ To run it on your own machine instead, as a stdio server your client starts, see
 
 ## The URL, and what you can put on it
 
-These query parameters change what a client is shown. All are optional, and each
-has a header form that **wins over it**, so a setting pinned inside a credential
-cannot be overridden by whoever pastes the URL.
-
-| Parameter | Header | Does |
-|---|---|---|
-| `?resources=off` | `Kb-Resources` (or `X-MCP-Resources`) | Declares that you cannot read MCP resources, so `list_resources` and `read_resource` appear |
-| `?library=<name>` | `Kb-Library` | Restricts this client to one library, by name |
-| `?category=<name>` | `Kb-Category` | Restricts it to the libraries listing that category and the plugins declaring it; repeat to mean any of them |
-| `?tag=a,b` | `Kb-Tag` | Restricts it to what carries **all** of those tags; repeat the parameter to mean any of the groups |
-| `?listed=<what>` | `Kb-Listed` (or `X-MCP-Listed`) | What `resources/list` holds: `skills` (the default), `prompts`, `agents`, `rules` or `none` |
-| `?via=<mode>` | `Kb-Via` (or `X-MCP-Via`) | Where your client gets its skills: what the instructions point at and what the listings hold. `mcp` (the default), `extension` or `local` |
-| `?max=<n>` | `Kb-Max` (or `X-MCP-Max`) | Lists at most n skills (100 by default); `all` lists every one |
-| `?show=<tools>` | `Kb-Show` (or `X-MCP-Show`) | Lists the tools it names, `read_resource` say, whatever `resources` says |
-
-`off` (or `false`, `0`, `no`, `none`) on `resources` makes the two tools appear;
-`on`, `true`, `1` or `yes` hides them. Any other value is ignored, and with none
-the client's known default answers (VS Code: off). `listed` takes `skills`, `prompts`, `agents`, `rules` or `none`. `via` takes `mcp`, `extension` or `local`; any other value means `mcp`. `max` takes a whole number of 1 or more, or `all`; any other value is ignored, and a skill left out still reads, gets and is in its `_index.md` (the index of the library or folder it sits in). `skills/list` lists skills only under `extension`, and there the resource listing holds none unless you send `listed` the same way you send `via` (`Kb-Listed` beside `Kb-Via`, say). Under `local` the listings hold none of the plugins' skills, prompts or agents, though `rules/list` still lists the rules in scope. Every skill, prompt and agent still reads by its address or name.
-
-The older names (`X-Skill-Library`, `X-Skill-Categories`, `X-Skill-Tags`,
-`?categories=`, `?tags=`) still work; the `Kb-`
-header wins, then the old header, then the new parameter, then the old one.
-
-One comma rule for the scope: a comma inside one value means **all of**, a
-repeated parameter means **any of**. A comma in a category is refused, because a
-plugin has exactly one.
-
-Off HTTP there is neither a URL nor a header, which is what stdio is: nothing is
-narrowed and every feature is assumed present.
-
-Two of these deserve a word. `?listed=` chooses the listing's rows: each skill's
-`SKILL.md` by default, the prompt files or the agent files instead, or none; a
-library's `_files.md` is listed under every choice. And the scope parameters are a ceiling, not a filter the
-model chooses; [Scoping](Scoping) is about what that means. A scope that names
-nothing this server has fails every request, saying what there is instead — so a
-typo in a URL shows up as a client that cannot connect.
+The bare URL serves everything to a client that reads MCP resources. Query parameters change what
+a client is shown: `?resources=off` for a client that only calls tools, `?library=`, `?category=`
+and `?tag=` to give it part of the catalogue. Each has a `Kb-` header that wins over it, so a
+setting pinned in a credential can't be overridden by whoever pastes the URL.
+[Parameters and headers](Parameters-and-Headers) lists every one, and [Scoping](Scoping) explains
+the scope.
 
 ## Claude Code
 
@@ -219,18 +189,7 @@ and there are no `args`:
 }
 ```
 
-## No MCP at all
-
-```bash
-curl -s http://localhost:8000/health | jq
-```
-
-`/health` needs no credentials and is the fastest way to tell whether the server
-is up, which libraries, plugins and fetches loaded, and how many skills and
-prompts are being served.
-`GET /openapi.yaml` on the same origin is the machine-readable contract for `/reindex`, which answers with this same report.
-See [Endpoints](Endpoints) for every field, and [Operations](Operations) for what
-to do about the answers.
+To check on the server without an MCP client, see [Operations](Operations).
 
 ---
 
