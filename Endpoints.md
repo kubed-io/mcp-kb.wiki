@@ -25,8 +25,8 @@ description of it behind. What that means operationally is in
 | `http://mcp-kb.flow.svc.cluster.local:8000` | In-cluster Service. |
 | `http://localhost:8000` | docker compose. |
 
-The examples below read the server's address from `MCP_KB`. Set it first, to wherever yours
-answers:
+The examples below read the server's address from `MCP_KB`. Set it first, to wherever
+yours answers:
 
 ```bash
 export MCP_KB=http://localhost:8000
