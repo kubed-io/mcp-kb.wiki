@@ -119,7 +119,7 @@ image, two variables decide what the server serves:
 | Variable | What it does |
 |---|---|
 | `CONFIG_FILE` | The config naming the sources, plugins and libraries ([The config file](Config-File)). Without it the server starts and serves nothing. |
-| `CACHE_DIR` | A folder you can write. A git or WebDAV source is fetched into it, and the default, `/var/cache/mcp-kb`, belongs to the image. A `file://` source needs neither. |
+| `CACHE_DIR` | A folder you can write. A git or [WebDAV][] source is fetched into it, and the default, `/var/cache/mcp-kb`, belongs to the image. A `file://` source needs neither. |
 
 Set `CACHE_DIR` whenever you set `CONFIG_FILE`. With only `CONFIG_FILE` set and a source that needs
 the cache, every fetch fails with "Permission denied", the server still starts, and it serves no
@@ -204,3 +204,4 @@ Kubernetes, [Scoping](Scoping) for narrowing a client, [Operations](Operations) 
 [PyPI]: https://pypi.org/
 [uvx]: https://docs.astral.sh/uv/guides/tools/
 [VS Code]: https://code.visualstudio.com/
+[WebDAV]: https://datatracker.ietf.org/doc/html/rfc4918

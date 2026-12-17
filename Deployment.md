@@ -221,7 +221,7 @@ This runs one process for one client over pipes, and the client launches the ser
 there are no query parameters and no headers, so nothing is scoped and every MCP feature is assumed
 present. That suits the clients that launch a server this way. `/health`, `/reindex` and
 `/openapi.yaml` are HTTP routes and don't exist in this mode. [Installing](Installing) has the pip,
-uvx and Docker forms and a first `config.yaml`.
+[uvx][] and Docker forms and a first `config.yaml`.
 
 ---
 
@@ -235,4 +235,5 @@ item.
 [OpenTelemetry]: https://opentelemetry.io/
 [Pyroscope]: https://grafana.com/oss/pyroscope/
 [Redis]: https://redis.io/
+[uvx]: https://docs.astral.sh/uv/guides/tools/
 [WebDAV]: https://datatracker.ietf.org/doc/html/rfc4918
