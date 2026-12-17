@@ -13,6 +13,9 @@ http://localhost:8000/mcp
 That is the [Quick start](Quick-Start)'s address, and the one used on this page;
 use wherever yours runs — in Kubernetes, the Service's name.
 
+To run it on your own machine instead, as a stdio server your client starts, see
+[On your machine, over stdio](#on-your-machine-over-stdio).
+
 ## The URL, and what you can put on it
 
 These query parameters change what a client is shown. All are optional, and each
@@ -125,6 +128,72 @@ nothing if it can.
 If you are not sure, ask it for a tool list. A client that has both features sees
 no tools at all, VS Code apart (above); one that cannot read resources sees two, the
 resource pair once the server serves a skill, an agent, a prompt file or a rule file.
+
+## On your machine, over stdio
+
+The server is `io.kubed/mcp-kb` in the
+[MCP Registry](https://registry.modelcontextprotocol.io), and runs as a stdio server
+three ways: from PyPI with pip or uvx, or from the Docker Hub image. Over stdio
+nothing is narrowed: there is no URL or header to carry a scope.
+
+Outside the image, two variables are needed:
+
+| Variable | Why |
+|---|---|
+| `CONFIG_FILE` | The config naming the sources, plugins and libraries ([Config File](Config-File)). Without it the server starts and serves nothing. |
+| `CACHE_DIR` | A folder you can write. A git or WebDAV source is fetched into it, and the default, `/var/cache/mcp-kb`, is the image's. |
+
+### pip
+
+```bash
+pip install kubed-mcp-kb
+CONFIG_FILE=./config.yaml CACHE_DIR=~/.cache/mcp-kb mcp-kb
+```
+
+The package installs one command under two names, `mcp-kb` and `kubed-mcp-kb`.
+Outside the image it serves stdio unless told otherwise.
+
+### uvx
+
+```bash
+CONFIG_FILE=./config.yaml CACHE_DIR=~/.cache/mcp-kb uvx kubed-mcp-kb
+```
+
+Nothing is installed first. `uvx kubed-mcp-kb@<version>` pins a release.
+
+### Docker
+
+```bash
+docker run -i --rm \
+  --mount type=volume,source=mcp-kb-cache,target=/var/cache/mcp-kb \
+  --mount "type=bind,source=$PWD/config.yaml,target=/etc/mcp-kb/config.yaml,readonly" \
+  kubed/mcp-kb --transport stdio
+```
+
+The image is set up to serve HTTP, so `--transport stdio` switches it, and `-i`
+keeps stdin open for the client. It has its own `CONFIG_FILE` and `CACHE_DIR`:
+leave the config mount off and it serves its built-in example, and the named
+volume keeps what it fetched between runs.
+
+### A client entry
+
+Claude Code's `.mcp.json`, with uvx. After a pip install, `command` is `mcp-kb`
+and there are no `args`:
+
+```json
+{
+  "mcpServers": {
+    "mcp-kb": {
+      "command": "uvx",
+      "args": ["kubed-mcp-kb"],
+      "env": {
+        "CONFIG_FILE": "/path/to/config.yaml",
+        "CACHE_DIR": "/path/to/cache"
+      }
+    }
+  }
+}
+```
 
 ## No MCP at all
 
