@@ -356,19 +356,19 @@ files found.
 ## Rules
 
 Rules are `rules/**/*.md` in any plugin kb serves, and a plugin that ships only
-rules is served. Each rule says when it applies in its frontmatter, and a
-`trigger:` names it outright: `always_on`, `glob`, `model_decision` or
-`manual`. Without one, `alwaysApply: true` is `always_on`, globs (a list, or a
-comma string) are `glob`, and `alwaysApply: false` is `model_decision` when the
-rule has a description (its `description:`, or else the body's first heading)
-and `manual` when it has neither. A rule with no frontmatter is `always_on`.
-Quote a glob that starts with `*` (`globs: ["**/*.yaml"]`), because YAML reads
+rules is served. A rule is always on, or scoped by paths, as Claude Code's are.
+Give it `paths:` (or `globs:`), a list of globs or one comma-separated string,
+and it applies to the files they match; give it `alwaysApply: true`, or no
+frontmatter at all, and it always applies. A `trigger:` of `always_on` or `glob`
+is still read as written. A rule meant to apply on its description or by hand
+(`trigger: model_decision` or `manual`, or `alwaysApply: false` with no globs)
+is not served, and the log says to write it as a skill or a command instead.
+Quote a glob that starts with `*` (`paths: ["**/*.yaml"]`), because YAML reads
 an unquoted `*` as an alias and the file is skipped:
 
 ```markdown
 ---
-trigger: glob
-globs: ["**/*.yaml"]
+paths: ["**/*.yaml"]
 description: How we write Kubernetes manifests
 ---
 ```
