@@ -1,13 +1,13 @@
 # The config file
 
-One YAML file says **what** the server serves, and can say how it runs too.
-Every item in it can also be set from an env var or with a flag, which beat the
-file; they are in [Deployment](Deployment).
+Write one YAML file that says what mcp-kb serves: where skills come from, which folders hold them,
+and what clients see. It can say how the server runs too, and every item in it also has an
+environment variable and a flag that beat the file (see [Deployment](Deployment)).
 
-The server reads the file `--config-file` / `CONFIG_FILE` names, and no file
-unless one is named. The image names `/etc/mcp-kb/config.yaml` and ships
-[`examples/config.yaml`](https://github.com/kubed-io/mcp-kb/blob/main/examples/config.yaml)
-there, which is the best place to start.
+The server reads the file that `--config-file` or `CONFIG_FILE` names, and no file unless one is
+named. The image names `/etc/mcp-kb/config.yaml` and ships
+[`examples/config.yaml`](https://github.com/kubed-io/mcp-kb/blob/main/examples/config.yaml) there,
+which is the best place to start.
 
 ## Three lists
 
@@ -30,43 +30,48 @@ libraries:          # what a client sees: skill://<library>/...
   plugins: [house-runbooks]
 ```
 
-| Key | Is | Read |
+Replace `acme/handbook` with a repository you can read. It is a placeholder, and the `house-runbooks`
+plugin fails to fetch until you do. The `grafana` library points at a public repository and loads
+as written.
+
+| List | Holds | Read |
 |---|---|---|
-| `sources` | a backend, named once: a git host, a WebDAV server, a local path | **[Sources](Sources)** |
-| `plugins` | a folder of skills and prompts, with a category and tags | **[Plugins](Plugins)** |
-| `libraries` | a named group of plugins — a marketplace, a list, or a query | **[Libraries](Libraries)** |
+| `sources` | a backend, named once: a git host, a [WebDAV][] server, a local path | [Sources](Sources) |
+| `plugins` | a folder of skills and prompts, with a category and tags | [Plugins](Plugins) |
+| `libraries` | a named group of plugins: a marketplace, a list, or a query | [Libraries](Libraries) |
 
-Every field of all three is in the **[field reference](Configuration)**,
-generated from the code.
+[Configuration](Configuration) lists every field of all three, generated from the code.
 
-A library is often all you need: point one at a published marketplace and its
-plugins come with it. Declare `plugins` when you want your own folder, or your
-own grouping of somebody else's.
+A library is often all you need. Point one at a published marketplace and its plugins come with it.
+Declare `plugins` when you want your own folder, or your own grouping of somebody else's.
 
 ## Secrets
 
-A credential is never written into the file. It is a reference to an environment
-variable, resolved when it is used:
+A credential never goes in the file. Write a reference to an environment variable, and the server
+resolves it when it uses the credential:
 
 ```yaml
 auth:
   username: x-access-token
-  password: {env: GITHUB_TOKEN}
+  password:
+    env: GITHUB_TOKEN
 ```
 
-So the file is safe to keep in git or a ConfigMap.
+That keeps the file safe in git or a ConfigMap. This block sits inside a source in `sources`, and
+[Sources](Sources) shows it in place.
 
 ## Mistakes
 
-A config that does not parse, or has a key the schema does not know, stops the
-server at boot with exit code 2 and the reason on stderr. `mcp-kb schema` prints
-the JSON Schema, and the `$schema` line above gives an editor completion and
-validation as you type.
+A config that doesn't parse, or has a key the schema doesn't know, stops the server at boot with
+exit code 2 and the reason on stderr. `mcp-kb schema` prints the JSON Schema, and the `$schema`
+line above gives your editor completion and validation as you type.
 
-A config that parses but names something unreachable does not stop it: that
-part is reported in `/health` and everything else is served. See
-[Operations](Operations).
+A config that parses but names something unreachable doesn't stop the server. That part is reported
+in `/health` and everything else is served. [Operations](Operations) shows how to read it.
 
 ---
 
-[Home](Home) · [Sources](Sources) · [Plugins](Plugins) · [Libraries](Libraries) · [Configuration](Configuration)
+See also: [Sources](Sources) for backends and credentials, [Plugins](Plugins) for what a plugin
+serves, [Libraries](Libraries) for grouping, [Quick start](Quick-Start) to run one.
+
+[WebDAV]: https://datatracker.ietf.org/doc/html/rfc4918
