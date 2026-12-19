@@ -121,9 +121,9 @@ image, two variables decide what the server serves:
 | `CONFIG_FILE` | The config naming the sources, plugins and libraries ([The config file](Config-File)). Without it the server starts and serves nothing. |
 | `CACHE_DIR` | A folder you can write. A git or [WebDAV][] source is fetched into it, and the default, `/var/cache/mcp-kb`, belongs to the image. A `file://` source needs neither. |
 
-Set `CACHE_DIR` whenever you set `CONFIG_FILE`. With only `CONFIG_FILE` set and a source that needs
-the cache, every fetch fails with "Permission denied", the server still starts, and it serves no
-skills. Only the log says why.
+Set `CACHE_DIR` whenever you set `CONFIG_FILE`. With only `CONFIG_FILE` set and a git or WebDAV
+source, the default folder may not be yours to write, and the server refuses to start: it exits with
+code 2 and names the folder and `CACHE_DIR` on stderr.
 
 Create a small config to start from. It serves one pinned library from GitHub:
 

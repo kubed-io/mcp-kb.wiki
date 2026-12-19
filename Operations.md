@@ -101,7 +101,8 @@ The server records the trees it has already downloaded in `index.json` in the ca
 restart with that file downloads nothing and re-reads each plugin from disk. It downloads everything
 again when:
 
-- the cache directory isn't writable by uid 65534 (the log says so);
+- `index.json` can't be written (the log says so); with a git or WebDAV source an unwritable
+  cache folder stops the server instead;
 - the config changed since the file was written;
 - the server moved to a version that can't read the file, such as a rollback to an older image.
 

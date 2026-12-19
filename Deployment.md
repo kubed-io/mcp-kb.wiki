@@ -76,6 +76,9 @@ authentication failure from git): exit code 3, naming the fetch and the status. 
 fix a wrong app password or an account not yet let in, and a pod that exits is restarted where
 everyone can see it, until you fix it.
 
+A git or WebDAV source whose cache folder can't be written is fatal too: exit code 2, naming the
+folder and `CACHE_DIR`. Set `CACHE_DIR` to a folder the server can write, or fix its ownership.
+
 A config that parses but names something unreachable is not fatal. That fetch is reported as failed
 and everything else is served. A refusal on a later refresh of a fetch already serving doesn't stop
 the server either: that fetch goes stale. [Operations](Operations) shows how to see both.
@@ -102,9 +105,9 @@ of `/var/cache/mcp-kb`, where a host directory arrives owned by whoever made it.
 `127.0.0.1` keeps the port on this machine. The server has no auth, so publish it wider only behind
 something that has. [Behind agentgateway](Agentgateway) is one way.
 
-The container runs as uid 65534. If that user can't write the cache, the server still serves,
-because it builds the catalogue in memory either way. It logs that it can't write `index.json` and
-downloads everything again on every restart.
+The container runs as uid 65534. If that user can't write the cache and a source is git or
+[WebDAV][], the server refuses to start: exit code 2, naming the folder and `CACHE_DIR`. A config
+with only `file://` sources still serves, and logs that it can't write `index.json`.
 
 `-e GITHUB_TOKEN` passes a variable through for an `{env: GITHUB_TOKEN}` reference in the config.
 The server refuses a source URL that carries a credential.
@@ -152,8 +155,7 @@ spec:
 ```
 
 An `emptyDir` or a PVC mounts root-owned, and the image runs as 65534. Without `fsGroup: 65534` the
-cache directory is unwritable, `index.json` is never written, and every restart clones everything
-again instead of reading last boot's trees back.
+cache directory is unwritable, and with a git or WebDAV source the server exits 2 at boot.
 
 ### Use a startupProbe
 
