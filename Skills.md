@@ -122,11 +122,12 @@ description: Query and troubleshoot logs in Grafana Loki.
 `name` is the last segment of the URI. It falls back to the directory name when the frontmatter has
 none. It has to follow the [Agent Skills][] naming rule (1 to 64 lowercase letters, digits and
 hyphens, no hyphen first, last or doubled) and equal the name of the directory it sits in. From a
-git or WebDAV source, a `name` that breaks the rule is [corrected](#what-kb-corrects) first. A skill
-that breaks either isn't served: it would mint an address that doesn't resolve, or a
-`../<dir>/SKILL.md` reference to it wouldn't. Neither is a skill whose address one the plugin found
-earlier already has, because the first found serves. Each skill left out is listed, with the reason,
-under that plugin's `skipped` in [`/health`](Operations).
+git or WebDAV source, a `name` that breaks the rule or differs from its folder, or a folder that
+breaks the rule, is [corrected](#what-kb-corrects) first. A skill that breaks either isn't served:
+it would mint an address that doesn't resolve, or a `../<dir>/SKILL.md` reference to it wouldn't.
+Neither is a skill whose address one the plugin found earlier already has, because the first found
+serves. Each skill left out is listed, with the reason, under that plugin's `skipped` in
+[`/health`](Operations).
 
 A served skill also passes the [Agent Skills][] checks [FastMCP][] applies:
 
@@ -157,28 +158,42 @@ its address under the skill and is listed in its `_manifest`.
 ### What kb corrects
 
 Skills in somebody else's repository are often written for a client less strict than this one. So
-before it serves a skill from a git or WebDAV source, the server corrects two things in the copy of
-its `SKILL.md` it downloaded:
+before it serves a skill from a git or WebDAV source, the server corrects three things in its copy
+of the skill:
 
-- A `name` that breaks the naming rule becomes the name of the folder holding the `SKILL.md`, when
-  that folder's name keeps the rule. [Detection-Skills][] names its skills in Title Case, so its
-  `cloud-stolen-credential-first-use` skill, named `Cloud Stolen Credential First Use`, is served
-  as `cloud-stolen-credential-first-use`.
-- A date becomes a string. [secskills][] writes `verified: 2026-07-26` unquoted, which YAML reads
-  as a date, and a date can't be sent as JSON. It is served as `verified: '2026-07-26'`. A
-  date-time becomes `2026-07-26T10:00:00` the same way, in a list or a nested mapping too.
+- A `name` that differs from the name of the folder holding the `SKILL.md` becomes the folder's
+  name, when that folder's name keeps the rule. [Detection-Skills][] names its skills in Title Case,
+  so its `cloud-stolen-credential-first-use` skill, named `Cloud Stolen Credential First Use`, is
+  served as `cloud-stolen-credential-first-use`.
+- A folder whose name breaks the rule is served renamed, and its `name` becomes the new name. The
+  new name is derived from the `name`, or from the folder's name when the frontmatter has no `name`:
+  lower-cased, each run of other characters made one hyphen. A folder whose `name:` is empty or not
+  a string isn't renamed, and its skill is skipped. Detection-Skills' `MFA Deepdive` folder is
+  served as `mfa-deepdive`. Its files move with it, so a relative link inside the skill still
+  resolves.
+- A date becomes a string. [secskills][] writes `verified: 2026-07-26` unquoted, which YAML reads as
+  a date, and a date can't be sent as JSON. It is served as `verified: '2026-07-26'`. A date-time
+  becomes `2026-07-26T10:00:00` the same way, in a list or a nested mapping too.
 
-A `name` that keeps the rule is never changed, even when it differs from its folder: that skill is
-still skipped. A `SKILL.md` with nothing to correct is served byte for byte. A corrected one has its
-frontmatter written again as plain YAML, its keys in their order, and its body exactly as upstream
-has it.
+A `SKILL.md` with nothing to correct, in a folder that keeps the rule, is served byte for byte. A
+corrected one has its frontmatter written again as plain YAML, its keys in their order, and its body
+exactly as upstream has it. Only the server's copy changes, never the repository.
 
-Nothing else is corrected, so a skill with one of these is skipped as before:
+A skill with one of these is still skipped:
 
-- a folder whose own name breaks the rule, such as Detection-Skills' `Kerberoasting Triage`, which
-  leaves no name to fall back on;
+- a folder whose name breaks the rule, when nothing usable is left to derive a name from, such as a
+  `name` written in CJK characters alone;
+- a folder whose new name a skill, a folder or a file beside it already has, or another renamed
+  folder derives first. What is already there keeps the name, and among renamed folders the first in
+  path order does. The other is skipped, with the reason, under its plugin's `skipped` in
+  [`/health`](Operations);
 - a value of NaN or infinity, a `!!binary` or `!!set` value, or a key that isn't a string;
-- a bad `name` or a date in frontmatter whose `---` lines end in `\r\n`.
+- a `SKILL.md` the server can't correct, because its frontmatter's `---` lines end in `\r\n` or it
+  starts with a byte-order mark. Its folder isn't renamed either.
+
+Keep writing the paths as the repository has them. A `//subdir` in a plugin's source, a `skills:`
+list and a `plugin.json` can still name `MFA Deepdive`, and the server finds it renamed. A `files:`
+or `prompts:` glob, and a path cited in a skill, match the name it is served under.
 
 A `SKILL.md` inside another skill's folder, such as a template, is one of that skill's files and is
 never touched. Nor is one at the root of the repository or folder fetched, which has no folder name
@@ -188,7 +203,7 @@ hidden folder (`.claude/`, `.github/` and `.agents/` are not hidden). Nor is any
 skill there is fixed by editing it.
 
 Each skill served corrected is listed, with what changed, under its plugin's `corrected` in
-[`/health`](Operations#something-is-missing).
+[`/health`](Operations#something-is-missing). A renamed one shows its `folder` there.
 
 ## Directories serve nothing
 

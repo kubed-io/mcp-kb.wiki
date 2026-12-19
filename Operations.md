@@ -64,9 +64,10 @@ Find it in `components.catalogue` and read what sits beside it.
   malformed to serve.
 - A plugin has `corrected` entries. Nothing is missing: each is a skill from a git or WebDAV source
   served with its `SKILL.md` corrected. Its `path` is the skill's folder, with `name: {from, to}`
-  when its name was replaced by the folder's, and `values: [{key, from, to}]` for each date served
-  as a string. A correction a `cache: live` download makes is served at once and listed from the
-  next refresh. See [Skills](Skills#what-kb-corrects).
+  when its name was corrected, `folder: {from, to}` (the folder's upstream and served names) when
+  its folder was renamed, and `values: [{key, from, to}]` for each date served as a string. A
+  correction a `cache: live` download makes is served at once and listed from the next refresh. See
+  [Skills](Skills#what-kb-corrects).
 - A plugin has `notes`. Something in its `plugin.json` or its entry was wrong without costing it
   anything, such as a path that leaves the plugin. See [Plugins](Plugins#notes).
 - A library has `skipped` entries. These are marketplace entries this server doesn't install:
