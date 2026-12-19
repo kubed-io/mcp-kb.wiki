@@ -22,8 +22,7 @@ description of it behind. What that means operationally is in
 
 | URL | Is |
 |---|---|
-| `http://mcp-kb.flow.svc.cluster.local:8000` | In-cluster Service. |
-| `http://localhost:8000` | docker compose. |
+| `http://localhost:8000` | A local install: the Quick start's address. |
 
 The examples below read the server's address from `MCP_KB`. Set it first, to wherever
 yours answers:
