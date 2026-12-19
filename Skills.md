@@ -121,7 +121,8 @@ description: Query and troubleshoot logs in Grafana Loki.
 
 `name` is the last segment of the URI. It falls back to the directory name when the frontmatter has
 none. It has to follow the [Agent Skills][] naming rule (1 to 64 lowercase letters, digits and
-hyphens, no hyphen first, last or doubled) and equal the name of the directory it sits in. A skill
+hyphens, no hyphen first, last or doubled) and equal the name of the directory it sits in. From a
+git or WebDAV source, a `name` that breaks the rule is [corrected](#what-kb-corrects) first. A skill
 that breaks either isn't served: it would mint an address that doesn't resolve, or a
 `../<dir>/SKILL.md` reference to it wouldn't. Neither is a skill whose address one the plugin found
 earlier already has, because the first found serves. Each skill left out is listed, with the reason,
@@ -152,6 +153,42 @@ the later of the two serves nothing in that library ([Libraries](Libraries#when-
 
 A `SKILL.md` below a skill's folder that nothing declares is one of that skill's files. It reads at
 its address under the skill and is listed in its `_manifest`.
+
+### What kb corrects
+
+Skills in somebody else's repository are often written for a client less strict than this one. So
+before it serves a skill from a git or WebDAV source, the server corrects two things in the copy of
+its `SKILL.md` it downloaded:
+
+- A `name` that breaks the naming rule becomes the name of the folder holding the `SKILL.md`, when
+  that folder's name keeps the rule. [Detection-Skills][] names its skills in Title Case, so its
+  `cloud-stolen-credential-first-use` skill, named `Cloud Stolen Credential First Use`, is served
+  as `cloud-stolen-credential-first-use`.
+- A date becomes a string. [secskills][] writes `verified: 2026-07-26` unquoted, which YAML reads
+  as a date, and a date can't be sent as JSON. It is served as `verified: '2026-07-26'`. A
+  date-time becomes `2026-07-26T10:00:00` the same way, in a list or a nested mapping too.
+
+A `name` that keeps the rule is never changed, even when it differs from its folder: that skill is
+still skipped. A `SKILL.md` with nothing to correct is served byte for byte. A corrected one has its
+frontmatter written again as plain YAML, its keys in their order, and its body exactly as upstream
+has it.
+
+Nothing else is corrected, so a skill with one of these is skipped as before:
+
+- a folder whose own name breaks the rule, such as Detection-Skills' `Kerberoasting Triage`, which
+  leaves no name to fall back on;
+- a value of NaN or infinity, a `!!binary` or `!!set` value, or a key that isn't a string;
+- a bad `name` or a date in frontmatter whose `---` lines end in `\r\n`.
+
+A `SKILL.md` inside another skill's folder, such as a template, is one of that skill's files and is
+never touched. Nor is one at the root of the repository or folder fetched, which has no folder name
+to fall back on, so a repository that is itself one skill keeps its own `name`; nor one under a
+hidden folder (`.claude/`, `.github/` and `.agents/` are not hidden). Nor is anything from a
+`file://` source: the server serves an operator's folder in place and never writes into it, so a
+skill there is fixed by editing it.
+
+Each skill served corrected is listed, with what changed, under its plugin's `corrected` in
+[`/health`](Operations#something-is-missing).
 
 ## Directories serve nothing
 
@@ -311,7 +348,9 @@ resource tools.
 
 [Agent Skills]: https://agentskills.io/
 [Claude Code]: https://code.claude.com/docs/en/overview
+[Detection-Skills]: https://github.com/CDESpace/Detection-Skills
 [FastMCP]: https://gofastmcp.com/
 [Grafana]: https://grafana.com/
 [MCP]: https://modelcontextprotocol.io/
+[secskills]: https://github.com/trilwu/secskills
 [skills-ext]: https://modelcontextprotocol.io/extensions/skills/overview

@@ -62,6 +62,11 @@ Find it in `components.catalogue` and read what sits beside it.
 - A plugin has `skipped` entries. Each has a `path` and a `reason`: usually a skill whose `name`
   doesn't match its folder, two skills or prompts with one name, or a skill folder too big or
   malformed to serve.
+- A plugin has `corrected` entries. Nothing is missing: each is a skill from a git or WebDAV source
+  served with its `SKILL.md` corrected. Its `path` is the skill's folder, with `name: {from, to}`
+  when its name was replaced by the folder's, and `values: [{key, from, to}]` for each date served
+  as a string. A correction a `cache: live` download makes is served at once and listed from the
+  next refresh. See [Skills](Skills#what-kb-corrects).
 - A plugin has `notes`. Something in its `plugin.json` or its entry was wrong without costing it
   anything, such as a path that leaves the plugin. See [Plugins](Plugins#notes).
 - A library has `skipped` entries. These are marketplace entries this server doesn't install:
@@ -108,6 +113,10 @@ again when:
 
 The last two cost one slow boot, then it's fast again. The cache is always safe to delete. That
 costs one full download.
+
+An upgrade to a version that [corrects](Skills#what-kb-corrects) more than the last boots fast too,
+on the trees it has. The background pass that starts with the server then rebuilds each git and
+WebDAV tree beside the old one, and the old one serves until it has.
 
 ## A WebDAV server stops answering
 
