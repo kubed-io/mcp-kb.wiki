@@ -66,6 +66,7 @@ URL, same ref, same fetch.
 - A repository is cloned bare and shallow into the cache, with no working copy and nothing writable, except that `git+file://` clones whole because libgit2's local transport refuses a shallow fetch.
 - The ref on the address resolves to a commit, and that commit's tree is exported to its own directory. A refresh adds a tree and never overwrites the one being served.
 - A symlink in a git repository is exported as a regular file holding the link's target as its text, because an export can't recreate links. The same tree behind `file://` resolves the link instead. Neither escapes its root.
+- A submodule is left out of the export: its content is another repository's, so its path is absent. A plugin rooted at one fails with `is not a directory`.
 
 ### Pinned or floating
 
