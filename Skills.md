@@ -167,8 +167,9 @@ of the skill:
   served as `cloud-stolen-credential-first-use`.
 - A folder whose name breaks the rule is served renamed, and its `name` becomes the new name. The
   new name is derived from the `name`, or from the folder's name when the frontmatter has no `name`:
-  lower-cased, each run of other characters made one hyphen. A folder whose `name:` is empty or not
-  a string isn't renamed, and its skill is skipped. Detection-Skills' `MFA Deepdive` folder is
+  lower-cased, each run of other characters made one hyphen. A `name` that is a date gives a folder
+  such as `2026-01-01`. A folder whose `name:` is empty, or neither a string nor a date, isn't
+  renamed, and its skill is skipped. Detection-Skills' `MFA Deepdive` folder is
   served as `mfa-deepdive`. Its files move with it, so a relative link inside the skill still
   resolves.
 - A date becomes a string. [secskills][] writes `verified: 2026-07-26` unquoted, which YAML reads as
