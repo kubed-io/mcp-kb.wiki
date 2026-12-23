@@ -24,13 +24,6 @@ description of it behind. What that means operationally is in
 |---|---|
 | `http://localhost:8000` | A local install: the Quick start's address. |
 
-The examples below read the server's address from `MCP_KB`. Set it first, to wherever
-yours answers:
-
-```bash
-export MCP_KB=http://localhost:8000
-```
-
 ## `POST /reindex`
 
 > Rebuild every fetch now.
@@ -38,7 +31,8 @@ export MCP_KB=http://localhost:8000
 Re-reads exactly the fetches the config's plugins and marketplaces name — what the background refresh loop would do on its own — and returns the catalogue report plus `rebuilt`. Takes no input and needs no authorisation beyond what the config has already decided.
 
 ```bash
-curl -X POST $MCP_KB/reindex
+export URL=http://localhost:8000
+curl -X POST $URL/reindex
 ```
 
 | Status | Body | Means |

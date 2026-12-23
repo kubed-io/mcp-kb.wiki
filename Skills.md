@@ -328,6 +328,13 @@ A body that cites one of its own plugin's skills through the root gets that skil
 cited by its own address. This applies only to skills of the same plugin in the same library, and a
 skipped skill has no address, so a citation of one stays as written.
 
+A line that is only `@${CLAUDE_SKILL_DIR}/tone.md` or `@${CLAUDE_PLUGIN_ROOT}/shared/tone.md` is served
+as that file's text, so several skills can share a section. The text's own placeholders and skill names
+are resolved too, but an `@` line inside it is not replaced. The `@` line itself is kept when there is
+anything else on it, when it is in a code block, and when the file is missing or outside the plugin; the
+placeholder in it then becomes an address. On a `cache: live` source, an edit to a shared file outside
+the plugin's skills shows in the including body at the next refresh.
+
 ## What is never a library-level file
 
 A file inside a skill directory is never a library-level file. Nor is one whose address would lie
