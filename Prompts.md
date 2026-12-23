@@ -151,6 +151,9 @@ read, and one that cites `${CLAUDE_PLUGIN_ROOT}/skills/drawio/SKILL.md` renders 
 `skill://drawio/drawio/SKILL.md`. `${CLAUDE_SKILL_DIR}` has no answer in a prompt, because a command
 isn't a skill and has no directory of its own, so there it stays as written like everything below.
 
+A line that is only `@${CLAUDE_PLUGIN_ROOT}/shared/tone.md` is served as that file's text, by the rules
+[Skills](Skills#claude_plugin_root-and-claude_skill_dir-in-a-body) gives.
+
 A plugin-qualified skill name isn't a placeholder, but it is resolved too: `drawio:drawio` in a prompt
 body becomes `skill://drawio/drawio/SKILL.md`. Both are written into the body as it stands in the
 file, before arguments are filled in, so the server never rewrites an argument's value:
@@ -165,12 +168,12 @@ the addresses in the rendered messages, and not into the description
 
 These name things only the client has, and the server serves them exactly as written:
 
-`${selection}` · `${file}` · `${workspaceFolder}` · `#file:` · `#tool:` · `@path` references ·
+`${selection}` · `${file}` · `${workspaceFolder}` · `#file:` · `#tool:` · other `@path` references ·
 `${CLAUDE_PROJECT_DIR}` · `${CLAUDE_SESSION_ID}` · `${input:…}` beyond a declared argument
 
 No arguments, metadata or machinery are published for them. A model reading `${selection}` knows what
 it means, which is why they are safe to leave alone. It is also what Claude Code does with a skill it
-didn't fetch locally: the placeholders, the `@` references and the `!` lines all reach the model as
+didn't fetch locally: the placeholders, those `@` references and the `!` lines all reach the model as
 literal text.
 
 Nothing fetched is ever executed. A `!` shell line and a `!{…}` block are text, always. A prompt

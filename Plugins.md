@@ -189,7 +189,9 @@ placeholder into an address:
 A body that writes `${CLAUDE_PLUGIN_ROOT}/shared/tokens.md` renders as an address a reader can
 read. One that writes `${CLAUDE_PLUGIN_ROOT}/skills/drawio/references/xml.md` for a skill of its own
 plugin renders as `skill://drawio/drawio/references/xml.md`. Every other `${…}` belongs to the
-client and stays as written (see [Prompts](Prompts)).
+client and stays as written (see [Prompts](Prompts)). In a `SKILL.md` or a prompt body, a line that is
+only `@${CLAUDE_PLUGIN_ROOT}/<path>` is served as that file's text
+([Skills](Skills#claude_plugin_root-and-claude_skill_dir-in-a-body)).
 
 A plugin-qualified skill name, `<plugin>:<skill>` or `/<plugin>:<skill>`, in a `SKILL.md` body, a
 prompt body or an agent body becomes that skill's address: `drawio:drawio` reads as
