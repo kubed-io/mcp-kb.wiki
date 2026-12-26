@@ -101,6 +101,12 @@ To rebuild everything now:
 curl -sX POST localhost:8000/reindex | jq .rebuilt
 ```
 
+With sign-in set, `/reindex` asks for the bearer `/mcp` asks for, and answers `401` without it:
+
+```bash
+curl -sX POST -H "Authorization: Bearer $AUTH_TOKEN" localhost:8000/reindex | jq .rebuilt
+```
+
 The answer is the catalogue report, the same fields as `components.catalogue`, plus `rebuilt`: the
 fetches it rebuilt.
 

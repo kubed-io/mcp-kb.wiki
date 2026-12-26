@@ -47,7 +47,7 @@ beats the variable, which beats the file, which beats the default.
 | `DELIVERY_VIA` | `--delivery-via` | none | The default for how a client takes the plugins: `mcp`, `extension` or `local` |
 | `DELIVERY_MAX` | `--delivery-max` | none | The default max skills a listing holds: a whole number of 1 or more, or `all`; with none set, 100 |
 | `DELIVERY_SHOW` | `--delivery-show` | none | The default tools listed whatever the client can take: a comma string of tool names, or `none` |
-| `AUTH_TOKEN` | `--auth-token` | none | The bearer an admin caller sends; with it set, `/mcp` and `/reindex` refuse a caller without it. Never logged |
+| `AUTH_TOKEN` | `--auth-token` | none | A bearer that gets a caller in; with it set, `/mcp` and `/reindex` refuse a caller that sends neither it nor, with OIDC on, a valid JWT. Never logged |
 | `OIDC_ISSUER` | `--oidc-issuer` | none | The issuer a JWT must name; with `OIDC_AUDIENCE` and `OIDC_JWKS_URI`, which are set together with it or not at all, turns OIDC on |
 | `OIDC_AUDIENCE` | `--oidc-audience` | none | The audience a JWT must include |
 | `OIDC_JWKS_URI` | `--oidc-jwks-uri` | none | Where the issuer publishes its signing keys |
@@ -64,6 +64,9 @@ beats the variable, which beats the file, which beats the default.
 | `REDIS_USERNAME` | `--redis-username` | none | The ACL user to sign in as; none signs in with the password alone |
 | `REDIS_PASSWORD` | `--redis-password` | none | The password |
 | `REDIS_SSL` | `--redis-ssl` | `false` | Whether to connect over TLS |
+
+`AUTH_TOKEN` and the `OIDC_*` items turn sign-in on. [Sign-in](#sign-in) says who each lets in and
+what stays open.
 
 The boot logs one line naming every item not at its default and where its value came from, with a
 secret shown as `***`.
@@ -109,8 +112,9 @@ container then fails with "not a directory". `--mount` refuses a missing file up
 is read-only. The cache is not, and works best as a named volume: it inherits the image's ownership
 of `/var/cache/mcp-kb`, where a host directory arrives owned by whoever made it.
 
-`127.0.0.1` keeps the port on this machine. The server has no auth, so publish it wider only behind
-something that has. [Behind agentgateway](Agentgateway) is one way.
+`127.0.0.1` keeps the port on this machine. With nothing set the server has no sign-in, so publish
+it wider behind something that has, such as [agentgateway](Agentgateway), or set `AUTH_TOKEN` or the
+three `OIDC_*` items that name an issuer. [Sign-in](#sign-in) says who each lets in.
 
 The container runs as uid 65534. If that user can't write the cache and a source is git or
 [WebDAV][], the server refuses to start: exit code 2, naming the folder and `CACHE_DIR`. A config
@@ -118,6 +122,32 @@ with only `file://` sources still serves, and logs that it can't write `index.js
 
 `-e GITHUB_TOKEN` passes a variable through for an `{env: GITHUB_TOKEN}` reference in the config.
 The server refuses a source URL that carries a credential.
+
+## Sign-in
+
+With nothing set, everybody gets in. Set a token, an issuer or both, and `/mcp` and `/reindex`
+answer `401` to a caller whose bearer does not get in:
+
+| Set | Who gets in |
+|---|---|
+| Nothing (the default) | Everybody |
+| `AUTH_TOKEN` | Whoever sends `Authorization: Bearer` with that token |
+| `OIDC_ISSUER`, `OIDC_AUDIENCE` and `OIDC_JWKS_URI` | Whoever sends a valid JWT from that issuer for that audience, holding one of `OIDC_ROLES` when it is set |
+| Both | Either |
+
+Everybody who gets in is served the same: a scope still comes from the request's own headers and
+query. `/health`, `/started`, `/ready` and `/openapi.yaml` answer without a bearer whatever is set,
+so a probe needs no token, and `/health` shows its whole report to anybody: library, plugin and
+fetch names, and the paths of files a plugin left out, never a file's contents. Over stdio nothing
+is checked. The token and the issuer are read at start, so a new token or issuer takes a restart. Keep the token in a Secret, like a source's
+[credentials](#credentials-are-secrets-referenced-by-name).
+
+The server logs one line at start to confirm it: with nothing set it logs `auth: none, every caller is
+admin` (kb has no admin notion; every caller is served the same), and with sign-in on it logs
+`auth: token`, `auth: oidc` or `auth: token, oidc`.
+
+A gateway that checks the bearer itself has to pass it on, or the server sees none and refuses the
+call. [Behind agentgateway](Agentgateway#gateway-facts-that-bite) says how.
 
 ## Kubernetes
 

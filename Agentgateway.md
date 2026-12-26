@@ -106,6 +106,7 @@ The merged text shares [Claude Code][]'s 4,096-character budget for server instr
 | `skills/list` and `skills/get` are refused with `unsupported method` ([agentgateway#3579](https://github.com/agentgateway/agentgateway/issues/3579)) | Skills still work through resources or tools |
 | `agents/list` and `agents/get` are refused the same way, as an unknown method; [agentgateway#3579](https://github.com/agentgateway/agentgateway/issues/3579) tracks the Skills case | Connect an agents client to kb directly. Agents have no resource or tool form |
 | `failureMode: FailClosed` (the default) fails the whole session when any target fails to initialize | `FailOpen` serves the healthy targets |
+| The gateway strips a bearer once it has checked it | With kb's sign-in set, kb then refuses the call. Set `backend.auth.passthrough` on the route's policy so kb sees the bearer |
 
 The gateway runs on [Kubernetes][], so the backend above is applied with `kubectl`.
 
