@@ -99,6 +99,8 @@ finds. It reads these fields:
   [their own extension](#agents-experimental).
 - `mcpServers` is read for the names of the servers it declares, and nothing else. The server never
   starts or connects to one.
+- `dependencies` names the plugins this one needs. A library serves them too; see
+  [Libraries](Libraries#dependencies).
 
 Everything else in the manifest is ignored here.
 
@@ -117,7 +119,7 @@ Every path should start with `./`. One that doesn't is served anyway and noted, 
 validate` would refuse it, because this server serves and does not validate. A path that escapes the
 plugin root is dropped and noted, since a published manifest is fetched content and one bad entry
 shouldn't cost the whole plugin. A manifest that isn't readable JSON, or whose `keywords`, `skills`,
-`commands` or `agents` has the wrong type, fails the plugin and says so in [`/health`](Operations).
+`commands`, `agents` or `dependencies` has the wrong type, fails the plugin and says so in [`/health`](Operations).
 
 ### How they merge
 
