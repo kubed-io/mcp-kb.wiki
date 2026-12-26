@@ -144,7 +144,7 @@ when a prompt is fetched:
 |---|---|
 | `${CLAUDE_PLUGIN_ROOT}` | `skill://<library>`, the plugin's address base |
 | `${CLAUDE_PLUGIN_ROOT}/<skill dir>/…` | `skill://<library>/<folder>/<name>/…`, for a skill of the prompt's own plugin |
-| `${CLAUDE_SKILL_DIR}` | `skill://<library>/<folder>/<name>`, in a `SKILL.md` |
+| `${CLAUDE_SKILL_DIR}` | `skill://<library>/<folder>/<name>`, in a Markdown file of a skill |
 
 A prompt that cites `${CLAUDE_PLUGIN_ROOT}/shared/tokens.md` renders as an address its reader can
 read, and one that cites `${CLAUDE_PLUGIN_ROOT}/skills/drawio/SKILL.md` renders as
@@ -155,7 +155,7 @@ A line that is only `@${CLAUDE_PLUGIN_ROOT}/shared/tone.md` is served as that fi
 [Skills](Skills#claude_plugin_root-and-claude_skill_dir-in-a-body) gives.
 
 A plugin-qualified skill name isn't a placeholder, but it is resolved too: `drawio:drawio` in a prompt
-body becomes `skill://drawio/drawio/SKILL.md`. Both are written into the body as it stands in the
+body becomes `skill://drawio/drawio/SKILL.md`, and `drawio:drawio/references/xml.md` becomes that file's address. Both are written into the body as it stands in the
 file, before arguments are filled in, so the server never rewrites an argument's value:
 `${CLAUDE_PLUGIN_ROOT}` typed as an argument comes back as typed. A gateway prefix, written over the
 whole rendered text, is the one change that reaches it.

@@ -182,9 +182,9 @@ placeholder into an address:
 
 | Placeholder | Becomes | Where |
 |---|---|---|
-| `${CLAUDE_PLUGIN_ROOT}` | `skill://<library>` | a `SKILL.md` body, a prompt body, an agent body |
-| `${CLAUDE_SKILL_DIR}` | `skill://<library>/<folder>/<name>` | a `SKILL.md` body (a command is not a skill) |
-| `${CLAUDE_PLUGIN_ROOT}/<skill dir>/…` | `skill://<library>/<folder>/<name>/…` | a `SKILL.md` body, a prompt body, an agent body, for a skill of the same plugin only |
+| `${CLAUDE_PLUGIN_ROOT}` | `skill://<library>` | any Markdown file of a skill, a prompt body, an agent body, a rule |
+| `${CLAUDE_SKILL_DIR}` | `skill://<library>/<folder>/<name>` | any Markdown file of a skill (a command is not a skill) |
+| `${CLAUDE_PLUGIN_ROOT}/<skill dir>/…` | `skill://<library>/<folder>/<name>/…` | any Markdown file of a skill, a prompt body, an agent body, a rule, for a skill of the same plugin only |
 
 A body that writes `${CLAUDE_PLUGIN_ROOT}/shared/tokens.md` renders as an address a reader can
 read. One that writes `${CLAUDE_PLUGIN_ROOT}/skills/drawio/references/xml.md` for a skill of its own
@@ -193,12 +193,20 @@ client and stays as written (see [Prompts](Prompts)). In a `SKILL.md` or a promp
 only `@${CLAUDE_PLUGIN_ROOT}/<path>` is served as that file's text
 ([Skills](Skills#claude_plugin_root-and-claude_skill_dir-in-a-body)).
 
-A plugin-qualified skill name, `<plugin>:<skill>` or `/<plugin>:<skill>`, in a `SKILL.md` body, a
-prompt body or an agent body becomes that skill's address: `drawio:drawio` reads as
+A plugin-qualified skill name, `<plugin>:<skill>` or `/<plugin>:<skill>`, in any Markdown file of a
+skill, a prompt body, an agent body or a rule becomes that skill's address: `drawio:drawio` reads as
 `skill://drawio/drawio/SKILL.md`. The lookup runs in the same library, the body's own plugin first,
 and among skills in scope only. A name that matches nothing, or matches two skills, stays as
 written, and so do a command such as `/kit:deploy` and a bare skill name. A skill and a command of
 one name read as the skill, as they do in Claude Code.
+
+A name can go on to one of that skill's files, `<plugin>:<skill>/<path>`. It becomes that file's
+address: `modeling:uml/references/class.md` reads as `skill://drawio/modeling/uml/references/class.md`.
+It does so only when the path is a file of that skill that the caller sees. A folder, an index, the
+`_manifest` or a file that isn't there stays as written.
+
+Only a skill's Markdown files (`.md` in any case) are rendered. Its scripts, `.json` and `.yaml` files
+are served as written, line endings aside. Each Markdown file's frontmatter is served as written too.
 
 Any non-hidden file under the plugin root can be read at `skill://<library>/<path>`, even when
 nothing listed it, except an [agent's](#agents-experimental) file. It also reads at
@@ -292,8 +300,8 @@ frontmatter's are a list of strings, else `[]`. It is one page, and a `cursor` i
 | `instructions` | the body, trimmed, with `<plugin>:<skill>` names and `${CLAUDE_PLUGIN_ROOT}` rendered as a [prompt's](#the-plugin-root) are and every other `${…}` left as written; left out when the body is blank |
 | `modelRoutingHint` | from `model`, by family, alias or full id: `opus` is `{"role": "large", "vision": false}`, `sonnet` is `medium`, `haiku` is `small`, taking the first of them among `model`'s words of letters and digits (so `opus4` names none); left out for `inherit`, no `model`, or anything else |
 | `tools` | `[]`, always |
-| `_meta["io.kubed.mcp-kb/agent"]` | kb's: its `plugin` id, `library`, `path` below the plugin root, `frontmatter` verbatim as the plugin layer parses it, `servers`, and `skills`: the frontmatter's `skills` resolved to addresses among the agent's own plugin's skills |
-| `_meta["io.kubed/agent"]` | the plugin layer's: `frontmatter`, and `skills` as the `SKILL.md` URIs of the agent's own plugin's skills it names |
+| `_meta["io.kubed.mcp-kb/agent"]` | kb's: its `plugin` id, `library`, `path` below the plugin root, `frontmatter` verbatim as the plugin layer parses it, `servers`, and `skills`: the frontmatter's `skills` resolved to addresses among the agent's own plugin's skills; a deep name, `<plugin>:<skill>/<path>`, resolves to nothing |
+| `_meta["io.kubed/agent"]` | the plugin layer's: `frontmatter`, and `skills` as the `SKILL.md` URIs of the skills it names: a bare name is a skill of the agent's own plugin, and `<plugin>:<skill>` is a skill of that plugin in any library the caller sees; a deep name, `<plugin>:<skill>/<path>`, names nothing |
 
 Both answers carry `resultType: "complete"`, `ttlMs: 0` and `cacheScope: "private"`. A name that
 doesn't exist and one outside the caller's scope fail alike: `-32602`, `Agent not found`,
@@ -367,8 +375,10 @@ description: How we write Kubernetes manifests
 A rule reads at `rule://<namespace>/<path below rules/>`. List the rule files with `Kb-Listed:
 rules` (see [Parameters and headers](Parameters-and-Headers)), fetch them with the `rules/list` and
 `rules/get` requests, or follow the `Rules:` line of the server's instructions. A rule is held to
-the caller's scope as its plugin is. kb renders nothing in a rule: a `<plugin>:<skill>` name and
-`${CLAUDE_PLUGIN_ROOT}` come out as written.
+the caller's scope as its plugin is. kb renders a rule's body as an agent's: a `<plugin>:<skill>` name, a deep one too, and
+`${CLAUDE_PLUGIN_ROOT}` become addresses, and every other `${…}`, `${CLAUDE_SKILL_DIR}` included,
+stays as written. The frontmatter is served as written, so the rule's `trigger` never changes. A rule
+with no frontmatter is rendered whole.
 
 Claude Code loads no rules from a plugin, so these are for the clients that read them through
 [MCP][]. The rest of what a rule is, and how a client applies one, is on quick-mcp's

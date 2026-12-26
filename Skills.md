@@ -316,7 +316,9 @@ it.
 
 ## `${CLAUDE_PLUGIN_ROOT}` and `${CLAUDE_SKILL_DIR}` in a body
 
-A `SKILL.md` that writes either placeholder is served with it resolved into this address space.
+A `SKILL.md`, or any other Markdown file of a skill (`.md` in any case, such as `references/uml.md`),
+that writes either placeholder is served with it resolved into this address space. Its frontmatter is
+served as written. Scripts and data files (`.json`, `.yaml`) stay as written.
 `${CLAUDE_PLUGIN_ROOT}` becomes `skill://<library>`, and `${CLAUDE_SKILL_DIR}` becomes that skill's
 own base, `skill://<library>/<folder>/<name>`. These are the two placeholders this server is the
 authority on. Every other `${…}` belongs to the client and is served as written. A prompt body follows
