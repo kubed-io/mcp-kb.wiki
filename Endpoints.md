@@ -54,6 +54,7 @@ The catalogue report, `components.catalogue` of `/health`. Always 200: a fetch, 
 | `skills` | integer | **yes** | Skills in the current index. |
 | `prompts` | integer | **yes** | Prompts currently served. |
 | `agents` | integer | **yes** | Agents currently served, across libraries. |
+| `rules` | integer | **yes** | Rules currently served, across libraries. |
 | `marketplaces` | object of [MarketplaceStatus](#marketplacestatus) | **yes** | One entry per configured marketplace, keyed by name. |
 | `libraries` | object of [LibraryStatus](#librarystatus) | **yes** | One entry per configured library, keyed by name. |
 | `plugins` | object of [PluginStatus](#pluginstatus) | **yes** | One entry per plugin, declared or read out of a marketplace, keyed by id. |
@@ -69,6 +70,7 @@ The catalogue report, `components.catalogue` of `/health`. Always 200: a fetch, 
 | `skills` | integer | **yes** | Skills in the current index. |
 | `prompts` | integer | **yes** | Prompts currently served. |
 | `agents` | integer | **yes** | Agents currently served, across libraries. |
+| `rules` | integer | **yes** | Rules currently served, across libraries. |
 | `marketplaces` | object of [MarketplaceStatus](#marketplacestatus) | **yes** | One entry per configured marketplace, keyed by name. |
 | `libraries` | object of [LibraryStatus](#librarystatus) | **yes** | One entry per configured library, keyed by name. |
 | `plugins` | object of [PluginStatus](#pluginstatus) | **yes** | One entry per plugin, declared or read out of a marketplace, keyed by id. |
@@ -107,6 +109,7 @@ One configured library, keyed under `libraries` by its name. The counts are what
 | `prompts` | integer | **yes** | Prompts served in this library. |
 | `files` | integer | **yes** | Library-level files served in this library. |
 | `agents` | integer | **yes** | Agents served in this library. |
+| `rules` | integer | **yes** | Rules served in this library. |
 | `error` | string | no | Present when part of the library could not be resolved: `marketplace <name> could not be read` when its marketplace's catalogue could not be read (the marketplace's own `error` says why), or a named plugin does not exist, joined by `; `. The rest of the library serves. |
 | `conflicts` | object of string | no | Present when a plugin of this library would serve an address or a prompt name an earlier plugin of it already serves. Keyed by plugin id; that plugin is not served in this library, and serves normally in any other. |
 | `dependencies` | object of list of string | no | Present when not empty: each plugin this library pulled in as a dependency, mapped to the plugins that asked for it. |
@@ -116,7 +119,7 @@ One configured library, keyed under `libraries` by its name. The counts are what
 
 ## PluginStatus
 
-One plugin, keyed under `plugins` by its id: its config name, or `<entry>@<marketplace>` for a marketplace entry. `skills`, `prompts`, `agents`, `files` and `built` are the plugin's own, independent of which libraries serve it, and are absent when `status` is `failed` or `listed`; `root` is absent when it is `listed`: no library holds the plugin, so nothing of it was fetched.
+One plugin, keyed under `plugins` by its id: its config name, or `<entry>@<marketplace>` for a marketplace entry. `skills`, `prompts`, `agents`, `rules`, `files` and `built` are the plugin's own, independent of which libraries serve it, and are absent when `status` is `failed` or `listed`; `root` is absent when it is `listed`: no library holds the plugin, so nothing of it was fetched.
 
 | Field | Type | Always | Means |
 |---|---|---|---|
@@ -132,6 +135,7 @@ One plugin, keyed under `plugins` by its id: its config name, or `<entry>@<marke
 | `prompts` | integer | no | Prompts the plugin layer serves for this plugin, from the first library that adds it; 0 when no library adds it. |
 | `files` | integer | no | Library-level files this plugin yields. |
 | `agents` | integer | no | Agents the plugin layer serves for this plugin, from the first library that adds it; 0 when no library adds it. |
+| `rules` | integer | no | Rules the plugin layer serves for this plugin, from the first library that adds it; 0 when no library adds it. |
 | `built` | string | no | When this generation harvested the plugin. |
 | `error` | string | no | Present when `failed`: its fetch failed, its directory is not in the tree, or its manifest does not parse. |
 | `skipped` | list of object | no | Present when this plugin ships something the address space has no room for. Each entry is left out while the rest of the plugin serves: a library file whose address lies inside one of the plugin's own skills or is named `_index.md` or `_files.md`; a skill whose frontmatter `name` breaks the Agent Skills naming rule or differs from its directory, or that a skill before it already serves at that address; a skill folder the plugin layer does not load, with its reason (such as the Agent Skills limits); a prompt whose name a prompt before it already has, or whose file does not parse or cannot be read; an agent file the plugin layer refuses, with its reason (no frontmatter or none JSON can carry, an unusable name, a blank description, a name an earlier file of this plugin already serves, bytes that are not UTF-8), or that kb cannot read. One row per path; the server's own reason first. A clash with another plugin is not listed here: it fails the later plugin in that library instead, under the library's `conflicts`. |

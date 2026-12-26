@@ -382,6 +382,9 @@ the caller's scope as its plugin is. kb renders a rule's body as an agent's: a `
 stays as written. The frontmatter is served as written, so the rule's `trigger` never changes. A rule
 with no frontmatter is rendered whole.
 
+`/health` counts `rules` as it counts `agents`: at the top, under each plugin and under each
+library, as what the plugin layer serves. A rule it does not serve is counted nowhere.
+
 Claude Code loads no rules from a plugin, so these are for the clients that read them through
 [MCP][]. The rest of what a rule is, and how a client applies one, is on quick-mcp's
 [`rules`][rules] page.
