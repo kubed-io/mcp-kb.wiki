@@ -68,6 +68,10 @@ Find it in `components.catalogue` and read what sits beside it.
   picks an entry by id gets the missing-plugin `error` instead.
 - A library has an `error`. It names a plugin its marketplace doesn't list, or its marketplace
   couldn't be read. The rest of the library still serves.
+- A library has `unresolved` rows. A plugin depends on one that no marketplace you declared lists:
+  its `reason` says which. The plugin that needs it still serves. Declare that marketplace, or
+  list the entry.
+- A library serves a plugin you didn't list. Its `dependencies` says which plugin asked for it.
 - A plugin has `skipped` entries. Each has a `path` and a `reason`: usually a skill whose `name`
   doesn't match its folder, two skills or prompts with one name, or a skill folder too big or
   malformed to serve.

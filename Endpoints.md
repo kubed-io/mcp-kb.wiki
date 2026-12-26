@@ -101,7 +101,7 @@ One configured library, keyed under `libraries` by its name. The counts are what
 | Field | Type | Always | Means |
 |---|---|---|---|
 | `description` | string | **yes** | The library's description, from the config. |
-| `plugins` | list of string | **yes** | The plugin ids this library resolved to: its marketplace's entries, then its `plugins:`, then its selector's matches. |
+| `plugins` | list of string | **yes** | The plugin ids this library resolved to: its marketplace's entries, then its `plugins:`, then its selector's matches, then the plugins those depend on. |
 | `categories` | list of string | **yes** | The categories this library lists in its config: a category scope selects the library by any of them. |
 | `skills` | integer | **yes** | Skills served in this library. |
 | `prompts` | integer | **yes** | Prompts served in this library. |
@@ -109,6 +109,8 @@ One configured library, keyed under `libraries` by its name. The counts are what
 | `agents` | integer | **yes** | Agents served in this library. |
 | `error` | string | no | Present when part of the library could not be resolved: `marketplace <name> could not be read` when its marketplace's catalogue could not be read (the marketplace's own `error` says why), or a named plugin does not exist, joined by `; `. The rest of the library serves. |
 | `conflicts` | object of string | no | Present when a plugin of this library would serve an address or a prompt name an earlier plugin of it already serves. Keyed by plugin id; that plugin is not served in this library, and serves normally in any other. |
+| `dependencies` | object of list of string | no | Present when not empty: each plugin this library pulled in as a dependency, mapped to the plugins that asked for it. |
+| `unresolved` | list of object | no | Present when not empty: each dependency no configured marketplace lists. The plugin that asked for it still serves. |
 | `renamed` | object of string | no | Present when a later plugin's agent took `<name>@<plugin>`: keyed by the served name, the value says who has the short one |
 | `unserved` | list of object | no | Present when not empty: agents this library does not serve, because their renamed name is taken too. |
 
