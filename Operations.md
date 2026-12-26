@@ -60,8 +60,9 @@ Find it in `components.catalogue` and read what sits beside it.
   that is down), or its folder isn't in the repository at that ref, or its `plugin.json` isn't valid
   JSON, or a `strict: false` entry conflicts with it.
 - A marketplace has an `error`. Its catalogue couldn't be read: its fetch failed, or no
-  `marketplace.json` is where the server looks. It lists no plugin, and each library that picks it
-  has the `error` `marketplace <name> could not be read`.
+  `marketplace.json` is where the server looks. It lists no plugin. A library that takes it
+  whole (`marketplace: <name>`) has the `error` `marketplace <name> could not be read`; one that
+  picks an entry by id gets the missing-plugin `error` instead.
 - A library has an `error`. It names a plugin its marketplace doesn't list, or its marketplace
   couldn't be read. The rest of the library still serves.
 - A plugin has `skipped` entries. Each has a `path` and a `reason`: usually a skill whose `name`

@@ -173,8 +173,9 @@ or match them with a selector.
 The server looks for the catalogue at `.claude-plugin/marketplace.json`,
 `.github/plugin/marketplace.json` and `.agents/plugins/marketplace.json`, and takes the first it
 finds. A marketplace whose `source` holds none lists no plugin and carries an `error` under
-`marketplaces` in [`/health`](Operations) naming what was looked for. A library that picks it
-carries `marketplace <name> could not be read`, and still serves whatever its `plugins:` list adds
+`marketplaces` in [`/health`](Operations) naming what was looked for. A library that takes it whole
+(`marketplace: <name>`) carries `marketplace <name> could not be read`, and one that picks an entry
+by id gets the missing-plugin error. Either still serves whatever its `plugins:` list adds
 beside it.
 
 Every entry becomes a plugin with the entry's own name, description, category, tags and version, and
