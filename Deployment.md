@@ -27,6 +27,7 @@ beats the variable, which beats the file, which beats the default.
 |---|---|---|---|
 | `CONFIG_FILE` | `--config-file` | none; the image's is `/etc/mcp-kb/config.yaml` | The YAML config file. Outside the image no file is read unless one is named; the image sets it, so there a file-less run sets `CONFIG_FILE=` (blank counts as unset). A leftover `CONFIG` stops the boot with exit code 2, naming `CONFIG_FILE` |
 | `KB_SOURCES` | `--sources` | `[]` | The config's `sources`, as JSON |
+| `KB_MARKETPLACES` | `--marketplaces` | `[]` | The config's `marketplaces`, as JSON |
 | `KB_PLUGINS` | `--plugins` | `[]` | The config's `plugins`, as JSON |
 | `KB_LIBRARIES` | `--libraries` | `[]` | The config's `libraries`, as JSON |
 | `CACHE_DIR` | `--cache-dir` | `/var/cache/mcp-kb` | Where a non-`file://` source materialises, and where `index.json` lives |

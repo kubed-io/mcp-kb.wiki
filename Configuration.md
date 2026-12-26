@@ -33,13 +33,14 @@ set and no way to override it.
 
 ## Config
 
-The config's root: the sources, the plugins under them, the libraries, and where a fetched source is kept.
+The config's root: the sources, the marketplaces and plugins under them, the libraries, and where a fetched source is kept.
 
 | Field | Type | Required | Default | Env | Flag | Notes |
 |---|---|---|---|---|---|---|
 | `$schema` | string | no | — | — | — | The URL of this schema, for an editor. |
 | `transport` | string | no | `stdio` | `TRANSPORT` | `--transport` | The transport FastMCP serves on. One of `stdio`, `http`, `sse`, `streamable-http` |
 | `sources` | list of [SourceConfig](#sourceconfig) | no | — | `KB_SOURCES` | `--sources` | Backends, named once: where bytes come from and how to log in. |
+| `marketplaces` | list of [MarketplaceConfig](#marketplaceconfig) | no | — | `KB_MARKETPLACES` | `--marketplaces` | Catalogues of plugins, read at start: each lists the plugins a library can pick. |
 | `plugins` | list of [PluginConfig](#pluginconfig) | no | — | `KB_PLUGINS` | `--plugins` | Folders of skills, agents and prompts under a source. |
 | `libraries` | list of [LibraryConfig](#libraryconfig) | no | — | `KB_LIBRARIES` | `--libraries` | Saved queries over plugins: the first segment of every address served. |
 | `cache_dir` | string | no | `/var/cache/mcp-kb` | `CACHE_DIR` | `--cache-dir` | Where a non-file:// source materialises, and where index.json lives. |
@@ -61,6 +62,18 @@ A named backend: where bytes come from and how to log in, declared once.
 | `auth` | [BasicAuth](#basicauth) | no | — |  |
 | `cache` | string | no | `snapshot` | one of `snapshot`, `live` |
 | `refresh` | string | no | — | matches `^[1-9]\d*[smh]$` |
+
+## MarketplaceConfig
+
+A catalogue of plugins somebody else publishes, at an address of ours.
+
+Declared once, by a name of its own, so every library that picks from it names it rather than repeating its address, and an entry's id reads `<entry>@<name>` whatever the catalogue calls itself. `library: true` makes it a library of its name as well, for the common case of serving a catalogue whole; a library that needs anything more is written out.
+
+| Field | Type | Required | Default | Notes |
+|---|---|---|---|---|
+| `name` | string | **yes** | — | matches `^[a-z0-9]([a-z0-9-]{0,62}[a-z0-9])?$` |
+| `source` | string | **yes** | — |  |
+| `library` | boolean | no | `false` |  |
 
 ## PluginConfig
 
@@ -94,7 +107,7 @@ A library carries no tags. Tagging is what a plugin does, so `?tag=` reaches a l
 | `description` | string | no | `""` |  |
 | `notes` | string | no | `""` |  |
 | `listSkills` | boolean | no | `true` |  |
-| `source` | string | no | — |  |
+| `marketplace` | string | no | — |  |
 | `plugins` | list of string | no | — |  |
 | `pluginSelector` | [Selector](#selector) | no | — |  |
 | `categories` | list of string | no | — | The library's categories: a category scope selects every library that lists one. |
@@ -216,8 +229,8 @@ No file is read unless `--config-file` or `CONFIG_FILE` names one. The image set
 `CONFIG_FILE=/etc/mcp-kb/config.yaml`, so in the image a run without a file sets `CONFIG_FILE=` (blank,
 which counts as unset).
 
-`KB_SOURCES`, `KB_PLUGINS` and `KB_LIBRARIES`, and their flags, take a JSON array, and it is the whole
-list: it is never merged with the file's by position. A config needs no file at all:
+`KB_SOURCES`, `KB_MARKETPLACES`, `KB_PLUGINS` and `KB_LIBRARIES`, and their flags, take a JSON
+array, and it is the whole list: it is never merged with the file's by position. A config needs no file at all:
 
 ```bash
 mkdir -p /srv/kb/runbooks/skills/hello

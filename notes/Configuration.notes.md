@@ -9,8 +9,8 @@ No file is read unless `--config-file` or `CONFIG_FILE` names one. The image set
 `CONFIG_FILE=/etc/mcp-kb/config.yaml`, so in the image a run without a file sets `CONFIG_FILE=` (blank,
 which counts as unset).
 
-`KB_SOURCES`, `KB_PLUGINS` and `KB_LIBRARIES`, and their flags, take a JSON array, and it is the whole
-list: it is never merged with the file's by position. A config needs no file at all:
+`KB_SOURCES`, `KB_MARKETPLACES`, `KB_PLUGINS` and `KB_LIBRARIES`, and their flags, take a JSON
+array, and it is the whole list: it is never merged with the file's by position. A config needs no file at all:
 
 ```bash
 mkdir -p /srv/kb/runbooks/skills/hello
