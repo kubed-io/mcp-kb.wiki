@@ -25,6 +25,7 @@ curl -s localhost:8000/health | jq .components.catalogue
   "skills": 90,
   "prompts": 4,
   "agents": 0,
+  "rules": 0,
   "marketplaces": { … },
   "libraries": { … },
   "plugins": { … },
