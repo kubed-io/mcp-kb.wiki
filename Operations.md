@@ -40,7 +40,7 @@ everything loaded. To find out what didn't, look in the four maps below it:
 | `marketplaces` | marketplace in the config | what its catalogue lists, what it left out, and whether it could be read |
 | `libraries` | library in the config | what a client sees, and what it could not resolve |
 | `plugins` | plugin, declared or from a marketplace | why something is missing, which is usually where |
-| `fetches` | repository, folder or path downloaded | whether a remote is reachable |
+| `fetches` | repository, folder or path downloaded, for a marketplace or a picked plugin only | whether a remote is reachable |
 
 Each plugin and fetch has a `status`:
 
@@ -49,6 +49,7 @@ Each plugin and fetch has a `status`:
 | `ok` | the last build worked | that build |
 | `stale` | a later refresh failed | the last good copy, unchanged |
 | `failed` | it never built | nothing |
+| `listed` | a plugin only: no library picks it, so it was never downloaded | nothing |
 
 `stale` fixes itself when the remote comes back. For `failed`, read the `error` next to it.
 
@@ -56,6 +57,8 @@ Each plugin and fetch has a `status`:
 
 Find it in `components.catalogue` and read what sits beside it.
 
+- A plugin is `listed`. No library picks it, so it was never downloaded. Pick it in a library to
+  have it downloaded and served.
 - A plugin is `failed`. Its `error` says why. Usually its fetch failed (wrong credentials, a remote
   that is down), or its folder isn't in the repository at that ref, or its `plugin.json` isn't valid
   JSON, or a `strict: false` entry conflicts with it.
@@ -111,7 +114,7 @@ unreachable remote into a restart loop, and a restart doesn't bring a remote bac
 ## Restarts are slow
 
 The server records the trees it has already downloaded in `index.json` in the cache directory. A
-restart with that file downloads nothing and re-reads each plugin from disk. It downloads everything
+restart with that file downloads nothing and re-reads each picked plugin from disk. It downloads everything
 again when:
 
 - `index.json` can't be written (the log says so); with a git or WebDAV source an unwritable
@@ -120,7 +123,7 @@ again when:
 - the server moved to a version that can't read the file, such as a rollback to an older image.
 
 The last two cost one slow boot, then it's fast again. The cache is always safe to delete. That
-costs one full download.
+costs one download of the marketplaces and the picked plugins.
 
 An upgrade to a version that [corrects](Skills#what-kb-corrects) more than the last boots fast too,
 on the trees it has. The background pass that starts with the server then rebuilds each git and

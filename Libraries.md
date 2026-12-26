@@ -246,17 +246,21 @@ libraries:
 With the marketplace named like the library, every id and address stays the same. A `library: true`
 library moves after the libraries written out, which changes what a
 [listing cap](Skills#read-down-not-across) cuts first; write it out to keep its place. The first
-start on the new config downloads every source once, because the config changed.
+start on the new config downloads the marketplaces and the picked plugins once, because the config
+changed.
 
-## Resolution happens in two phases
+## Resolution happens in three phases
 
 1. Every marketplace is read, and its entries join the set of known plugins beside the ones the
    config declares.
 2. Every library is resolved against that whole set: its marketplace's entries, then its `plugins:`
    names, then its `pluginSelector`, deduplicated, in that order.
+3. Only the plugins some library picked are downloaded and read. The rest stay `listed` on
+   [`/health`](Operations): known by name, category and tags, and never fetched.
 
 The order matters. A selector runs over marketplace plugins too, so a query of your own can regroup
-somebody else's catalogue into a library of your own without copying anything.
+somebody else's catalogue into a library of your own without copying anything. And since a library
+picks before anything is downloaded, a large marketplace costs only the plugins you take from it.
 
 ## A remote plugin is never edited here
 

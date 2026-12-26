@@ -346,7 +346,8 @@ folder or a file its `agents` lists, so `skill://kit/agents/diagrammer.md` is no
 glob you write that names one still serves it, as a library file: the config is your word.
 
 `/health` counts `agents` at the top, under each plugin and under each library, as what the plugin
-layer serves. A plugin no library serves counts the agent files found.
+layer serves. A plugin a library picks that the plugin layer adds in no library counts `0`, and a
+plugin no library picks is `listed`, with no counts.
 
 ## Rules
 

@@ -15,7 +15,7 @@ description of it behind. What that means operationally is in
 | Route | Does |
 |---|---|
 | `GET /health` | what this pod is serving, and which sources loaded |
-| `POST /reindex` | rebuild every source now |
+| `POST /reindex` | rebuild every marketplace's and picked plugin's download now |
 | `GET /openapi.yaml` | this surface as OpenAPI 3.1.0, built per process |
 
 ## Servers
@@ -28,7 +28,7 @@ description of it behind. What that means operationally is in
 
 > Rebuild every fetch now.
 
-Re-reads exactly the fetches the config's plugins and marketplaces name — what the background refresh loop would do on its own — and returns the catalogue report plus `rebuilt`. Takes no input and needs no authorisation beyond what the config has already decided.
+Re-reads exactly this generation's fetches: the marketplaces' and those of the plugins a library holds. That is what the background refresh loop would do on its own; it returns the catalogue report plus `rebuilt`. Takes no input and needs no authorisation beyond what the config has already decided.
 
 ```bash
 export URL=http://localhost:8000
@@ -114,13 +114,13 @@ One configured library, keyed under `libraries` by its name. The counts are what
 
 ## PluginStatus
 
-One plugin, keyed under `plugins` by its id: its config name, or `<entry>@<marketplace>` for a marketplace entry. `skills`, `prompts`, `agents`, `files` and `built` are the plugin's own, independent of which libraries serve it, and are absent when `status` is `failed`.
+One plugin, keyed under `plugins` by its id: its config name, or `<entry>@<marketplace>` for a marketplace entry. `skills`, `prompts`, `agents`, `files` and `built` are the plugin's own, independent of which libraries serve it, and are absent when `status` is `failed` or `listed`; `root` is absent when it is `listed`: no library holds the plugin, so nothing of it was fetched.
 
 | Field | Type | Always | Means |
 |---|---|---|---|
 | `status` | string | **yes** |  |
 | `fetch` | string | **yes** | The key of the fetch this plugin is read from. |
-| `root` | string | **yes** | The plugin's directory inside its fetch; empty at the tree's root. |
+| `root` | string | no | The plugin's directory inside its fetch; empty at the tree's root. Absent when `status` is `listed`. |
 | `category` | string | **yes** | The plugin's category, or null when it declares none. |
 | `tags` | list of string | **yes** |  |
 | `keywords` | list of string | **yes** |  |
