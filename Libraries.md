@@ -246,8 +246,8 @@ libraries:
 With the marketplace named like the library, every id and address stays the same. A `library: true`
 library moves after the libraries written out, which changes what a
 [listing cap](Skills#read-down-not-across) cuts first; write it out to keep its place. The first
-start on the new config downloads the marketplaces and the picked plugins once, because the config
-changed.
+start on the new config downloads the marketplaces and the plugins your libraries pick and the ones
+those depend on once, because the config changed.
 
 ## Resolution happens in three phases
 
@@ -255,12 +255,40 @@ changed.
    config declares.
 2. Every library is resolved against that whole set: its marketplace's entries, then its `plugins:`
    names, then its `pluginSelector`, deduplicated, in that order.
-3. Only the plugins some library picked are downloaded and read. The rest stay `listed` on
+3. Only the plugins some library picked, and the plugins those depend on (see
+   [Dependencies](#dependencies)), are downloaded and read. The rest stay `listed` on
    [`/health`](Operations): known by name, category and tags, and never fetched.
 
 The order matters. A selector runs over marketplace plugins too, so a query of your own can regroup
 somebody else's catalogue into a library of your own without copying anything. And since a library
 picks before anything is downloaded, a large marketplace costs only the plugins you take from it.
+
+## Dependencies
+
+A plugin can name the plugins it needs under `dependencies`, in its `plugin.json` or its
+marketplace entry. A library that picks it serves those too, in the same library, after its own
+picks and at `skill://<library>/<plugin>/…`, and the plugins they depend on in turn:
+
+```yaml
+marketplaces:
+- name: ts
+  source: github://example/talent-show
+
+libraries:
+- name: diagrams
+  plugins: [drawio@ts]
+```
+
+When drawio's `plugin.json` says `"dependencies": ["modeling"]`, `diagrams` serves drawio at
+`skill://diagrams/drawio/…` and modeling at `skill://diagrams/modeling/…`. A plugin pulled in is
+never the library's main plugin, so even a library named `modeling` serves it in its own folder.
+
+- A bare name, `modeling`, is an entry of the plugin's own marketplace (for a plugin declared under
+  `plugins:`, another declared plugin). `modeling@ts` is an entry of a marketplace you declared.
+- kb never adds a marketplace or a source for a dependency. One it cannot find is listed under the
+  library's `unresolved`, and the plugin that needs it still serves; see
+  [Operations](Operations#something-is-missing).
+- `resolveDependencies: false` on a library turns this off for that library alone.
 
 ## A remote plugin is never edited here
 

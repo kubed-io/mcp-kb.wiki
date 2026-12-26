@@ -160,9 +160,10 @@ cache directory is unwritable, and with a git or WebDAV source the server exits 
 
 ### Use a startupProbe
 
-The first boot with an empty cache clones and copies what the marketplaces and the picked plugins
-need before the server binds its port. How long that takes depends on what you named, not on this
-server, and a readiness probe sized for steady state restarts the pod in the middle of it.
+The first boot with an empty cache clones and copies what the marketplaces, the picked plugins and
+the ones they depend on need before the server binds its port. How long that takes depends on what
+you named, not on this server, and a readiness probe sized for steady state restarts the pod in the
+middle of it.
 
 ```yaml
 startupProbe:

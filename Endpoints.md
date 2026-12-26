@@ -15,7 +15,7 @@ description of it behind. What that means operationally is in
 | Route | Does |
 |---|---|
 | `GET /health` | what this pod is serving, and which sources loaded |
-| `POST /reindex` | rebuild every marketplace's and picked plugin's download now |
+| `POST /reindex` | rebuild every marketplace's and held plugin's download now |
 | `GET /openapi.yaml` | this surface as OpenAPI 3.1.0, built per process |
 
 ## Servers
