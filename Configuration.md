@@ -107,6 +107,7 @@ A library carries no tags. Tagging is what a plugin does, so `?tag=` reaches a l
 | `description` | string | no | `""` |  |
 | `notes` | string | no | `""` |  |
 | `listSkills` | boolean | no | `true` |  |
+| `resolveDependencies` | boolean | no | `true` | Serve the plugins this library's plugins depend on, as well. |
 | `marketplace` | string | no | — |  |
 | `plugins` | list of string | no | — |  |
 | `pluginSelector` | [Selector](#selector) | no | — |  |
