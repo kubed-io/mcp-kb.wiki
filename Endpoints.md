@@ -7,10 +7,10 @@ Two plain HTTP routes sit beside the MCP transport at `/mcp`, outside the
 protocol on purpose: checking whether a pod is serving what it should needs
 curl, not an MCP client. A third serves this document.
 
-Nothing here is authenticated. There is no auth on this server at all — every
-skill it serves is public markdown — so there is no credential to gate a
-description of it behind. What that means operationally is in
-[Operations](Operations).
+`/health`, `/started`, `/ready` and `/openapi.yaml` answer anybody. `/reindex` is open
+with nothing set, and with `auth.token` or `oidc` set it takes the bearer `/mcp`
+takes. The document below is the signed-in one: its bearer scheme and `/reindex`'s
+`401` apply only then. The settings are in [Deployment](Deployment).
 
 | Route | Does |
 |---|---|
@@ -28,7 +28,7 @@ description of it behind. What that means operationally is in
 
 > Rebuild every fetch now.
 
-Re-reads exactly this generation's fetches: the marketplaces' and those of the plugins a library holds. That is what the background refresh loop would do on its own; it returns the catalogue report plus `rebuilt`. Takes no input and needs no authorisation beyond what the config has already decided.
+Re-reads exactly this generation's fetches: the marketplaces' and those of the plugins a library holds. That is what the background refresh loop would do on its own; it returns the catalogue report plus `rebuilt`. Takes no input. With `auth.token` or `oidc` set it takes the bearer `/mcp` takes; with neither it is open.
 
 ```bash
 export URL=http://localhost:8000
@@ -38,6 +38,7 @@ curl -X POST $URL/reindex
 | Status | Body | Means |
 |---|---|---|
 | `200` | [Reindex](#reindex) | The catalogue after the rebuild. |
+| `401` | [Unauthorized](#unauthorized) | No bearer, or one the server does not accept. |
 | `500` | [ReindexError](#reindexerror) | The rebuild raised something no fetch's own failure handling turned into a stale or failed record. |
 
 # Schemas
@@ -152,6 +153,13 @@ One materialised tree, keyed under `fetches` by its fetch key — the plugin add
 | `revalidated` | integer | no | Live fetches only: files compared against the server's listing since this snapshot was built. |
 | `fetched` | integer | no | Live fetches only: of those, the ones that had moved and were downloaded again. |
 | `cooling` | boolean | no | Live fetches only: present and true while a failed revalidation has this fetch's background revalidation suspended. |
+
+## Unauthorized
+
+| Field | Type | Always | Means |
+|---|---|---|---|
+| `error` | `unauthorized` | **yes** | Always `unauthorized`. |
+| `detail` | string | **yes** | Always null: the refusal says nothing of why. |
 
 ---
 
