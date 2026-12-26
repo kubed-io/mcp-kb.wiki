@@ -246,8 +246,8 @@ libraries:
 With the marketplace named like the library, every id and address stays the same. A `library: true`
 library moves after the libraries written out, which changes what a
 [listing cap](Skills#read-down-not-across) cuts first; write it out to keep its place. The first
-start on the new config downloads the marketplaces and the plugins your libraries pick and the ones
-those depend on once, because the config changed.
+start on the new config downloads once the marketplaces, the plugins your libraries pick and the
+ones those depend on, because the config changed.
 
 ## Resolution happens in three phases
 
@@ -284,11 +284,14 @@ When drawio's `plugin.json` says `"dependencies": ["modeling"]`, `diagrams` serv
 never the library's main plugin, so even a library named `modeling` serves it in its own folder.
 
 - A bare name, `modeling`, is an entry of the plugin's own marketplace (for a plugin declared under
-  `plugins:`, another declared plugin). `modeling@ts` is an entry of a marketplace you declared.
+  `plugins:`, another declared plugin). `modeling@ts` is an entry of a marketplace you declared, which may be named by its name in your
+  config, or its catalogue's own.
 - kb never adds a marketplace or a source for a dependency. One it cannot find is listed under the
   library's `unresolved`, and the plugin that needs it still serves; see
   [Operations](Operations#something-is-missing).
 - `resolveDependencies: false` on a library turns this off for that library alone.
+- A dependency may name any marketplace you declared, so a library pinned for a client can serve an
+  entry it did not list; turn `resolveDependencies` off where that matters.
 
 ## A remote plugin is never edited here
 

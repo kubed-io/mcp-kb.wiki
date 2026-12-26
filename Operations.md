@@ -57,8 +57,8 @@ Each plugin and fetch has a `status`:
 
 Find it in `components.catalogue` and read what sits beside it.
 
-- A plugin is `listed`. No library picks it or depends on it, so it was never downloaded. Pick it in a library to
-  have it downloaded and served.
+- A plugin is `listed`. No library picks it or depends on it, so it was never downloaded. Pick it
+  in a library to have it downloaded and served.
 - A plugin is `failed`. Its `error` says why. Usually its fetch failed (wrong credentials, a remote
   that is down), or its folder isn't in the repository at that ref, or its `plugin.json` isn't valid
   JSON, or a `strict: false` entry conflicts with it.
@@ -68,9 +68,9 @@ Find it in `components.catalogue` and read what sits beside it.
   picks an entry by id gets the missing-plugin `error` instead.
 - A library has an `error`. It names a plugin its marketplace doesn't list, or its marketplace
   couldn't be read. The rest of the library still serves.
-- A library has `unresolved` rows. A plugin depends on one that no marketplace you declared lists:
-  its `reason` says which. The plugin that needs it still serves. Declare that marketplace, or
-  list the entry.
+- A library has `unresolved` rows. A plugin depends on one that no marketplace or plugin you
+  declared answers to: its `reason` says which. The plugin that needs it still serves. Declare that
+  marketplace or plugin, or list the entry.
 - A library serves a plugin you didn't list. Its `dependencies` says which plugin asked for it.
 - A plugin has `skipped` entries. Each has a `path` and a `reason`: usually a skill whose `name`
   doesn't match its folder, two skills or prompts with one name, or a skill folder too big or
