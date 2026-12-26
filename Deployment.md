@@ -47,6 +47,12 @@ beats the variable, which beats the file, which beats the default.
 | `DELIVERY_VIA` | `--delivery-via` | none | The default for how a client takes the plugins: `mcp`, `extension` or `local` |
 | `DELIVERY_MAX` | `--delivery-max` | none | The default max skills a listing holds: a whole number of 1 or more, or `all`; with none set, 100 |
 | `DELIVERY_SHOW` | `--delivery-show` | none | The default tools listed whatever the client can take: a comma string of tool names, or `none` |
+| `AUTH_TOKEN` | `--auth-token` | none | The bearer an admin caller sends; with it set, `/mcp` and `/reindex` refuse a caller without it. Never logged |
+| `OIDC_ISSUER` | `--oidc-issuer` | none | The issuer a JWT must name; with `OIDC_AUDIENCE` and `OIDC_JWKS_URI`, which are set together with it or not at all, turns OIDC on |
+| `OIDC_AUDIENCE` | `--oidc-audience` | none | The audience a JWT must include |
+| `OIDC_JWKS_URI` | `--oidc-jwks-uri` | none | Where the issuer publishes its signing keys |
+| `OIDC_ROLES` | `--oidc-roles` | none | A comma string; a JWT must hold one of these roles, none checks none |
+| `OIDC_ROLES_CLAIM` | `--oidc-roles-claim` | `roles` | The claim holding the roles; dots walk into objects |
 | `LOG_FORMAT` | `--log-format` | `%(asctime)s %(levelname)s %(name)s: %(message)s` | The %-style format of every log line |
 | `LOG_LEVELS` | `--log-levels` | none | A logger's own level over `LOG_LEVEL`, as a JSON object by logger name; `{"uvicorn.access":"INFO"}` keeps uvicorn's request line |
 | `LOG_CLIENT_LEVEL` | `--log-client-level` | none | The least severe log message sent to the client; none leaves [FastMCP][]'s own |

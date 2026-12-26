@@ -50,6 +50,8 @@ The config's root: the sources, the marketplaces and plugins under them, the lib
 | `logging` | [LoggingSettings](#loggingsettings) | no | — | — | — |  |
 | `redis` | [RedisSettings](#redissettings) | no | — | — | — |  |
 | `store` | [StoreSettings](#storesettings) | no | — | — | — |  |
+| `auth` | [AuthSettings](#authsettings) | no | — | — | — |  |
+| `oidc` | [OidcSettings](#oidcsettings) | no | — | — | — |  |
 
 ## SourceConfig
 
@@ -179,6 +181,26 @@ Each is a lax string, and `max` may be a whole number too, checked when the serv
 | `via` | string | no | — | `DELIVERY_VIA` | `--delivery-via` | How the client takes the plugins: mcp, extension or local. |
 | `max` | string or integer | no | — | `DELIVERY_MAX` | `--delivery-max` | How many skills a listing shows, a whole number or all for no cap; it counts skills only. |
 | `show` | string | no | — | `DELIVERY_SHOW` | `--delivery-show` | Tools listed whatever the client can take, a comma string of tool names; none for none. |
+
+## AuthSettings
+
+The server's sign-in: the one token that makes every caller an admin.
+
+| Field | Type | Required | Default | Env | Flag | Notes |
+|---|---|---|---|---|---|---|
+| `token` | string | no | — | `AUTH_TOKEN` | `--auth-token` | The bearer token an admin caller sends; none leaves the server open. |
+
+## OidcSettings
+
+The issuer whose JWTs a server lets in, on when its three are set (AUTH-4).
+
+| Field | Type | Required | Default | Env | Flag | Notes |
+|---|---|---|---|---|---|---|
+| `issuer` | string | no | — | `OIDC_ISSUER` | `--oidc-issuer` | The issuer a JWT must name; with audience and jwks_uri, turns OIDC on. |
+| `audience` | string | no | — | `OIDC_AUDIENCE` | `--oidc-audience` | The audience a JWT must include. |
+| `jwks_uri` | string | no | — | `OIDC_JWKS_URI` | `--oidc-jwks-uri` | Where the issuer publishes its signing keys. |
+| `roles` | list of string | no | — | `OIDC_ROLES` | `--oidc-roles` | A JWT must hold one of these roles; empty checks none. |
+| `roles_claim` | string | no | `roles` | `OIDC_ROLES_CLAIM` | `--oidc-roles-claim` | The claim holding the roles; dots walk into objects. |
 
 ## LoggingSettings
 
