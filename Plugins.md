@@ -90,8 +90,8 @@ Code does, so one manifest means the same plugin in both places.
 The server looks for `.claude-plugin/plugin.json`, then `plugin.json`, and takes the first it
 finds. It reads these fields:
 
-- `keywords` join the plugin's labels, which a [`pluginSelector`](Scoping) and a request's `?tag=`
-  match. A kit tagged nowhere else becomes selectable by what its author called it.
+- `keywords` are checked for their type and otherwise ignored: they do not tag the plugin for a
+  [`pluginSelector`](Scoping) or a request's `?tag=`, so tag the plugin where it is listed.
 - `description` fills in only what the marketplace entry or your config left empty.
 - `version` beats a marketplace entry's, as it does in Claude Code. A `version:` you declare on your
   own plugin beats both.
@@ -102,9 +102,8 @@ finds. It reads these fields:
 
 Everything else in the manifest is ignored here.
 
-A plugin you declare against the same repository reads the same manifest, so it inherits those
-labels and that version too. Keep that in mind before you scope by tag: the helper plugin answers to
-the kit's keywords.
+A plugin you declare against the same repository reads the same manifest, so it takes that version
+too.
 
 `commands` becomes this server's `prompts`. A file is itself, and a directory is every markdown
 file in it, subfolders included, which is what a command directory means to the client that

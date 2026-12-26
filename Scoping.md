@@ -32,7 +32,8 @@ So `Kb-Category: dev` selects every library listing `dev`, and still selects a p
 that lists the category and out of scope through the one that doesn't. Several categories, repeated,
 mean any of them.
 
-A tag is the plugin's. A plugin's `tags` and its `keywords` together are its tags, and a library has
+A tag is the plugin's. A plugin's `tags` and its `keywords` together are its tags, as its declaration
+or its marketplace entry gives them (a `plugin.json`'s `keywords` don't count), and a library has
 none of its own.
 
 A category or tag reaches whatever the plugin serves: its skills, its prompts, its [agents](#agents)
@@ -259,7 +260,7 @@ because an operator asking what a pod serves wants the real answer and not one c
 extension) take no library, category or tag either: the connection's scope is the only filter. An agent
 is in scope when its plugin is, in its library, so a client meant for drawing is configured exactly as
 one meant for drawing skills would be. Here `diagrams` selects the `drawio` library's drawio plugin,
-whose category is `diagrams` and which carries the tag `diagrams` among its keywords:
+whose category is `diagrams` and whose marketplace entry carries the tag `diagrams`:
 
 | On the MCP URL | Header | `agents/list` returns |
 |---|---|---|

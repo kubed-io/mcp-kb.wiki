@@ -145,8 +145,8 @@ design and engineering" would match nothing, and a comma in one is refused. With
 means all of and separate items mean any of. That is one comma rule for the YAML and for the query
 string.
 
-A tag matches a plugin's `tags` and its `keywords` together. Which of the two a publisher reached for
-is not a distinction worth making to whoever is searching.
+A tag matches a plugin's `tags` and its `keywords` together, the ones its declaration or its
+marketplace entry gives. A `plugin.json`'s `keywords` don't count.
 
 ## Marketplaces
 
