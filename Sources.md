@@ -26,7 +26,7 @@ folder only when something names it.
 
 ## How an address joins a source
 
-A plugin's `source`, and a marketplace library's, is an address whose scheme is a source's name:
+A plugin's `source`, and a marketplace's, is an address whose scheme is a source's name:
 
 ```text
 nextcloud://mcp-kb/ai          the ai folder of the mcp-kb account, over WebDAV
@@ -74,7 +74,7 @@ URL, same ref, same fetch.
 the remote's default branch.
 
 - A pinned sha never touches the network to answer "has it moved?", because a commit can't move.
-  The example config pins all four of its libraries and gives its source no `refresh:` for that
+  The example config pins all four of its marketplaces and gives its source no `refresh:` for that
   reason.
 - A branch or a tag costs one ref listing per check. That is the cheapest question git has, with no
   fetch and no objects, and only a commit that turned out to have moved downloads anything.
@@ -218,7 +218,7 @@ the body.
 
 ---
 
-See also: [The config file](Config-File) for the three lists, [Plugins](Plugins) for what a source
+See also: [The config file](Config-File) for the four lists, [Plugins](Plugins) for what a source
 serves, [Operations](Operations) for health and rebuilds, [Deployment](Deployment) for credentials in
 a pod.
 

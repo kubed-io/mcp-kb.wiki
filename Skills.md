@@ -30,8 +30,8 @@ limited to some libraries.
 
 `<folder>` is the skill's plugin: empty for the library's main plugin, and the plugin's name for
 every other. A library's main plugin is the first of its plugins named like the library. Failing
-that, it is the only entry of a marketplace that publishes exactly one. Otherwise the library has
-none. The folder never comes from where the skill sits inside its plugin, so every skill of one
+that, it is the only entry of the marketplace its `marketplace` names, when that marketplace
+publishes exactly one. Otherwise the library has none. The folder never comes from where the skill sits inside its plugin, so every skill of one
 plugin shares a folder. That keeps a sibling reference such as `../other/SKILL.md` pointing at the
 sibling's real address.
 
@@ -87,9 +87,9 @@ listed under every choice. [Parameters and headers](Parameters-and-Headers) has 
 
 A listing holds at most 100 skills. A client sets its own cap with `?max=<n>` (`Kb-Max`), or `all`
 for every one, and the operator sets the default with `DELIVERY_MAX`. The cap keeps the first skills
-in the order the server adds plugins: libraries in config order, each library's plugins in its order,
-a plugin's skill folders as found, and each folder's skills by name. The rest leave the listing and
-nothing else. They still read, `skills/get` still answers, and they stay in their `_index.md`. To
+in the order the server adds plugins: libraries in config order (a `library: true` marketplace's
+after every library written out), each library's plugins in its order, a plugin's skill folders as
+found, and each folder's skills by name. The rest leave the listing and nothing else. They still read, `skills/get` still answers, and they stay in their `_index.md`. To
 choose what is left out, order the config's libraries and each library's plugins. A scope cuts from
 what it admits, and a library's `_files.md` is never cut.
 

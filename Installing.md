@@ -118,7 +118,7 @@ image, two variables decide what the server serves:
 
 | Variable | What it does |
 |---|---|
-| `CONFIG_FILE` | The config naming the sources, plugins and libraries ([The config file](Config-File)). Without it the server starts and serves nothing. |
+| `CONFIG_FILE` | The config naming the sources, marketplaces, plugins and libraries ([The config file](Config-File)). Without it the server starts and serves nothing. |
 | `CACHE_DIR` | A folder you can write. A git or [WebDAV][] source is fetched into it, and the default, `/var/cache/mcp-kb`, belongs to the image. A `file://` source needs neither. |
 
 Set `CACHE_DIR` whenever you set `CONFIG_FILE`. With only `CONFIG_FILE` set and a git or WebDAV
@@ -132,9 +132,10 @@ cat > config.yaml <<'EOF'
 sources:
 - name: github
   url: git+https://github.com
-libraries:
+marketplaces:
 - name: superpowers
   source: github://obra/superpowers?ref=b36e0829c6d0140e93cfef2ca599b1b07d4a7797
+  library: true
 EOF
 ```
 

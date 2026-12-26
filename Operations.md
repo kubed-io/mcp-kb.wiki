@@ -25,6 +25,7 @@ curl -s localhost:8000/health | jq .components.catalogue
   "skills": 90,
   "prompts": 4,
   "agents": 0,
+  "marketplaces": { … },
   "libraries": { … },
   "plugins": { … },
   "fetches": { … }
@@ -32,11 +33,12 @@ curl -s localhost:8000/health | jq .components.catalogue
 ```
 
 `status` is always `ok` and the HTTP status is always 200. It means the process is serving, not that
-everything loaded. To find out what didn't, look in the three maps below it:
+everything loaded. To find out what didn't, look in the four maps below it:
 
 | Map | One entry per | Look here for |
 |---|---|---|
-| `libraries` | library in the config | what a client sees, and what a marketplace left out |
+| `marketplaces` | marketplace in the config | what its catalogue lists, what it left out, and whether it could be read |
+| `libraries` | library in the config | what a client sees, and what it could not resolve |
 | `plugins` | plugin, declared or from a marketplace | why something is missing, which is usually where |
 | `fetches` | repository, folder or path downloaded | whether a remote is reachable |
 
@@ -57,8 +59,11 @@ Find it in `components.catalogue` and read what sits beside it.
 - A plugin is `failed`. Its `error` says why. Usually its fetch failed (wrong credentials, a remote
   that is down), or its folder isn't in the repository at that ref, or its `plugin.json` isn't valid
   JSON, or a `strict: false` entry conflicts with it.
-- A library has an `error`. Its marketplace couldn't be read, or it names a plugin nothing
-  declares. The rest of the library still serves.
+- A marketplace has an `error`. Its catalogue couldn't be read: its fetch failed, or no
+  `marketplace.json` is where the server looks. It lists no plugin, and each library that picks it
+  has the `error` `marketplace <name> could not be read`.
+- A library has an `error`. It names a plugin its marketplace doesn't list, or its marketplace
+  couldn't be read. The rest of the library still serves.
 - A plugin has `skipped` entries. Each has a `path` and a `reason`: usually a skill whose `name`
   doesn't match its folder, two skills or prompts with one name, or a skill folder too big or
   malformed to serve.
@@ -70,8 +75,9 @@ Find it in `components.catalogue` and read what sits beside it.
   [Skills](Skills#what-kb-corrects).
 - A plugin has `notes`. Something in its `plugin.json` or its entry was wrong without costing it
   anything, such as a path that leaves the plugin. See [Plugins](Plugins#notes).
-- A library has `skipped` entries. These are marketplace entries this server doesn't install:
-  `npm`, `archive` and `command` entries.
+- A marketplace has `skipped` entries. These are entries this server doesn't install, each with
+  its `plugin` and a `reason`: `npm`, `archive` and `command` entries, or a repository under no
+  declared source.
 - A library has `conflicts`. Two of its plugins serve the same address, and the later one is left
   out of that library. Only a config change clears it. See
   [Libraries](Libraries#when-two-plugins-want-one-address).

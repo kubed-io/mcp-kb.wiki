@@ -20,7 +20,8 @@ the [FastMCP][] layer it shares with [selenium-flow][] and [Hotline][].
 | Serve it through [agentgateway][] | [Behind agentgateway](Agentgateway) |
 | Write a config file | [The config file](Config-File) |
 | Read from git, [WebDAV][] or a local folder | [Sources](Sources) |
-| Serve a folder of skills and prompts, or a marketplace's plugins | [Plugins](Plugins) |
+| Serve a folder of skills and prompts | [Plugins](Plugins) |
+| Serve a published plugin marketplace | [Libraries](Libraries#marketplaces) |
 | Group plugins into what clients see | [Libraries](Libraries) |
 | Give each agent part of the catalogue | [Scoping](Scoping) |
 | Check on a running server, or find what is missing | [Operations](Operations) |

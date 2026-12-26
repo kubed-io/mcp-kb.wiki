@@ -34,7 +34,7 @@ beats the variable, which beats the file, which beats the default.
 | `TRANSPORT` | `--transport` | `stdio`; the image's is `http` | `stdio` or `http`; `sse` and `streamable-http` are refused |
 | `HOST` | `--host` | `0.0.0.0` | Bind address, http only |
 | `PORT` | `--port` | `8000` | Port, http only |
-| `LOG_LEVEL` | `--log-level` | `INFO` | The least severe line written, by every logger in the process. A fetch, plugin or library changing state is `INFO`, `WARNING` (stale, skipped) or `ERROR` (failed). Traffic is held back to `DEBUG`: a request line per [MCP][] call from uvicorn, and a line per [WebDAV][] request from httpx |
+| `LOG_LEVEL` | `--log-level` | `INFO` | The least severe line written, by every logger in the process. A fetch, marketplace, plugin or library changing state is `INFO`, `WARNING` (stale, skipped) or `ERROR` (failed). Traffic is held back to `DEBUG`: a request line per [MCP][] call from uvicorn, and a line per [WebDAV][] request from httpx |
 | `GRACEFUL_TIMEOUT` | `--graceful-timeout` | `15` | How many seconds HTTP calls in flight get to finish on a stop, after open streams are closed |
 | `OPENAPI` | `--openapi` | `false` | Hand `/openapi.yaml`, `/openapi.json` and `/config.schema.json` to kubed-mcp's built-in document and config schema, which leave out `/reindex`. Off, kb serves its own `/openapi.yaml` |
 | `TELEMETRY_PROFILES` | `--telemetry-profiles` | none | The [Pyroscope][] address; setting it turns profiles on. One with `user:token@` in it is refused |

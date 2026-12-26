@@ -9,7 +9,7 @@ named. The image names `/etc/mcp-kb/config.yaml` and ships
 [`examples/config.yaml`](https://github.com/kubed-io/mcp-kb/blob/main/examples/config.yaml) there,
 which is the best place to start.
 
-## Three lists
+## Four lists
 
 ```yaml
 # yaml-language-server: $schema=https://raw.githubusercontent.com/kubed-io/mcp-kb/main/config.schema.json
@@ -18,32 +18,37 @@ sources:            # where the bytes come from, and how to log in
 - name: github
   url: git+https://github.com
 
+marketplaces:       # catalogues of plugins somebody publishes, under a source
+- name: grafana
+  source: github://grafana/skills?ref=51d33e71e191b409bbd25fc7be2684c610d18166
+  library: true     # and a library of the same name
+
 plugins:            # folders of skills and prompts, under a source
 - name: house-runbooks
   category: operations
   source: github://acme/handbook//runbooks?ref=main
 
 libraries:          # what a client sees: skill://<library>/...
-- name: grafana
-  source: github://grafana/skills?ref=51d33e71e191b409bbd25fc7be2684c610d18166
 - name: ops
   plugins: [house-runbooks]
 ```
 
 Replace `acme/handbook` with a repository you can read. It is a placeholder, and the `house-runbooks`
-plugin fails to fetch until you do. The `grafana` library points at a public repository and loads
-as written.
+plugin fails to fetch until you do. The `grafana` marketplace points at a public repository and
+loads as written.
 
 | List | Holds | Read |
 |---|---|---|
 | `sources` | a backend, named once: a git host, a [WebDAV][] server, a local path | [Sources](Sources) |
+| `marketplaces` | somebody's catalogue of plugins, named once | [Libraries](Libraries#marketplaces) |
 | `plugins` | a folder of skills and prompts, with a category and tags | [Plugins](Plugins) |
 | `libraries` | a named group of plugins: a marketplace, a list, or a query | [Libraries](Libraries) |
 
-[Configuration](Configuration) lists every field of all three, generated from the code.
+[Configuration](Configuration) lists every field of all four, generated from the code.
 
-A library is often all you need. Point one at a published marketplace and its plugins come with it.
-Declare `plugins` when you want your own folder, or your own grouping of somebody else's.
+A marketplace is often all you need. Declare a published one with `library: true` and its plugins
+come with it, as a library of its name. Declare `plugins` when you want your own folder, and
+`libraries` for your own grouping of somebody else's.
 
 ## Secrets
 

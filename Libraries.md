@@ -6,10 +6,14 @@ query over categories and tags. A library is the first segment of every address 
 material of its own, and [Configuration](Configuration#libraryconfig) lists every field.
 
 ```yaml
+marketplaces:
+- name: grafana
+  source: github://grafana/skills?ref=51d33e71e191b409bbd25fc7be2684c610d18166
+
 libraries:
 - name: grafana
   description: Observability skills for Grafana, Loki and friends.
-  source: github://grafana/skills?ref=51d33e71e191b409bbd25fc7be2684c610d18166
+  marketplace: grafana
 - name: ops
   description: Everything anybody here publishes about running things.
   plugins: [house-runbooks]
@@ -18,8 +22,8 @@ libraries:
     tags: ["oncall,runbooks", lgtm]
 ```
 
-The snippets on this page are fragments of the `libraries` list. Each one goes in a config that
-declares the `github` source:
+The snippets on this page are fragments of a config. Each one goes in a config that declares the
+`github` source:
 
 ```yaml
 sources:
@@ -28,7 +32,7 @@ sources:
 ```
 
 The example above also needs a plugin named `house-runbooks`, which [Plugins](Plugins) shows how
-to declare. [The config file](Config-File) shows the three lists together.
+to declare. [The config file](Config-File) shows the four lists together.
 
 A library's `name` can be anything the pattern allows except `mcp-kb`, the server's own name. A
 prompt takes its library's name as a prefix, and the server's own name would go without one. A
@@ -37,9 +41,9 @@ config that names a library `mcp-kb` is refused at load.
 ## A library is a namespace with a main plugin on top
 
 A library's main plugin is the first of its plugins named like the library. Failing that, it is the
-only entry of a marketplace that publishes exactly one, its skipped entries counted. Otherwise the
-library has none. The config decides it, never what a client's scope admits, so a scope never moves
-an address.
+only entry of the marketplace its `marketplace` names, when that marketplace publishes exactly one,
+its skipped entries counted. Otherwise the library has none. The config decides it, never what a
+client's scope admits, so a scope never moves an address.
 
 The main plugin's skills sit at `skill://<library>/<name>/…`, and every other plugin's at
 `skill://<library>/<plugin name>/<name>/…`: a plugin is a [folder](Skills#the-grammar) of the
@@ -52,14 +56,20 @@ A client's instructions are built from the libraries its
 [scope](Scoping#what-a-client-sees-when-it-connects) selects. Three keys shape a library's part:
 
 ```yaml
+marketplaces:
+- name: penpot
+  source: github://penpot/penpot-ai-kit?ref=fe4f99e51c7149512d50cd75f0d55204c2458664
+- name: grafana
+  source: github://grafana/skills?ref=cc33318b60a7fbc2c69a25122164baf00e805f79
+
 libraries:
 - name: penpot
   description: Penpot design tooling.
   notes: |
     Start at penpot-router. Call high_level_overview before any Penpot write.
-  source: github://penpot/penpot-ai-kit?ref=fe4f99e51c7149512d50cd75f0d55204c2458664
+  marketplace: penpot
 - name: grafana
-  source: github://grafana/skills?ref=cc33318b60a7fbc2c69a25122164baf00e805f79
+  marketplace: grafana
   listSkills: false
 ```
 
@@ -86,13 +96,15 @@ the library.
 
 | Written | Means |
 |---|---|
-| `source: <address>` | a marketplace: every entry of the `marketplace.json` published there |
-| `plugins: [a, b@other]` | those plugins by name, yours or a marketplace's |
+| `marketplace: <name>` | every entry of that [marketplace](#marketplaces), in its catalogue's order |
+| `plugins: [a, b@other]` | those plugins by id: `a` is yours, `b@other` is entry `b` of marketplace `other` |
 | `pluginSelector: {categories, tags}` | every plugin matching the query, marketplace entries included |
 
-`source` and `pluginSelector` on one library is refused at load. A marketplace library's shape is the
-catalogue's, and a query would have to run before the catalogue had been read. `source` plus a named
-`plugins:` list is fine: it adds beside the catalogue without reshaping it.
+`marketplace` and `pluginSelector` on one library is refused at load. The library's shape is the
+marketplace's catalogue, and a query would have to run before the catalogue had been read.
+`marketplace` plus a `plugins:` list is fine: it adds beside the catalogue without reshaping it. A
+`marketplace`, or the `@other` of a `plugins` item, that names no marketplace under `marketplaces:`
+is refused at load too, and the error lists the ones declared.
 
 A library has no tags of its own. Tagging is what a plugin does, so `?tag=observability` reaches a
 library only through what its plugins say, and `?library=grafana` is how a client asks for Grafana.
@@ -104,9 +116,13 @@ A library can list the categories it answers to, so a client can ask for a kind 
 naming one:
 
 ```yaml
-libraries:
+marketplaces:
 - name: n8n
   source: github://n8n-io/skills?ref=180b8415e3b73f78828cfa01e908e67f89f2a139
+
+libraries:
+- name: n8n
+  marketplace: n8n
   categories: [dev, automation]
 ```
 
@@ -134,20 +150,41 @@ is not a distinction worth making to whoever is searching.
 
 ## Marketplaces
 
-A library whose `source` is an address is read as somebody else's catalogue. The server looks for it
-at `.claude-plugin/marketplace.json`, `.github/plugin/marketplace.json` and
-`.agents/plugins/marketplace.json`, and takes the first it finds. A library whose `source` holds none
-carries an `error` in [`/health`](Operations) naming what was looked for, and still serves whatever
-its `plugins:` list adds beside it.
+A marketplace is somebody else's catalogue of plugins. Declare it once under `marketplaces:`, by a
+name of your own and an address, and a library picks from it by that name:
+
+```yaml
+marketplaces:
+- name: superpowers
+  source: github://obra/superpowers?ref=b36e0829c6d0140e93cfef2ca599b1b07d4a7797
+  library: true
+```
+
+`library: true` serves the marketplace whole, as a library of its name. It is the short form of
+`{name: superpowers, marketplace: superpowers}` under `libraries:`, and those libraries come after
+the ones written out, in `marketplaces:` order. A library that needs a `description`, `notes`,
+`categories` or `listSkills: false` is written out with `marketplace:` instead. A library named like
+a `library: true` marketplace is refused at load, and so is `library: true` on a marketplace named
+`mcp-kb`.
+
+A marketplace that no library takes whole is still read, so a library can pick its entries by id
+or match them with a selector.
+
+The server looks for the catalogue at `.claude-plugin/marketplace.json`,
+`.github/plugin/marketplace.json` and `.agents/plugins/marketplace.json`, and takes the first it
+finds. A marketplace whose `source` holds none lists no plugin and carries an `error` under
+`marketplaces` in [`/health`](Operations) naming what was looked for. A library that picks it
+carries `marketplace <name> could not be read`, and still serves whatever its `plugins:` list adds
+beside it.
 
 Every entry becomes a plugin with the entry's own name, description, category, tags and version, and
-an id of `<entry>@<library>`, so two catalogues can each publish a `testing` and both are reachable.
-A `version` in the plugin's own `plugin.json` beats the entry's, as in [Claude Code][]. An entry's
-`skills`, `commands` and `agents` append to what the plugin's own `plugin.json` lists, if it has one.
-Skills are found as Claude Code finds them. [Grafana][]'s seven entries sit at the marketplace's root
-and each lists its own folders, so they arrive already split. The repository's `template` skill, which
-no entry lists and which isn't in `skills/`, stays out without anything written here. See
-[Plugins](Plugins#how-they-merge).
+an id of `<entry>@<marketplace>`, by the name you gave the marketplace. So two catalogues can each
+publish a `testing` and both are reachable. A `version` in the plugin's own `plugin.json` beats the
+entry's, as in [Claude Code][]. An entry's `skills`, `commands` and `agents` append to what the
+plugin's own `plugin.json` lists, if it has one. Skills are found as Claude Code finds them.
+[Grafana][]'s seven entries sit at the marketplace's root and each lists its own folders, so they
+arrive already split. The repository's `template` skill, which no entry lists and which isn't in
+`skills/`, stays out without anything written here. See [Plugins](Plugins#how-they-merge).
 
 Where an entry's `source` can point:
 
@@ -158,14 +195,57 @@ Where an entry's `source` can point:
 | `{source: url, url, ref\|sha}` | that repository, through the declared source it sits under |
 | `{source: git-subdir, url, path, ref\|sha}` | the same, at `path` inside it |
 
+For the last three, the marketplace's own source serves the entry when its URL fits, and otherwise
+the first declared source that fits, in config order. So a private marketplace read through a source
+with `auth` fetches its entries on that host with the same credential.
+
 A catalogue can't introduce a host. An entry naming a repository under no declared source is
 skipped, because a host is where a credential and a refresh interval are configured. `npm` and
 `archive` entries are skipped because nothing here unpacks a package, and a `command` entry always
 is, because nothing fetched is ever executed. A `strict: false` entry loads, unless it lists
 components beside the plugin's own `plugin.json`. See [Plugins](Plugins#strict).
 
-Every skip carries its reason under the library's `skipped` in [`/health`](Operations), so a plugin
-you expected and can't find says why, and one bad entry never costs the rest of the catalogue.
+Every skip carries its reason under the marketplace's `skipped` in [`/health`](Operations), so a
+plugin you expected and can't find says why, and one bad entry never costs the rest of the
+catalogue.
+
+### Moving a library's `source`
+
+A library no longer takes `source`. A config whose library has one is refused at load with
+`source is no longer a library key: declare the marketplace under marketplaces`. Move the address
+to a marketplace named like the library:
+
+```yaml
+# Before
+libraries:
+- name: superpowers
+  source: github://obra/superpowers?ref=b36e0829c6d0140e93cfef2ca599b1b07d4a7797
+
+# After
+marketplaces:
+- name: superpowers
+  source: github://obra/superpowers?ref=b36e0829c6d0140e93cfef2ca599b1b07d4a7797
+  library: true
+```
+
+A library with its own `description`, `notes`, `categories` or `listSkills` stays under
+`libraries:`, with `marketplace:` in place of `source`:
+
+```yaml
+marketplaces:
+- name: grafana
+  source: github://grafana/skills?ref=51d33e71e191b409bbd25fc7be2684c610d18166
+
+libraries:
+- name: grafana
+  listSkills: false
+  marketplace: grafana
+```
+
+With the marketplace named like the library, every id and address stays the same. A `library: true`
+library moves after the libraries written out, which changes what a
+[listing cap](Skills#read-down-not-across) cuts first; write it out to keep its place. The first
+start on the new config downloads every source once, because the config changed.
 
 ## Resolution happens in two phases
 
@@ -184,6 +264,10 @@ category, its tags or which of its files are served, declare your own plugin aga
 repository and pick what you want:
 
 ```yaml
+marketplaces:
+- name: penpot
+  source: github://penpot/penpot-ai-kit?ref=efbefc935ee43804502976aa5ec9659a8bb7e207
+
 plugins:
 - name: penpot-shared
   category: design
@@ -194,7 +278,7 @@ plugins:
 
 libraries:
 - name: penpot
-  source: github://penpot/penpot-ai-kit?ref=efbefc935ee43804502976aa5ec9659a8bb7e207
+  marketplace: penpot
   plugins: [penpot-shared]
 ```
 

@@ -283,20 +283,26 @@ appeared.
 
 ## A library selects one way
 
-`source` on a library makes it a marketplace library: the catalogue published there is its shape, and
-`plugins:` may add beside it. A `pluginSelector` is a query over every plugin the config knows. Asking
-for both is refused at load, naming the library, because a marketplace library's shape is the
-catalogue's, and a query would have to run before the catalogue had been read.
+`marketplace` on a library takes a declared marketplace's catalogue as its shape, and `plugins:` may
+add beside it. A `pluginSelector` is a query over every plugin the config knows. Asking for both is
+refused at load, naming the library, because the library's shape is the catalogue's, and a query would
+have to run before the catalogue had been read.
 
-A library that selects nothing, with no `source`, no `plugins` and no `pluginSelector`, is refused for
-the same reason. It is a name with nothing behind it, and a config that serves nothing should say so at
-boot instead of at the first read. [Libraries](Libraries) has the details.
+A library that selects nothing, with no `marketplace`, no `plugins` and no `pluginSelector`, is
+refused for the same reason. It is a name with nothing behind it, and a config that serves nothing
+should say so at boot instead of at the first read. [Libraries](Libraries) has the details.
+
+A `marketplace`, or a `plugins` item `<entry>@<marketplace>`, has to name a marketplace under
+`marketplaces:`, and the error for one that doesn't lists those declared. A library holding `source`
+is refused with `source is no longer a library key: declare the marketplace under marketplaces`.
+[Libraries](Libraries#moving-a-librarys-source) shows the move.
 
 ## A library cannot be named `mcp-kb`
 
 A library's `name` must be unique and match the pattern above, and it can't be `mcp-kb`, the server's own
 name. A prompt's name is prefixed by its library, and a prompt of a library named like the server would
-go without that prefix, so the config is refused at load.
+go without that prefix, so the config is refused at load. `library: true` on a marketplace named
+`mcp-kb` is refused for the same reason.
 
 ## `telemetry` reports on the process
 

@@ -15,7 +15,7 @@ docker run --name mcp-kb -d -p 127.0.0.1:8000:8000 --mount type=volume,source=mc
 ```
 
 You need no clone and no config. The image carries an example config with four pinned public
-GitHub libraries, and it fetches them before it binds the port. That takes about 15 seconds once
+GitHub marketplaces, each served as a library, and it fetches them before it binds the port. That takes about 15 seconds once
 the image is pulled, and `/ready` refuses connections for the first few seconds. Watch it with
 `docker logs -f mcp-kb`. When `http://localhost:8000/ready` answers, the [MCP][] URL is
 `http://localhost:8000/mcp`.

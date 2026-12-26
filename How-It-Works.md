@@ -5,10 +5,11 @@ before the task pages; each section links the page with the detail.
 
 ## From a config to a catalogue
 
-A config has three lists. A source is a backend named once: a git host, a [WebDAV][] folder, or a
-local path. A plugin is a folder of skills and prompts at a path under a source. A library is a
-name clients see, and it holds a marketplace, a list of plugins, or a query over their categories
-and tags.
+A config has four lists. A source is a backend named once: a git host, a [WebDAV][] folder, or a
+local path. A marketplace is a catalogue of plugins somebody publishes, at a path under a source. A
+plugin is a folder of skills and prompts at a path under a source. A library is a name clients
+see, and it holds a marketplace's plugins, a list of plugins, or a query over their categories and
+tags.
 
 ```mermaid
 flowchart LR
@@ -27,8 +28,8 @@ flowchart LR
 Everything becomes a directory on this machine before anything reads it. A `file://` path is
 served where it is, a git repository is cloned bare and exported at a commit, and a WebDAV folder
 is copied in. From then on the addresses, the scoping and the checks on paths see only a
-directory, whichever backend it came from. [Sources](Sources), [Plugins](Plugins) and
-[Libraries](Libraries) cover each list.
+directory, whichever backend it came from. [Sources](Sources) and [Plugins](Plugins) cover their
+lists, and [Libraries](Libraries) covers marketplaces and libraries.
 
 The image bakes in no skills. It fetches what the config names when it starts, keeps the result in
 the cache volume, and serves from there. A credential is written in the config as the name of an

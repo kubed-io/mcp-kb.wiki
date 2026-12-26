@@ -17,7 +17,7 @@ plugins:
 Replace `acme/handbook` with your own repository. The snippet goes in a config that declares the
 `github` source (`name: github`, `url: git+https://github.com`; [Sources](Sources) has it), and a
 library has to list the plugin before anything is served. [The config file](Config-File) shows the
-three lists together.
+four lists together.
 
 With no `skills:` key the plugin serves each folder in its `skills/` directory that holds a
 `SKILL.md`. To serve a folder somewhere else as well, add it to `skills:` (see
