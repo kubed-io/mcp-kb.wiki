@@ -44,7 +44,7 @@ curl -X POST $URL/reindex
 
 ## Health
 
-The catalogue report, `components.catalogue` of `/health`. Always 200: a fetch or a plugin that failed to load is reported inside `fetches` and `plugins`, never raised as a failed request.
+The catalogue report, `components.catalogue` of `/health`. Always 200: a fetch, a plugin or a marketplace that failed to load is reported inside `fetches`, `plugins` and `marketplaces`, never raised as a failed request.
 
 | Field | Type | Always | Means |
 |---|---|---|---|
@@ -54,6 +54,7 @@ The catalogue report, `components.catalogue` of `/health`. Always 200: a fetch o
 | `skills` | integer | **yes** | Skills in the current index. |
 | `prompts` | integer | **yes** | Prompts currently served. |
 | `agents` | integer | **yes** | Agents currently served, across libraries. |
+| `marketplaces` | object of [MarketplaceStatus](#marketplacestatus) | **yes** | One entry per configured marketplace, keyed by name. |
 | `libraries` | object of [LibraryStatus](#librarystatus) | **yes** | One entry per configured library, keyed by name. |
 | `plugins` | object of [PluginStatus](#pluginstatus) | **yes** | One entry per plugin, declared or read out of a marketplace, keyed by id. |
 | `fetches` | object of [FetchStatus](#fetchstatus) | **yes** | One entry per materialised tree, keyed by fetch key. |
@@ -68,6 +69,7 @@ The catalogue report, `components.catalogue` of `/health`. Always 200: a fetch o
 | `skills` | integer | **yes** | Skills in the current index. |
 | `prompts` | integer | **yes** | Prompts currently served. |
 | `agents` | integer | **yes** | Agents currently served, across libraries. |
+| `marketplaces` | object of [MarketplaceStatus](#marketplacestatus) | **yes** | One entry per configured marketplace, keyed by name. |
 | `libraries` | object of [LibraryStatus](#librarystatus) | **yes** | One entry per configured library, keyed by name. |
 | `plugins` | object of [PluginStatus](#pluginstatus) | **yes** | One entry per plugin, declared or read out of a marketplace, keyed by id. |
 | `fetches` | object of [FetchStatus](#fetchstatus) | **yes** | One entry per materialised tree, keyed by fetch key. |
@@ -79,6 +81,18 @@ The catalogue report, `components.catalogue` of `/health`. Always 200: a fetch o
 |---|---|---|---|
 | `status` | `error` | **yes** |  |
 | `error` | string | **yes** | A fixed message: a refresh raised outside build_fetch's own per-fetch failure handling — the one case this manual recovery lever can still fail at. The exception itself, with its traceback, goes to the server log, never this body. |
+
+## MarketplaceStatus
+
+One configured marketplace, keyed under `marketplaces` by its configured name, which is the one plugin ids and libraries use.
+
+| Field | Type | Always | Means |
+|---|---|---|---|
+| `fetch` | string | **yes** | The key of the fetch its catalogue is read from. |
+| `plugins` | list of string | **yes** | The ids of the plugins its catalogue lists, in catalogue order; empty when the catalogue could not be read. |
+| `skipped` | list of object | no | Present when the catalogue lists entries this server does not install: `npm`, `archive` and `command` sources, and entries that are malformed. |
+| `error` | string | no | Present when the catalogue could not be read: the fetch has no tree, the marketplace's directory is not in it, no `marketplace.json` is there, or the file does not parse. Logged at `WARNING` when it appears or changes. |
+| `name` | string | no | Present when the catalogue's own `name` differs from the configured one. |
 
 ## LibraryStatus
 
@@ -93,15 +107,14 @@ One configured library, keyed under `libraries` by its name. The counts are what
 | `prompts` | integer | **yes** | Prompts served in this library. |
 | `files` | integer | **yes** | Library-level files served in this library. |
 | `agents` | integer | **yes** | Agents served in this library. |
-| `error` | string | no | Present when part of the library could not be resolved — its marketplace could not be read, or a named plugin does not exist. The rest of the library serves. |
-| `skipped` | list of object | no | Present when the library's marketplace lists entries this server does not install: `npm`, `archive` and `command` sources, and entries that are malformed. |
+| `error` | string | no | Present when part of the library could not be resolved: `marketplace <name> could not be read` when its marketplace's catalogue could not be read (the marketplace's own `error` says why), or a named plugin does not exist, joined by `; `. The rest of the library serves. |
 | `conflicts` | object of string | no | Present when a plugin of this library would serve an address or a prompt name an earlier plugin of it already serves. Keyed by plugin id; that plugin is not served in this library, and serves normally in any other. |
 | `renamed` | object of string | no | Present when a later plugin's agent took `<name>@<plugin>`: keyed by the served name, the value says who has the short one |
 | `unserved` | list of object | no | Present when not empty: agents this library does not serve, because their renamed name is taken too. |
 
 ## PluginStatus
 
-One plugin, keyed under `plugins` by its id: its config name, or `<entry>@<library>` for a marketplace entry. `skills`, `prompts`, `agents`, `files` and `built` are the plugin's own, independent of which libraries serve it, and are absent when `status` is `failed`.
+One plugin, keyed under `plugins` by its id: its config name, or `<entry>@<marketplace>` for a marketplace entry. `skills`, `prompts`, `agents`, `files` and `built` are the plugin's own, independent of which libraries serve it, and are absent when `status` is `failed`.
 
 | Field | Type | Always | Means |
 |---|---|---|---|
